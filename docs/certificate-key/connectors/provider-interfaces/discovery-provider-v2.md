@@ -11,6 +11,7 @@ Discovery Provider v2 is the interface between `Core` and a connector that finds
 - **Several resources per run.** A run targets one or more resource types, certificates or keys, chosen when the discovery is created from those the connector supports.
 - **Stateless.** Every request carries the run's identity, its resources, its attributes and the connector's checkpoint, so the connector can rebuild a run from any request, including after a restart.
 - **Incremental results.** `Core` collects items while the run is still scanning, in sequence, and acknowledges them as it goes. The connector does not have to hold a run's whole result until it ends.
+- **Two delivery modes.** In buffered delivery the connector scans on its own and holds the items it has found until `Core` collects them. In checkpointed delivery it holds nothing between calls, so any instance of the connector can serve any call. See [Delivery modes](#delivery-modes).
 - **Stop, resume and cancel.** A run can be stopped with a checkpoint and resumed later, or cancelled.
 
 `Core` serves both interfaces side by side. It drives the `discovery` interface at version `v2` only, and refuses to create a discovery on any other version. A connector service that implements both interfaces is registered twice, once as a legacy connector and once as a v2 connector. How the platform chooses between them, and how it presents discovery runs, their statuses and their results, is described on the [Discovery](../../concept-design/modules/discovery.md#discovery-provider-v1-and-v2) page. This page describes the connector interface itself.
@@ -21,7 +22,7 @@ Discovery Provider v2 is the interface between `Core` and a connector that finds
 
 `Core` mints a `runId` for each run and never reuses it. Every operation request carries the run's whole scope: its `runId`, the resources it targets, its run-level and per-resource attributes, and, after initiate, the connector's `checkpoint`. The request bodies are defined in the [API reference](/api/connector-discovery-provider-v2#tag/discovery-operations-v2).
 
-The `checkpoint` is the connector's own description of where the run stands. `Core` never interprets it. It stores the checkpoint that the initiate, stop and resume responses return, keeps the stored one when a response leaves it out, and replays it on every later request for the run. A checkpoint larger than 64 KB serialized cannot be replayed, so the run ends `Failed`, and `Core` cancels it at the connector.
+The `checkpoint` is the connector's own description of where the run stands. `Core` never interprets it. It stores the checkpoint that the initiate response returns, and replays it on every later request for the run. In buffered delivery, the stop and resume responses return a checkpoint too, and `Core` keeps the stored one when a response leaves it out. In checkpointed delivery, every results page returns the checkpoint after its items, and the stop and resume responses leave it out. A checkpoint larger than 64 KB serialized cannot be replayed, so the run ends `Failed`, and `Core` cancels it at the connector.
 
 ### Resources and attributes
 
@@ -41,11 +42,11 @@ All operations are `POST` requests under `/v2/discoveryProvider/discoveries`:
 
 | Operation | Path | Success | Purpose |
 |-----------|------|---------|---------|
-| Initiate | `/initiate` | `202 Accepted` | Start a run. Returns the first `checkpoint` and, optionally, `stoppable`. |
+| Initiate | `/initiate` | `202 Accepted` | Start a run. Returns the first `checkpoint`, the `deliveryMode` and, optionally, `stoppable`. |
 | Status | `/status` | `200 OK` | Report the run's state, progress, highest sequence and run metadata. |
-| Results | `/results` | `200 OK` | Return one page of discovered items, and acknowledge the items before it. |
-| Stop | `/stop` | `200 OK` | Stop scanning. Returns the `checkpoint` to resume from. |
-| Resume | `/resume` | `202 Accepted` | Continue a stopped run from the replayed `checkpoint`. |
+| Results | `/results` | `200 OK` | Return one page of discovered items, and acknowledge the items before it. In checkpointed delivery, also scan the next part of the run. |
+| Stop | `/stop` | `200 OK` | Stop scanning. In buffered delivery, returns the `checkpoint` to resume from. |
+| Resume | `/resume` | `202 Accepted` | Continue a stopped run from the replayed `checkpoint`. Returns the `deliveryMode` from now on. |
 | Cancel | `/cancel` | `204 No Content` | End the run for good. |
 
 There is no delete operation. Deleting a discovery in the platform removes `Core`'s record only and never calls a v2 connector.
@@ -53,13 +54,13 @@ There is no delete operation. Deleting a discovery in the platform removes `Core
 ```plantuml
 @startuml
 autonumber
-Core -> Connector : POST /initiate (runId, resources, attributes)
-Connector --> Core : 202 Accepted (checkpoint, stoppable)
+Core -> Connector : POST /initiate (runId, resources, attributes, deliveryModes)
+Connector --> Core : 202 Accepted (checkpoint, deliveryMode, stoppable)
 loop until the run is terminal and every item is collected
   Core -> Connector : POST /status
   Connector --> Core : state, progress, highestSequence, meta
   Core -> Connector : POST /results (afterSequence)
-  Connector --> Core : items, highestSequence, more
+  Connector --> Core : items, highestSequence, more,\ncheckpoint in checkpointed delivery
 end
 Core -> Connector : POST /results (afterSequence = highestSequence)
 note over Core, Connector : Full acknowledgement after a terminal state
@@ -68,7 +69,23 @@ note over Core, Connector : Full acknowledgement after a terminal state
 
 The status response reports the run's `state`: `running`, `stopped`, `completed`, `failed` or `cancelled`.
 
-`Core` polls the status and drains the results on its own schedule. A run in progress gets a status poll, and a drain that finds nothing new, about once a minute; a drain that returns `more` is followed at once by the next page, and a stopped run is polled every 5 minutes. When the connector reports `completed` and every item up to the highest sequence has been collected, `Core` moves the run to processing and sends the full acknowledgement described below. A connector that reports `failed` or `cancelled` ends the run with that status.
+`Core` polls the status and drains the results on its own schedule. A run in progress gets a status poll, and a drain that finds nothing new, every 30 seconds once it has settled; a drain that returns `more` is followed at once by the next page. In checkpointed delivery, a drain that finds nothing more ready also brings the next status poll forward, so a finished run is noticed at once. A stopped run is polled every 5 minutes in buffered delivery, and not at all in checkpointed delivery until it is resumed. When the connector reports `completed` and every item up to the highest sequence has been collected, `Core` moves the run to processing and sends the full acknowledgement described below. A connector that reports `failed` or `cancelled` ends the run with that status.
+
+### Delivery modes
+
+A run delivers its items in one of two modes:
+
+- **Buffered.** The connector scans on its own between calls and holds the items it has found until `Core` drains and acknowledges them. Its position is set by initiate, stop and resume, never by a results page.
+- **Checkpointed.** The connector holds nothing between calls. Each results call does a bounded amount of scanning from the replayed checkpoint and returns the items it found together with the checkpoint after them, which `Core` stores with the items and replays on the next call. Any instance of the connector can therefore serve any call, and a run continues when an instance stops, restarts or is replaced.
+
+`Core` offers the modes it can drive in `deliveryModes` on every request, most preferred first, and the connector answers with the mode the run uses, in `deliveryMode`, on initiate and on every resume. A response without `deliveryMode` means buffered delivery, and a resume may switch the run to another offered mode, for example after a connector upgrade. A connector that supports none of the offered modes answers `422` [`VALIDATION_FAILED`](/problems/common/VALIDATION_FAILED) with a detail that names the reason: a new run is then refused as described in [Errors](#errors), and a refused resume leaves the run stopped. Which modes `Core` offers is set in its configuration, as described in [Delivery modes](../../concept-design/modules/discovery.md#delivery-modes) on the Discovery page.
+
+Choose the mode by the shape of the connector's work:
+
+- **Checkpointed** suits work that splits into units small enough to finish within one call, such as scanning one address and port, reading one CA or one secrets mount, with a position that fits in a 64 KB checkpoint. `Core` sets the pace and limits how many runs scan at once, and the connector can run on several instances.
+- **Buffered** suits a source that has to be read in one long operation, which cannot be cut into calls of a bounded duration or resumed from a small position. A connector that holds the items in memory must run as a single instance, and its runs end when that instance stops.
+
+A connector may support both modes and choose per run, for example checkpointed when it is offered and buffered otherwise.
 
 ### Sequencing and acknowledgement
 
@@ -77,14 +94,29 @@ Every item carries a `sequence`, a number that is unique within the run. Sequenc
 `Core` drains with a cursor:
 
 - **`afterSequence`** is the highest sequence `Core` has stored. The response returns items above it, in order.
-- **`maxItems`** and **`maxBytes`** bound the page. `Core` asks for 500 items and 5 MiB by default; `maxBytes` may not exceed 10 MiB. When a limit is omitted, the connector applies a bound of its own.
+- **`maxItems`** and **`maxBytes`** bound the page. `Core` asks for 500 items and 5 MiB by default; `maxBytes` may not exceed 10 MiB, and in checkpointed delivery `Core` asks for at most 10 MiB less 128 KB, which leaves room for the page's checkpoint. When a limit is omitted, the connector applies a bound of its own, leaving the same room in checkpointed delivery.
 - The response carries the `items`, an explicit empty list when there are none, the `highestSequence`, and `more`, which tells whether further items are ready beyond the page.
 
 Submitting an `afterSequence` acknowledges every item at or below it, and the connector may discard them once it has answered. Items above the cursor are served again if `Core` repeats the cursor, for example after a failed request. `Core` deduplicates items by their `uniqueRef`, so serving an item twice is harmless.
 
-A drain with `afterSequence` equal to `highestSequence`, made after the run has reached a terminal state, is the **full acknowledgement**. `Core` sends it after it has moved the run to processing, but an ordinary drain can have the same shape before that, so do not drop the run when one arrives: release its working resources if you like, and keep answering `status` and `results` for the run for at least 24 hours after it ended.
+A drain with `afterSequence` equal to `highestSequence`, made after the run has reached a terminal state, is the **full acknowledgement**. `Core` sends it after it has moved the run to processing, but an ordinary drain can have the same shape before that, so do not drop the run when one arrives: release its working resources if you like, and keep answering `status` and `results` for the run for at least 24 hours after it ended. In checkpointed delivery the connector meets this by answering from the replayed checkpoint, and keeps nothing.
 
-If the connector can rebuild a run but no longer holds the items a drain asks for, it answers `404` rather than serving a later page. `Core` takes the highest sequence of a page as its new cursor, so a page served across a gap loses every item in the gap.
+In buffered delivery, if the connector can rebuild a run but no longer holds the items a drain asks for, it answers `404` rather than serving a later page. `Core` takes the highest sequence of a page as its new cursor, so a page served across a gap loses every item in the gap.
+
+### Checkpointed delivery
+
+In checkpointed delivery, each results call scans the next part of the run from the replayed checkpoint and answers with what it found. The status call reports the run's state and progress from the replayed checkpoint too. Each results call follows these rules:
+
+- **Numbering.** Number the page's items densely from `afterSequence + 1`.
+- **Checkpoint on every page.** Return the checkpoint after the page's items on every page, an empty one included. It may be at most 64 KB serialized, and it does not count against `maxBytes`, because `Core` leaves room for it in the response.
+- **`more` and the pending page.** `more: true` means that more is ready and `Core` calls again at once; `more: false` means that nothing more is ready now. Whether the run has finished comes from the status. A connector waiting on its source answers a pending page: no items, the checkpoint unchanged and `more: false`. `Core` calls again after its idle interval and does not count it as a failure. A page with no items but a moved checkpoint is progress, not repetition.
+- **Page size.** `Core` never asks for fewer than 100 items or less than 1 MiB per page, except in the full acknowledgement.
+- **One unit of work per page.** Never split one unit of work, such as one scanned target, across pages. If a single unit's items exceed `maxItems` or `maxBytes`, answer `422` [`VALIDATION_FAILED`](/problems/common/VALIDATION_FAILED) and name the limit.
+- **Refusals end the run.** Any `422` on a results call ends the run at once, so answer one only for a condition that a retry cannot clear, such as an oversized unit of work or a checkpoint the connector cannot read.
+- **Busy.** A connector too busy to take the call answers `503` [`SERVICE_UNAVAILABLE`](/problems/common/SERVICE_UNAVAILABLE), optionally with `retryAfterSeconds`. `Core` calls again after that time, or after about 5 seconds, and counts it as a failure only once the run has received nothing but busy answers for 30 minutes by default.
+- **A drain that does not offer checkpointed delivery** comes from a `Core` that does not drive checkpointed runs and would not store the page's checkpoint. Answer it `503` [`SERVICE_UNAVAILABLE`](/problems/common/SERVICE_UNAVAILABLE), so that a `Core` that offers checkpointed delivery takes the retry.
+- **Time.** Bound the work so that the call answers within 20 seconds. `Core`'s default call timeout is 30 seconds.
+- **Stale checkpoint.** When `afterSequence` and the replayed checkpoint disagree, answer `404` [`OPERATION_NOT_TRACKED`](/problems/connector/OPERATION_NOT_TRACKED): the checkpoint is stale or items were lost, and serving a page anyway would hide it.
 
 ### Progress and run metadata
 
@@ -117,8 +149,8 @@ Every resume response replaces the value. A resume response without `stoppable` 
 
 | Operation | Behavior |
 |-----------|----------|
-| Stop | The connector stops scanning and returns a best-effort `checkpoint` that preserves the sequence counter. Items found but not yet drained must stay drainable; `Core` collects them once the run is resumed. A run that has already finished, or that cannot be checkpointed, is refused with `422` [`OPERATION_PAST_POINT_OF_NO_RETURN`](/problems/connector/OPERATION_PAST_POINT_OF_NO_RETURN). |
-| Resume | `Core` replays the stored `checkpoint`, and the connector continues the run from it, numbering on from the last sequence. The response carries the possibly updated `checkpoint` and `stoppable`. A checkpoint that can no longer be continued is answered with `410` [`CHECKPOINT_LOST`](/problems/connector/discovery/CHECKPOINT_LOST). |
+| Stop | In buffered delivery, the connector stops scanning and returns a best-effort `checkpoint` that preserves the sequence counter. Items found but not yet drained must stay drainable; `Core` collects them once the run is resumed. In checkpointed delivery, the connector answers without a checkpoint, and `Core` keeps the one it holds. It discards a results page that arrives after the stop, and sends no status or results request until the run is resumed. In both modes, a run past the point of no return, such as one that has already finished, is refused with `422` [`OPERATION_PAST_POINT_OF_NO_RETURN`](/problems/connector/OPERATION_PAST_POINT_OF_NO_RETURN), and so, in buffered delivery, is a run that cannot be checkpointed. |
+| Resume | `Core` replays the stored `checkpoint`, and the connector continues the run from it, numbering on from the last sequence. The response carries the `deliveryMode` from now on and `stoppable`, and, in buffered delivery, the possibly updated `checkpoint`. In checkpointed delivery, the connector answers without a checkpoint, and `Core` keeps the one it holds: from the last page, from initiate before any page, or from the stop when the run was in buffered delivery before it stopped. A stop's checkpoint can count items `Core` never received, and the first drain then finds `afterSequence` and the checkpoint disagreeing. A checkpoint that can no longer be continued is answered with `410` [`CHECKPOINT_LOST`](/problems/connector/discovery/CHECKPOINT_LOST). |
 | Cancel | The connector ends the run and discards its state once it has answered. A run the connector does not track counts as already cancelled. A run past the point of no return is refused with `422` [`OPERATION_PAST_POINT_OF_NO_RETURN`](/problems/connector/OPERATION_PAST_POINT_OF_NO_RETURN). |
 
 A run that stays stopped too long is cancelled by the platform, which then sends the connector a cancel on a best-effort basis.
@@ -129,12 +161,13 @@ The connector answers errors as `application/problem+json`, following [Error Han
 
 | Code | Status | Operations | What `Core` does |
 |------|--------|------------|------------------|
-| [`VALIDATION_FAILED`](/problems/common/VALIDATION_FAILED) | `422` | All | On initiate, a discovery created through the API is discarded and its creation refused with the connector's answer; a scheduled one ends `Failed`. |
+| [`VALIDATION_FAILED`](/problems/common/VALIDATION_FAILED) | `422` | All | On initiate, a discovery created through the API is discarded and its creation refused with the connector's answer; a scheduled one ends `Failed`. On resume, the resume is refused and the run stays stopped. On results in checkpointed delivery, the run ends `Failed`. |
 | [`OPERATION_NOT_TRACKED`](/problems/connector/OPERATION_NOT_TRACKED) | `404` | Status, results, stop, resume, cancel | The run ends `Failed` (after a refused stop, at the next status poll; after a resume, as *checkpoint lost*). On cancel, the run ends `Cancelled`. |
 | [`CHECKPOINT_LOST`](/problems/connector/discovery/CHECKPOINT_LOST) | `410` | Resume | The run ends `Failed` with the message *checkpoint lost*. |
 | [`OPERATION_PAST_POINT_OF_NO_RETURN`](/problems/connector/OPERATION_PAST_POINT_OF_NO_RETURN) | `422` | Stop, cancel | The request is refused with the same status, and the run goes on unchanged. |
+| [`SERVICE_UNAVAILABLE`](/problems/common/SERVICE_UNAVAILABLE) | `503` | Results | In checkpointed delivery, `Core` calls again shortly without counting a failure, for 30 minutes by default. In buffered delivery, it counts as an unanswered drain. |
 
-Answer `404` only for a `runId` you cannot rebuild from the request: it ends the run at once, and a stopped run may wait days for its resume. `410` is different from `404`: the run is known, but its checkpoint cannot be continued.
+Answer `404` only when you cannot serve the run from the request: a `runId` you cannot rebuild or, in checkpointed delivery, a replayed checkpoint that disagrees with `afterSequence`. It ends the run at once, and a stopped run may wait days for its resume. `410` is different from `404`: the run is known, but its checkpoint cannot be continued. In checkpointed delivery, a checkpoint you cannot read at all is an invalid request, answered with `422` `VALIDATION_FAILED`.
 
 ## Items
 
@@ -160,9 +193,11 @@ A v2 connector implements the metadata endpoints (`/resources`, `/attributes`, `
 When implementing the lifecycle:
 
 - **Validate the whole initiate request.** Refuse it with `422` when any requested resource type or attribute is not supported, rather than silently scanning fewer resource types. Answer a repeated initiate with the same `runId` and an identical request with another `202`.
+- **Choose the delivery mode on initiate and on every resume** from the offered `deliveryModes`, as described in [Delivery modes](#delivery-modes).
 - **Refuse a stop on a finished run** with `422` `OPERATION_PAST_POINT_OF_NO_RETURN`. Accepting it makes `Core` record the run as stopped and stop draining it, and the run may then never complete.
 - **Expect concurrent requests for one run.** `Core` checks whether an operation is legal before it calls the connector, so two resumes, or a resume and a stop, can reach the connector at the same time. Serialize initiate, stop and resume per run.
-- **Size result buffers for the polling interval.** After a drain that finds nothing new, the next one comes only at the next poll, as described in [Run lifecycle](#run-lifecycle).
+- **In buffered delivery, size result buffers for the polling interval.** After a drain that finds nothing new, the next one comes only at the next poll, as described in [Run lifecycle](#run-lifecycle).
+- **In checkpointed delivery, bound each results call** by time and by the page limits, and keep everything the next call needs in the checkpoint, as described in [Checkpointed delivery](#checkpointed-delivery). Several instances of the connector may serve one run's calls, one after another.
 
 ## Specification
 

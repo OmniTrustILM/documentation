@@ -16,7 +16,7 @@ The connector does not track the operation the request refers to. It never knew 
 
 ## When it occurs
 
-- A [Discovery Provider v2](/docs/certificate-key/connectors/provider-interfaces/discovery-provider-v2#errors) connector answers it to a status, results, stop, resume or cancel request for a run it does not have, for example after it restarted without persisting the run.
+- A [Discovery Provider v2](/docs/certificate-key/connectors/provider-interfaces/discovery-provider-v2#errors) connector answers it to a status, results, stop, resume or cancel request for a run it does not have, for example after it restarted without persisting the run. In checkpointed delivery, it also answers it to a results request whose replayed checkpoint disagrees with the requested position.
 - An [Authority Provider v3](/docs/certificate-key/connectors/provider-interfaces/authority-provider-v3#cancel) connector answers it to a cancel of an operation it no longer tracks.
 - A [Cryptography Provider v2](/docs/certificate-key/connectors/provider-interfaces/cryptography-provider-v2) connector answers it to a status or cancel request for an asynchronous operation it no longer tracks, and to a request for the result of a key import it never accepted.
 
