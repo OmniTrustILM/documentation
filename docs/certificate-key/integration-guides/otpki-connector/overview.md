@@ -16,12 +16,13 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 |--------------------------|-----------------------------------------------------------------------------------------|
 | Issue                    | Enrolls a new end entity, which OTPKI creates in the same step, and returns the issued certificate. An issuance that OTPKI holds for approval, or defers on an inactive certification authority, stays pending until OTPKI decides |
 | Renew                    | Enrolls a new certificate request for an end entity that already exists in OTPKI         |
-| Revoke                   | Revokes an issued certificate with the selected revocation reason                        |
+| Revoke                   | Revokes an issued certificate with the selected revocation reason. A certificate without a recorded OTPKI identifier is looked up by its serial number |
 | Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
-| Identify                 | Matches an existing certificate against OTPKI by its serial number                       |
+| Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against. A certificate of another certification authority, certificate profile or end entity profile than the `RA Profile`'s is refused, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
+| CRL                      | Returns the current CRL of the selected certification authority to clients of the Authority Provider API |
 
-The connector does not provide CRLs; the platform downloads them from the CRL distribution point in each certificate.
+The platform itself does not fetch CRLs through the connector; it downloads them from the CRL distribution point in each certificate.
 
 The connector authenticates to OTPKI with an OAuth 2.0 access token obtained through the **client credentials** grant. OTPKI validates that token against the identity provider that issued it, and resolves it to an OTPKI user whose roles determine what the connector is allowed to do.
 

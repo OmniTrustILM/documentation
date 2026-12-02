@@ -54,8 +54,10 @@ Registration creates a placeholder in the platform and the matching end entity i
 
 Associate a certificate that the same OTPKI installation issued outside of the platform with the `RA Profile`.
 
-The platform matches it in OTPKI by its serial number and records the identifier of the issued certificate on it, which lets the certificate be revoked through the platform afterwards.
+The platform identifies it in OTPKI by its serial number and records the identifier of the issued certificate on it, which lets the certificate be revoked through the platform afterwards. When OTPKI links the certificate to an end entity, the platform also records that end entity and its login ID, which renewal enrolls against. If the end entity cannot be read, the association fails with that error.
 
-:::info
-An associated certificate cannot be renewed through the platform. Renewal enrolls against the end entity that issued the certificate, and matching by serial number does not resolve one. Renew such a certificate in OTPKI, or issue a new one through the `RA Profile`.
+The association is refused when the certificate's certification authority, certificate profile or end entity profile differs from the `RA Profile`'s, and the message names the selection that differs. When OTPKI links an end entity, its current certification authority and certificate profile must match as well, because a renewal issues from them. The same check applies when a certificate is switched to another `RA Profile`, so a switch to one that the certificate does not belong to fails.
+
+:::info[Renewing an associated certificate]
+An associated certificate can be renewed through the platform only if the connector created its end entity, under the same `OTPKI_LOGIN_PASSWORD_KEY`, see [Password configuration](./configure-profiles.md#password-configuration). For any other end entity, OTPKI refuses the password that the connector derives. A certificate that OTPKI holds without an end entity, such as an imported one, has nothing to renew against. Renew such a certificate where it was issued, or issue a new one through the `RA Profile`.
 :::
