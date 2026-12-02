@@ -8,15 +8,28 @@ The connector issues certificates through an OTPKI **end entity profile**, which
 
 ## Certification authority
 
-Create or import the certification authority that signs the certificates. See [Certificate Authorities](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-authorities/).
+Create or import the certification authority that signs the certificates. It must be an X.509 certification authority that holds its signing key in OTPKI, the only kind the connector issues from. See [Certificate Authorities](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-authorities/).
+
+[Create RA Profile](./create-ra-profile.md#select-the-otpki-profiles) lists which certification authorities the `RA Profile` offers.
 
 ## Certificate profile
 
-Create the certificate profile that describes the certificates to be issued, such as their validity, key usages, and extensions. See [Certificate Profiles](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-profiles/).
+Create the certificate profile that describes the certificates to be issued, such as their validity, key usages, and extensions. Set its purpose to end entity: the `RA Profile` offers no other certificate profile. See [Certificate Profiles](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-profiles/).
+
+The key types and sizes that the certificate profile allows must include those of the certificate requests submitted through the platform. OTPKI refuses a request with any other key, and reports it with a generic message that the certificate authority data is invalid.
 
 If the certificate profile restricts the certification authorities it may be used with, include the certification authority above in that list. OTPKI applies the restrictions of the certificate profile and of the end entity profile together, and an `RA Profile` in the platform is built only from the lists of the end entity profile. A combination that the certificate profile does not allow can therefore be selected in the platform and fails at issuance.
 
 If the certificates carry subject alternative names or other extensions taken from the certificate request, allow the certificate profile to override extensions from the request. The platform submits the certificate request as it is, so anything the certificate profile does not take from the request is left out of the issued certificate.
+
+## Ephemeral certificates and end entities
+
+OTPKI can be told to keep less of what it issues. Each of these settings limits what the platform can do with a certificate later:
+
+- **Ephemeral certificates.** A certification authority or a certificate profile with ephemeral certificates enabled issues certificates that OTPKI does not store. The platform can issue them, but it cannot revoke or identify them later, and a discovery does not find them, because OTPKI no longer knows them.
+- **Ephemeral end entities.** A certification authority with ephemeral end entities keeps no end entity. The platform can issue certificates through it, but a renewal is refused with a message to issue a new certificate instead, and a registration is refused, because it would leave nothing to issue against. An approval cannot complete on such a certification authority either: OTPKI cannot record the approved request for an end entity it does not keep, so the request fails after it is approved.
+
+Use these settings only for certificates that are replaced by new ones rather than renewed, and that never need to be revoked through the platform.
 
 ## End entity profile
 
@@ -33,8 +46,8 @@ The `RA Profile` in the platform offers only the certificate profiles and certif
 The connector derives a login ID for every end entity it creates and supplies it to OTPKI. Configure the profile accordingly:
 
 - The login ID must **not** be auto-generated. OTPKI silently replaces a supplied login ID with a random value when auto-generation is enabled, so the end entity is not named the way the `RA Profile` defines, and the login ID recorded with the certificate in the platform does not identify it in OTPKI.
-- If the profile validates the login ID with a regular expression, the values that the `RA Profile` derives must match it. The expression is evaluated before the profile applies its own prefix and suffix.
-- A login ID prefix or suffix configured on the profile is applied on top of the prefix and postfix configured on the `RA Profile`. Both pairs count towards the login ID that OTPKI finally stores.
+- If the profile validates the login ID with a regular expression, the values that the `RA Profile` derives, including its username prefix and postfix, must match it.
+- Do not set a login ID prefix or suffix on the profile. OTPKI 2.0.0 applies the end entity profile twice to an end entity that the connector creates, so a prefix or suffix set here is added twice, and the regular expression is checked against the value that already carries it. Set the **Username prefix** and **Username postfix** of the `RA Profile` instead, see [Configure the login ID](./create-ra-profile.md#configure-the-login-id).
 
 ### Subject configuration
 
@@ -65,6 +78,14 @@ OTPKI checks the password on every enrollment against the one stored when the en
 
 Set the key before the first certificate is issued or registered, keep it with the connector's other secrets, and always set it in production: without it, the password is the login ID, which is not secret.
 :::
+
+#### Password expiration
+
+A password expiration on the end entity profile retires an end entity that does not enroll within that time, counted from its creation or from its last enrollment, and OTPKI clears its password. The next enrollment against it, whether it issues a registered certificate or renews one, is refused with a message that OTPKI most likely retired the end entity because the profile's password expiration passed, and the message names the end entity.
+
+The retired end entity keeps its login ID, and a new registration usually derives the same one, so delete the end entity in OTPKI before the certificate is registered or issued again. A renewal cannot recover it: issue a new certificate instead.
+
+Where certificates are renewed less often than the password expiration allows, raise it, or set it to 0.
 
 ### Approval settings
 

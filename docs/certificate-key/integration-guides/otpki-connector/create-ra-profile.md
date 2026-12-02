@@ -18,6 +18,14 @@ Create the `RA Profile` and select the `Authority` from the previous step on it,
 
 Select the end entity profile first. The certificate profile and the certification authority are then offered only with the values that the selected end entity profile allows, as configured in [Configure CA and Profiles](./configure-profiles.md).
 
+The lists offer only what the connector can issue from:
+
+- All three lists offer only X.509 entries. OTPKI 2.0 also operates SSH and CVC certification authorities, which the connector does not use.
+- The **Certificate Profile** list offers only certificate profiles whose purpose is end entity, because OTPKI would issue a CA certificate from a sub-CA profile.
+- The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external, that is imported without a signing key. An offline certification authority is offered with "(offline)" after its name.
+
+The platform stores the name shown when the selection was made, so an `RA Profile` saved while its certification authority was offline keeps showing "(offline)" until the `RA Profile` is edited. The selection itself keeps working.
+
 ## Configure the login ID
 
 Every certificate issued through the `RA Profile` gets an end entity in OTPKI, identified by its **login ID**. The login ID is derived for each issuance from the settings below.
@@ -40,6 +48,8 @@ The available strategies are:
 Selecting a strategy reveals the additional input it needs, if any.
 
 The final login ID is the username prefix, the derived value, and the username postfix joined together, and it must be between 3 and 64 bytes long. A value outside that range is rejected before the request reaches OTPKI. Characters outside the ASCII range count as more than one byte.
+
+Set a prefix or postfix here rather than on the end entity profile in OTPKI, which would add it twice, see [Login ID configuration](./configure-profiles.md#login-id-configuration).
 
 :::warning[Login IDs are unique in OTPKI]
 A login ID identifies one end entity across the whole OTPKI installation, and issuing a certificate creates a new end entity. A login ID that is already taken therefore fails.
