@@ -4,13 +4,13 @@ sidebar_position: 1
 
 # Overview
 
-This document outlines the steps necessary to integrate the platform with OTPKI, so that certificates can be issued, renewed, revoked, and registered in OTPKI through the platform.
+This document outlines the steps necessary to integrate the platform with OTPKI, so that certificates can be issued, renewed, revoked, and registered in OTPKI through the platform, and the certificates that OTPKI stores can be discovered into the inventory.
 
 [OTPKI](https://docs.otpki.com/) (OmniTrust PKI) is a cloud-native PKI service for operating certification authorities and managing the certificate lifecycle through an API-first interface.
 
 ## OTPKI Connector
 
-The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/connector.md) that the platform uses to talk to OTPKI. It implements the [Authority Provider v3](../../connectors/provider-interfaces/authority-provider-v3.md) interface and supports the following operations:
+The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/connector.md) that the platform uses to talk to OTPKI. It implements the [Authority Provider v3](../../connectors/provider-interfaces/authority-provider-v3.md) and [Discovery Provider v2](../../connectors/provider-interfaces/discovery-provider-v2.md) interfaces and supports the following operations:
 
 | Operation                | Description                                                                             |
 |--------------------------|-----------------------------------------------------------------------------------------|
@@ -21,6 +21,7 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 | Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against. A certificate of another certification authority, certificate profile or end entity profile than the `RA Profile`'s is refused, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
 | CRL                      | Returns the current CRL of the selected certification authority to clients of the Authority Provider API |
+| Discover                 | Discovers the X.509 certificates that OTPKI stores, including imported ones, see [Discover Certificates](./discover-certificates.md) |
 
 The platform itself does not fetch CRLs through the connector; it downloads them from the CRL distribution point in each certificate.
 
@@ -73,7 +74,7 @@ Before you start, make sure that:
 - OTPKI is installed, running, and reachable from the OTPKI Connector. Installing and operating OTPKI is out of scope of this document, refer to the [OTPKI documentation](https://docs.otpki.com/).
 - The deployed OTPKI is a 2.x release, see [Compatibility](#compatibility).
 - An OIDC identity provider is registered in OTPKI and can issue client credentials tokens. See [Identity Providers](https://docs.otpki.com/docs/operations/administration/identity/identity-providers/).
-- The platform is release 2.19.0 or later. The connector fills the `RA Profile` form through Attributes v2 callbacks, which earlier releases do not provide.
+- The platform is release 2.19.0 or later. The connector fills the `RA Profile` form through Attributes v2 callbacks, which earlier releases do not provide. Discovering certificates needs release 2.21.0 or later.
 - The OTPKI Connector is deployed and registered in the platform as a v2 connector. The Helm chart of the platform deploys and registers it with `otpkiConnector.enabled: true`; with the Kubernetes Operator, a [`Connector` resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md) with `spec.registration` does. Both registrations wait for approval in the platform. A connector deployed otherwise is registered as [Register Connector](../../quick-start/certificate-discovery/register-connector.mdx) shows.
 - On a new deployment, the connector has `OTPKI_LOGIN_PASSWORD_KEY` set before the first certificate is issued or registered. An existing deployment keeps its current setting: setting, changing or removing the key makes renewal fail for every end entity created under the previous setting. See [Password configuration](./configure-profiles.md#password-configuration).
 - A [`Vault Profile`](../../concept-design/core-components/vault-profile.md) is available in the platform to store the OAuth client credentials.
@@ -101,9 +102,11 @@ The following steps are required in the platform to connect the prepared OTPKI:
 
 When both sides are configured, [Test Integration](./test-integration.md) confirms that the certificate lifecycle works end to end. [Troubleshooting](./troubleshooting.md) lists the problems most commonly seen during the setup.
 
+To bring the certificates that OTPKI already stores into the inventory, create a discovery through the `Authority` from step 4, see [Discover Certificates](./discover-certificates.md).
+
 ## Upgrading the connector
 
-The platform reads a connector's features when it registers or reconnects the connector, and follows a pending issuance or registration only once it knows that the connector offers status polling. After upgrading the connector, reconnect the `Connector` in the platform before requesting certificates through it.
+The platform reads a connector's features and interfaces when it registers or reconnects the connector. It follows a pending issuance or registration only once it knows that the connector offers status polling, and offers the connector for discovery only once it knows the discovery interface. After upgrading the connector, reconnect the `Connector` in the platform before requesting certificates through it.
 
 Until the connector is reconnected, a request that OTPKI holds for approval or defers is accepted but never followed. A held registration stays pending for good. A held issuance stays pending for good as well, while platform releases before 2.21.0 fail it after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
 
