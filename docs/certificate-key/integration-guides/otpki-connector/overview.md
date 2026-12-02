@@ -14,10 +14,10 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 
 | Operation                | Description                                                                             |
 |--------------------------|-----------------------------------------------------------------------------------------|
-| Issue                    | Creates an end entity in OTPKI, enrolls it, and returns the issued certificate           |
+| Issue                    | Enrolls a new end entity, which OTPKI creates in the same step, and returns the issued certificate. An issuance that OTPKI holds for approval, or defers on an inactive certification authority, stays pending until OTPKI decides |
 | Renew                    | Enrolls a new certificate request for an end entity that already exists in OTPKI         |
 | Revoke                   | Revokes an issued certificate with the selected revocation reason                        |
-| Register                 | Pre-registers an identity in OTPKI before a certificate request exists                   |
+| Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
 | Identify                 | Matches an existing certificate against OTPKI by its serial number                       |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
 
@@ -99,3 +99,11 @@ The following steps are required in the platform to connect the prepared OTPKI:
 | **5** | [Create RA Profile](./create-ra-profile.md)        | Select the OTPKI profiles and configure how end entities are named     |
 
 When both sides are configured, [Test Integration](./test-integration.md) confirms that the certificate lifecycle works end to end. [Troubleshooting](./troubleshooting.md) lists the problems most commonly seen during the setup.
+
+## Upgrading the connector
+
+The platform reads a connector's features when it registers or reconnects the connector, and follows a pending issuance or registration only once it knows that the connector offers status polling. After upgrading the connector, reconnect the `Connector` in the platform before requesting certificates through it.
+
+Until the connector is reconnected, a request that OTPKI holds for approval or defers is accepted but never followed. A held registration stays pending for good. A held issuance stays pending for good as well, while platform releases before 2.21.0 fail it after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
+
+Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, which is a fresh installation, see [Compatibility](#compatibility).
