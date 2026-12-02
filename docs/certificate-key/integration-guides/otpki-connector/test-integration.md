@@ -12,6 +12,8 @@ Save the `Authority`, or run its connection check.
 
 A successful result confirms that the connector reaches OTPKI, that the identity provider issued a token, that OTPKI accepted it, and that the role of the connector can read the certification authorities.
 
+The check also refuses an OTPKI 1.0.x server. The message says that the server does not offer the OTPKI 2.0 API this connector release needs, and names connector 1.1.x, which is the release for OTPKI 1.0.x, see [Compatibility](./overview.md#compatibility).
+
 ## 2. Attributes of the `RA Profile`
 
 Open the form of the `RA Profile`.

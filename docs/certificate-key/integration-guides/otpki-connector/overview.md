@@ -54,12 +54,23 @@ The connector authenticates to OTPKI with an OAuth 2.0 access token obtained thr
     @enduml
 ```
 
+## Compatibility
+
+Each connector release line speaks one OTPKI release line:
+
+| OTPKI release | Connector release |
+|---------------|-------------------|
+| 2.x           | 2.x               |
+| 1.0.x         | 1.1.x             |
+
+This guide describes connector 2.x with OTPKI 2.x. OTPKI 2.0 is a fresh installation: OTPKI does not migrate the data of an OTPKI 1.0.x installation, so certificates issued through a 1.0.x installation cannot be revoked or renewed through a 2.x one. A connector 2.x pointed at an OTPKI 1.0.x refuses in the connection check, with a message that names connector 1.1.x, see [Test Integration](./test-integration.md#1-connection-to-otpki).
+
 ## Prerequisites
 
 Before you start, make sure that:
 
 - OTPKI is installed, running, and reachable from the OTPKI Connector. Installing and operating OTPKI is out of scope of this document, refer to the [OTPKI documentation](https://docs.otpki.com/).
-- The deployed OTPKI is a 1.0.x release. The connector does not work with earlier releases, so upgrade OTPKI and the connector together. If certificates carry otherName subject alternative names, such as a user principal name, use 1.0.1 or a later 1.0.x: OTPKI 1.0.0 encodes them incorrectly, and the platform then stores the certificate without subject alternative names.
+- The deployed OTPKI is a 2.x release, see [Compatibility](#compatibility).
 - An OIDC identity provider is registered in OTPKI and can issue client credentials tokens. See [Identity Providers](https://docs.otpki.com/docs/operations/administration/identity/identity-providers/).
 - The platform is release 2.19.0 or later. The connector fills the `RA Profile` form through Attributes v2 callbacks, which earlier releases do not provide.
 - The OTPKI Connector is deployed and registered in the platform as a v2 connector. The Helm chart of the platform deploys and registers it with `otpkiConnector.enabled: true`; with the Kubernetes Operator, a [`Connector` resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md) with `spec.registration` does. Both registrations wait for approval in the platform. A connector deployed otherwise is registered as [Register Connector](../../quick-start/certificate-discovery/register-connector.mdx) shows.
