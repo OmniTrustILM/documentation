@@ -20,10 +20,9 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 | Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
 | Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
-| CRL                      | Returns the current CRL of the selected certification authority to clients of the Authority Provider API |
 | Discover                 | Discovers the X.509 certificates that OTPKI stores, including imported ones, see [Discover Certificates](./discover-certificates.md) |
 
-The platform itself does not fetch CRLs through the connector; it downloads them from the CRL distribution point in each certificate.
+The connector can also return the current CRL of a certification authority, but the platform does not fetch CRLs through it; it downloads them from the CRL distribution point in each certificate.
 
 The connector authenticates to OTPKI with an OAuth 2.0 access token obtained through the **client credentials** grant. OTPKI validates that token against the identity provider that issued it, and resolves it to an OTPKI user whose roles determine what the connector is allowed to do.
 
@@ -110,4 +109,4 @@ The platform reads a connector's features and interfaces when it registers or re
 
 Until the connector is reconnected, a request that OTPKI holds for approval or defers is accepted but never followed. A held registration or issuance stays pending for good, except that platform releases before 2.21.0 fail a held issuance after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
 
-Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, which is a fresh installation, see [Compatibility](#compatibility).
+Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, which is a fresh installation, see [Compatibility](#compatibility). A `Connector` upgraded from 1.1.x to 2.x no longer works with an OTPKI 1.0.x installation: its connection check is refused, and the certificates of that installation can no longer be revoked or renewed through it. Those certificates need a connector 1.1.x for as long as they are managed through the platform. Because OTPKI 2.x starts without end entities, set `OTPKI_LOGIN_PASSWORD_KEY` on connector 2.x as on a new deployment, see [Password configuration](./configure-profiles.md#password-configuration).
