@@ -26,7 +26,7 @@ If the certificates carry subject alternative names or other extensions taken fr
 
 OTPKI can be told to keep less of what it issues. Each of these settings limits what the platform can do with a certificate later:
 
-- **Ephemeral certificates.** A certification authority or a certificate profile with ephemeral certificates enabled issues certificates that OTPKI does not store. The platform can issue them, but it cannot revoke or identify them later, and a discovery does not find them, because OTPKI no longer knows them.
+- **Ephemeral certificates.** A certification authority or a certificate profile with ephemeral certificates enabled issues certificates that OTPKI does not store. The platform can issue them, but it cannot revoke or identify them later, and a discovery does not find them.
 - **Ephemeral end entities.** A certification authority with ephemeral end entities keeps no end entity. The platform can issue certificates through it, but a renewal is refused with a message to issue a new certificate instead, and a registration is refused, because it would leave nothing to issue against. An approval cannot complete on such a certification authority either: OTPKI cannot record the approved request for an end entity it does not keep, so the request fails after it is approved.
 
 Use these settings only for certificates that are replaced by new ones rather than renewed, and that never need to be revoked through the platform.
@@ -93,15 +93,15 @@ In OTPKI 2.0, the end entity profile carries no approval profile. Whether a requ
 
 When an approval applies, OTPKI holds each new certificate and each registration as a work item for an approver. The platform accepts the request as pending and follows it until OTPKI decides: an approved certificate is issued and an approved registration is completed without anything further to do in the platform, and a rejected request fails with OTPKI's reason. How the platform tracks a pending request is described in [Asynchronous operations](../../concept-design/core-components/certificate.md#asynchronous-operations).
 
-:::info[Status polling after an upgrade]
-The platform follows a pending request only once it knows that the connector offers status polling, which it learns when the connector is registered or reconnected. Reconnect the connector after upgrading it, see [Upgrading the connector](./overview.md#upgrading-the-connector).
+:::info[Reconnect after an upgrade]
+After upgrading the connector, reconnect it in the platform, or pending requests are not followed, see [Upgrading the connector](./overview.md#upgrading-the-connector).
 :::
 
 The rest of the flow follows from what OTPKI allows:
 
-- **Rejected or failed requests.** A request that the approver rejects, or that fails after it was approved, fails in the platform with OTPKI's reason. Reject its work item in OTPKI rather than retrying it there: a retried approval creates an end entity that no certificate in the platform follows, and that end entity holds its login ID.
-- **No cancel.** A pending request cannot be cancelled from the platform, because OTPKI has no cancel operation. The platform refuses the cancel and the request stays pending, so decide it in OTPKI instead.
-- **Renewal.** A renewal enrolls against an existing end entity and is never held for approval. The reset that lets a spent end entity renew, see [Request limits](#request-limits), can be. OTPKI holds that reset as a work item that leads to no certificate, so the connector refuses the renewal with a message that says what to do in OTPKI: approve the work item, then renew again. While the reset waits, the end entity has no request allowance, and each retry of the renewal files another work item.
+- **Failed requests.** A request that fails after it was approved also fails in the platform with OTPKI's reason. Reject its work item in OTPKI rather than retrying it there: a retried approval creates an end entity that no certificate in the platform follows, and that end entity holds its login ID.
+- **No cancel.** OTPKI has no cancel operation, so the platform refuses to cancel a pending issuance, and it offers no cancel for a pending registration. Decide either one in OTPKI instead.
+- **Renewal.** A renewal enrolls against an existing end entity and is never held for approval, but the reset that lets a spent end entity renew can be, see [Request limits](#request-limits). OTPKI holds that reset as a work item that leads to no certificate, so the connector refuses the renewal with a message that says what to do in OTPKI: approve the work item, then renew again. While the reset waits, the end entity has no request allowance, and each retry of the renewal files another work item.
 - **Revocation.** A revocation approval profile in OTPKI applies to revoking certification authorities and end entities, not to the certificate revocations the platform requests, so those are never held.
 - **Ephemeral end entities.** An approval cannot complete on a certification authority with ephemeral end entities, see [Ephemeral certificates and end entities](#ephemeral-certificates-and-end-entities).
 

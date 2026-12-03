@@ -10,7 +10,7 @@ Create the discovery on the OTPKI Connector for certificates, see [Create Discov
 
 ## OTPKI authority
 
-The discovery reaches OTPKI through an existing OTPKI `Authority`, created as described in [Create Authority](./create-authority.md). It uses that authority's connection, OAuth client and TLS trust, so the role described in [Create Role and Permissions](./create-role.md) already covers it, and a secret rotated on the `Authority` applies from the discovery's next call to OTPKI.
+The discovery reaches OTPKI through an existing OTPKI `Authority`, created as described in [Create Authority](./create-authority.md). It uses the connection, OAuth client and TLS trust of that `Authority`, so the role described in [Create Role and Permissions](./create-role.md) already covers it, and a secret rotated on the `Authority` applies from the discovery's next call to OTPKI.
 
 The **OTPKI authority** list offers every `Authority` in the platform. One created on another connector does not carry an OTPKI connection: its certification authorities and certificate profiles cannot be listed, and the discovery is refused when it starts.
 
@@ -18,12 +18,12 @@ A connector upgraded from an earlier release is offered for discovery only once 
 
 ## Certification authorities, profiles and protocols
 
-**Certificate authorities**, **Certificate profiles** and **Issuing protocols** narrow the discovery to the certificates issued that way. The first two lists are filled from OTPKI once the authority is picked, and offer X.509 certification authorities and the certificate profiles whose purpose is end entity. The protocols are API, SCEP, ACME, EST, Microsoft autoenrollment and CMP.
+**Certificate authorities**, **Certificate profiles** and **Issuing protocols** narrow the discovery to the certificates issued that way. The first two lists are filled from OTPKI once the `Authority` is picked, and offer X.509 certification authorities and the certificate profiles whose purpose is end entity. The protocols are API, SCEP, ACME, EST, Microsoft autoenrollment and CMP.
 
-A certificate must match every list that is filled, and an empty list does not narrow anything. The selections match the issuance details that OTPKI keeps with a certificate. OTPKI records them for the end entity certificates it issues, and keeps them for imported certificates that carry them, so CA certificates and certificates imported without such details are left out of a discovery that uses any selection.
+A certificate must match every list that is filled, and an empty list does not narrow anything. The selections match the issuance details that OTPKI keeps with a certificate. OTPKI records them for the end entity certificates it issues, and keeps them for imported certificates that carry them, so CA certificates and certificates imported without such details are left out of a discovery that uses any selection. A discovery is refused when it starts if a selected certification authority or certificate profile no longer exists in OTPKI.
 
 :::info[OTPKI 2.1.3 or later]
-The selections need OTPKI 2.1.3 or later, because earlier releases cannot filter certificates by how they were issued. Against an older OTPKI, a discovery that uses any of them is refused when it starts. The same happens when a selected certification authority or certificate profile no longer exists in OTPKI.
+The selections need OTPKI 2.1.3 or later, because earlier releases cannot filter certificates by how they were issued. Against an older OTPKI, a discovery that uses any of them is refused when it starts.
 :::
 
 ## Issue dates, expired and revoked certificates
@@ -33,15 +33,15 @@ The selections need OTPKI 2.1.3 or later, because earlier releases cannot filter
 **Skip expired certificates** leaves out the certificates whose validity ended before the discovery started. **Skip revoked certificates** leaves out the certificates revoked in OTPKI. Only revocations made in OTPKI count: an imported certificate that its issuer revoked elsewhere is still discovered.
 
 :::note[Certificates without validity dates]
-With Issued from, Issued before or Skip expired set, certificates that OTPKI stores without validity dates are not discovered. OTPKI leaves the dates empty for a certificate that it first stored as part of another certificate's chain, typically an issuer above its own certification authorities, and keeps them empty even after it stores that certificate on its own. A discovery without dates, without Skip expired and without selections finds them.
+With **Issued from**, **Issued before** or **Skip expired certificates** set, certificates that OTPKI stores without validity dates are not discovered. OTPKI leaves the dates empty for a certificate that it first stored as part of another certificate's chain, typically an issuer above its own certification authorities, and keeps them empty even after it stores that certificate on its own. A discovery without dates, without **Skip expired certificates** and without selections finds them.
 :::
 
 ## What a discovery finds
 
 A discovery reads what OTPKI stored when the discovery started. Certificates stored while it runs are left for the next discovery. Certificates that OTPKI does not store, such as [ephemeral certificates](./configure-profiles.md#ephemeral-certificates-and-end-entities), cannot be discovered, and SSH and CVC certificates are not read.
 
-The discovery reports its progress as the number of certificates read, out of those that OTPKI held when it started. It can be stopped and resumed, and it continues after a restart of the connector. Following, stopping, resuming and cancelling a discovery work as for any other discovery, see [Check Discovery Status](../../quick-start/certificate-discovery/check-discovery.md#stop-resume-or-cancel-a-discovery) and [Discovery status](../../concept-design/modules/discovery.md#discovery-status).
+The discovery reports its progress as the number of certificates read, out of those matching the discovery that OTPKI held when it started. It can be stopped and resumed, and it continues after a restart of the connector. Following, stopping, resuming and cancelling a discovery work as for any other discovery, see [Check Discovery Status](../../quick-start/certificate-discovery/check-discovery.md#stop-resume-or-cancel-a-discovery) and [Discovery status](../../concept-design/modules/discovery.md#discovery-status).
 
-To renew or revoke a discovered certificate through the platform, it needs an `RA Profile` of the OTPKI `Authority`. Associating one identifies the certificate in OTPKI, see [Existing certificates](./test-integration.md#8-existing-certificates).
+A discovered certificate that OTPKI issued can be associated with an `RA Profile` of the OTPKI `Authority` whose selections match it, so that it can be revoked, and renewed where [Existing certificates](./test-integration.md#8-existing-certificates) allows. CA certificates, and imported certificates that OTPKI keeps without issuance details, cannot be associated, because OTPKI holds no issued certificate to match them to.
 
 [Troubleshooting](./troubleshooting.md#discovery) lists the causes of a discovery that is refused or does not find a certificate.

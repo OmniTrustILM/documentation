@@ -22,7 +22,7 @@ The lists offer only what the connector can issue from:
 
 - All three lists offer only X.509 entries. OTPKI 2.0 also operates SSH and CVC certification authorities, which the connector does not use.
 - The **Certificate Profile** list offers only certificate profiles whose purpose is end entity, because OTPKI would issue a CA certificate from a sub-CA profile.
-- The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external, that is imported without a signing key. An offline certification authority is offered with "(offline)" after its name.
+- The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external (imported without a signing key). An offline certification authority is offered with "(offline)" after its name.
 
 The platform stores the name shown when the selection was made, so an `RA Profile` saved while its certification authority was offline keeps showing "(offline)" until the `RA Profile` is edited. The selection itself keeps working.
 

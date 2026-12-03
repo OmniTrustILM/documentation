@@ -23,10 +23,10 @@ Grant the role the following permissions. Every listed action must resolve to **
 | Certificate Authority | Read                  | Connection check, listing certification authorities, downloading CA certificates, and checking the certification authority a pending request waits for |
 | Certificate Profile   | Read                  | Listing the certificate profiles available for an `RA Profile` and for a discovery                              |
 | End Entity Profile    | Read                  | Listing the end entity profiles available for an `RA Profile`, and explaining a refusal caused by password expiration |
-| End Entity            | Read, Update, Enroll  | Enrolling, in which OTPKI also creates a new end entity, reading the end entity of a certificate, and resetting its status to renew |
+| End Entity            | Read, Update, Enroll  | Enrolling, reading the end entity of a certificate, and resetting its status to renew                         |
 | Certificate           | Read, Revoke          | Matching certificates by serial number, discovering them, and revoking them                                     |
 
-OTPKI 2.0 has no issuance request resource and no **Issue** action on certificates, so neither is granted. The role needs no **Create** on end entities either, because OTPKI creates the end entity within the enrollment, and no **Revoke** on end entities, because certificates are revoked through the certificate resource.
+The role needs no **Create** or **Revoke** on end entities: OTPKI creates the end entity within the enrollment, and certificates are revoked through the certificate resource.
 
 :::info[Least privilege]
 The connector never deletes objects in OTPKI, and never manages users, roles, or permissions. Do not grant it **Delete** or any administration permissions.
