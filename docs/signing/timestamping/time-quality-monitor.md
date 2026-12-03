@@ -72,6 +72,36 @@ endif
 
 ---
 
+## Recommended NTP deployment
+
+In each check cycle, TQM sends every configured server a short burst of samples. The recommended [check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. **Public NTP servers rate-limit or block clients that poll this often.** Rate-limited servers stop answering. Once fewer than the configured minimum remain reachable, the result turns DEGRADED and issuance stops.
+
+A local NTP tier avoids this:
+
+- **Run your own NTP servers next to the platform** — on the same network as TQM. Use at least three, and raise [Minimum reachable NTP servers](./time-quality-configuration.md#configuration) above one, so that every result rests on several of them.
+- **Synchronize each local server upstream** — to UTC-traceable sources, such as the servers of national UTC(k) laboratories, at normal client polling rates. This keeps the link to UTC that eIDAS Art. 42(1)(b) requires.
+- **Point TQM at the local servers only** — their short round-trip time keeps measurement uncertainty small. Set their rate limits to accept the sample bursts of every active configuration.
+- **Synchronize the timestamp-issuing hosts to the same local servers** — TQM measures the host clock, and [clock management](./serial-number-generator.md#clock-management) keeps it in step.
+
+```plantuml
+@startuml
+skinparam ArrowColor #1573B5
+skinparam ComponentBorderColor #1573B5
+skinparam CollectionsBorderColor #1573B5
+skinparam defaultFontName sans-serif
+skinparam componentStyle rectangle
+
+component "Time Quality\nMonitor (TQM)" as TQM #E1F5E0
+collections "Local NTP servers\n(at least three)" as Local #E1F5E0
+collections "UTC-traceable\nNTP sources" as Upstream #F7F7F7
+
+TQM -[#1573B5]-> Local : Frequent checks
+Local -[#1573B5]-> Upstream : Normal polling rate
+@enduml
+```
+
+---
+
 ## How the result affects timestamping
 
 The platform applies the latest time quality result to each `Signing Profile` associated with the evaluated `Time Quality Configuration`:
