@@ -61,12 +61,12 @@ On a detail page, the operations follow the user's access to that object, not on
 
 - the user's grants on the resource as a whole,
 - grants on that object only,
-- [ownership](authorization.md#object-access-level-based-on-its-associations) of the object, which allows every action on it,
+- [ownership](authorization.md#object-access-level-based-on-its-associations) of the object, which allows the actions checked on the object,
 - [group access](authorization.md#object-access-level-based-on-its-associations), which allows listing and viewing the objects assigned to a group the user holds the `members` action on.
 
 An owner, or a user granted actions on one RA profile only, therefore finds those actions enabled on that object and disabled, with a tooltip, on other objects of the same resource. The controls wait in a loading state until both the profile and the answer are in, so they do not flash between enabled and disabled. If the request fails, the page still loads, and the resource-level grants in the user profile decide.
 
-Some operations check only the resource, not the object, and the interface reports them the way the platform enforces them. Certificate, key and secret lifecycle operations, such as renewing or revoking a certificate, are among them: an owner without the resource-level grant finds them disabled.
+Some operations also check the action on the resource as a whole, and the interface reports them the way the platform enforces them: an owner without the resource-level grant finds them disabled. On certificates these are lifecycle operations such as issuing, renewing and revoking. On keys and secrets they are nearly every operation, such as updating, enabling or deleting.
 
 Some operations also require access to a related object, such as the authority of an RA profile, the token of a key or the vault profile of a secret. An operation is reported as allowed only when the user holds that access too.
 
