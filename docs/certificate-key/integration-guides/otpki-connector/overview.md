@@ -14,9 +14,9 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 
 | Operation                | Description                                                                             |
 |--------------------------|-----------------------------------------------------------------------------------------|
-| Issue                    | Enrolls a new end entity, which OTPKI creates in the same step, and returns the issued certificate. An issuance that OTPKI holds for approval, or defers on an inactive certification authority, stays pending until OTPKI decides |
-| Renew                    | Enrolls a new certificate request for an end entity that already exists in OTPKI         |
-| Revoke                   | Revokes an issued certificate with the selected revocation reason. A certificate without a recorded OTPKI identifier is looked up by its serial number |
+| Issue                    | Enrolls a new end entity, which OTPKI creates in the same step, and returns the issued certificate. An issuance stays pending while OTPKI holds it for approval or defers it on an inactive certification authority |
+| Renew                    | Enrolls a new certificate request for an end entity that already exists in OTPKI. A renewal that OTPKI defers on an inactive certification authority stays pending |
+| Revoke                   | Revokes an issued certificate with the selected revocation reason                        |
 | Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
 | Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
@@ -57,14 +57,14 @@ The connector authenticates to OTPKI with an OAuth 2.0 access token obtained thr
 
 ## Compatibility
 
-Each connector release line speaks one OTPKI release line:
+Each connector release line works with one OTPKI release line:
 
 | OTPKI release | Connector release |
 |---------------|-------------------|
 | 2.x           | 2.x               |
 | 1.0.x         | 1.1.x             |
 
-This guide describes connector 2.x with OTPKI 2.x. OTPKI 2.0 is a fresh installation: OTPKI does not migrate the data of an OTPKI 1.0.x installation, so certificates issued through a 1.0.x installation cannot be revoked or renewed through a 2.x one. A connector 2.x pointed at an OTPKI 1.0.x refuses in the connection check, see [Test Integration](./test-integration.md#1-connection-to-otpki).
+This guide describes connector 2.x with OTPKI 2.x. OTPKI 2.x is a fresh installation: OTPKI does not migrate the data of an OTPKI 1.0.x installation, so certificates issued through a 1.0.x installation cannot be revoked or renewed through a 2.x one. A connector 2.x pointed at an OTPKI 1.0.x refuses in the connection check, see [Test Integration](./test-integration.md#1-connection-to-otpki).
 
 ## Prerequisites
 
@@ -75,7 +75,7 @@ Before you start, make sure that:
 - An OIDC identity provider is registered in OTPKI and can issue client credentials tokens. See [Identity Providers](https://docs.otpki.com/docs/operations/administration/identity/identity-providers/).
 - The platform is release 2.19.0 or later. The connector fills the `RA Profile` form through Attributes v2 callbacks, which earlier releases do not provide. Discovering certificates needs release 2.21.0 or later.
 - The OTPKI Connector is deployed and registered in the platform as a v2 connector. The Helm chart of the platform deploys and registers it with `otpkiConnector.enabled: true`; with the Kubernetes Operator, a [`Connector` resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md) with `spec.registration` does. Both registrations wait for approval in the platform. A connector deployed otherwise is registered as [Register Connector](../../quick-start/certificate-discovery/register-connector.mdx) shows.
-- On a new deployment, the connector has `OTPKI_LOGIN_PASSWORD_KEY` set before the first certificate is issued or registered. An existing deployment keeps its current setting: setting, changing or removing the key makes renewal fail for every end entity created under the previous setting. See [Password configuration](./configure-profiles.md#password-configuration).
+- On a new deployment, the connector has `OTPKI_LOGIN_PASSWORD_KEY` set before the first certificate is issued or registered. An existing deployment keeps its current setting, unless it moves to OTPKI 2.x, see [Upgrading the connector](#upgrading-the-connector): setting, changing or removing the key makes renewal fail for every end entity created under the previous setting. See [Password configuration](./configure-profiles.md#password-configuration).
 - A [`Vault Profile`](../../concept-design/core-components/vault-profile.md) is available in the platform to store the OAuth client credentials.
 
 ## Integration
@@ -105,8 +105,8 @@ To bring the certificates that OTPKI already stores into the inventory, create a
 
 ## Upgrading the connector
 
-The platform reads a connector's features and interfaces when it registers or reconnects the connector. It follows a pending issuance or registration only once it knows that the connector offers status polling, and offers the connector for discovery only once it knows the discovery interface. After upgrading the connector, reconnect the `Connector` in the platform before requesting certificates through it.
+After upgrading the connector, reconnect the `Connector` in the platform, from its details or through [Reconnect to Connector](/api/core-connector#tag/connector-management-v2/POST/v2/connectors/{uuid}/reconnect), before requesting certificates through it. The platform learns what a connector supports only when it registers or reconnects it, so until then it does not offer the connector for discovery, and a request that OTPKI holds for approval or defers is accepted but never followed. A held registration or issuance stays pending for good, except that platform releases before 2.21.0 fail a held issuance after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
 
-Until the connector is reconnected, a request that OTPKI holds for approval or defers is accepted but never followed. A held registration or issuance stays pending for good, except that platform releases before 2.21.0 fail a held issuance after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
+A platform upgrade through the Helm chart deploys the connector release that ships with the platform and does not reconnect it, so reconnect the `Connector` after such an upgrade as well.
 
-Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, which is a fresh installation, see [Compatibility](#compatibility). A `Connector` upgraded from 1.1.x to 2.x no longer works with an OTPKI 1.0.x installation: its connection check is refused, and the certificates of that installation can no longer be revoked or renewed through it. Those certificates need a connector 1.1.x for as long as they are managed through the platform. Because OTPKI 2.x starts without end entities, set `OTPKI_LOGIN_PASSWORD_KEY` on connector 2.x as on a new deployment, see [Password configuration](./configure-profiles.md#password-configuration).
+Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, see [Compatibility](#compatibility). Connector 2.x does not work with an OTPKI 1.0.x installation, so its certificates need a connector 1.1.x for as long as they are managed through the platform. Because OTPKI 2.x starts without end entities, set `OTPKI_LOGIN_PASSWORD_KEY` on connector 2.x as on a new deployment, see [Password configuration](./configure-profiles.md#password-configuration).

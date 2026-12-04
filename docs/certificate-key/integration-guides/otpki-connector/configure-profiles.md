@@ -10,7 +10,7 @@ The connector issues certificates through an OTPKI **end entity profile**, which
 
 Create or import the certification authority that signs the certificates. It must be an X.509 certification authority that holds its signing key in OTPKI, the only kind the connector issues from. See [Certificate Authorities](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-authorities/).
 
-[Create RA Profile](./create-ra-profile.md#select-the-otpki-profiles) lists which certification authorities the `RA Profile` offers. An issuance on a certification authority that is not active waits or fails, see [Inactive certification authority](#inactive-certification-authority).
+An issuance on a certification authority that is not active waits or fails, see [Inactive certification authority](#inactive-certification-authority).
 
 ## Certificate profile
 
@@ -27,7 +27,7 @@ If the certificates carry subject alternative names or other extensions taken fr
 OTPKI can be told to keep less of what it issues. Each of these settings limits what the platform can do with a certificate later:
 
 - **Ephemeral certificates.** A certification authority or a certificate profile with ephemeral certificates enabled issues certificates that OTPKI does not store. The platform can issue them, but it cannot revoke or identify them later, and a discovery does not find them.
-- **Ephemeral end entities.** A certification authority with ephemeral end entities keeps no end entity. The platform can issue certificates through it, but a renewal is refused with a message to issue a new certificate instead, and a registration is refused, because it would leave nothing to issue against. An approval cannot complete on such a certification authority either: OTPKI cannot record the approved request for an end entity it does not keep, so the request fails after it is approved.
+- **Ephemeral end entities.** A certification authority with ephemeral end entities keeps no end entity. The platform can issue certificates through it, but a renewal is refused with a message to issue a new certificate instead, and a registration is refused, because it would leave nothing to issue against. An approval cannot complete on such a certification authority either: OTPKI cannot record the approved request for an end entity it does not keep, so the request fails after it is approved. An issuance on such a certification authority is refused while it is not active, instead of waiting.
 
 Use these settings only for certificates that are replaced by new ones rather than renewed, and that never need to be revoked through the platform.
 
@@ -47,7 +47,7 @@ The connector derives a login ID for every end entity it creates and supplies it
 
 - The login ID must **not** be auto-generated. OTPKI silently replaces a supplied login ID with a random value when auto-generation is enabled, so the end entity is not named the way the `RA Profile` defines, and the login ID recorded with the certificate in the platform does not identify it in OTPKI.
 - If the profile validates the login ID with a regular expression, the values that the `RA Profile` derives, including its username prefix and postfix, must match it.
-- Do not set a login ID prefix or suffix on the profile. OTPKI 2.0.0 applies the end entity profile twice to an end entity that the connector creates, so a prefix or suffix set here is added twice, and the regular expression is checked against the value that already carries it. Set the **Username prefix** and **Username postfix** of the `RA Profile` instead, see [Configure the login ID](./create-ra-profile.md#configure-the-login-id).
+- Do not set a login ID prefix or suffix on the profile. OTPKI 2.x applies the end entity profile twice to an end entity that the connector creates, so a prefix or suffix set here is added twice, and the regular expression is checked against the value that already carries it. Set the **Username prefix** and **Username postfix** of the `RA Profile` instead, see [Configure the login ID](./create-ra-profile.md#configure-the-login-id).
 
 ### Subject configuration
 
@@ -81,7 +81,7 @@ Set the key before the first certificate is issued or registered, keep it with t
 
 #### Password expiration
 
-A password expiration on the end entity profile retires an end entity that does not enroll within that time, counted from its creation or from its last enrollment, and OTPKI clears its password. The next enrollment against it, whether it issues a registered certificate or renews one, is refused with a message that OTPKI most likely retired the end entity because the profile's password expiration passed, and the message names the end entity.
+A password expiration on the end entity profile retires an end entity that does not enroll within that time, counted from its creation or from its last enrollment, and OTPKI clears its password. The next enrollment against it, whether it issues a registered certificate or renews one, is refused with a message that names the end entity.
 
 The retired end entity keeps its login ID, and a new registration usually derives the same one, so delete the end entity in OTPKI before the certificate is registered or issued again. A renewal cannot recover it: issue a new certificate instead.
 
@@ -89,9 +89,9 @@ Where certificates are renewed less often than the password expiration allows, r
 
 ## Approvals
 
-In OTPKI 2.0, the end entity profile carries no approval profile. Whether a request waits for an approver is decided by the approval profile of the certificate profile, with that of the certification authority as the fallback. The `RA Profile` lists offer certificate profiles and certification authorities with an approval profile like any other. For more information, refer to [Approval Profiles](https://docs.otpki.com/docs/operations/administration/approval-workflows/approval-profiles/).
+In OTPKI 2.x, the end entity profile carries no approval profile. Whether a request waits for an approver is decided by the certificate profile's approval profile for adding or editing end entities, with that of the certification authority as the fallback. The `RA Profile` lists offer certificate profiles and certification authorities with an approval profile like any other. For more information, refer to [Approval Profiles](https://docs.otpki.com/docs/operations/administration/approval-workflows/approval-profiles/).
 
-When an approval applies, OTPKI holds each new certificate and each registration as a work item for an approver. The platform accepts the request as pending and follows it until OTPKI decides: an approved certificate is issued and an approved registration is completed without anything further to do in the platform, and a rejected request fails with OTPKI's reason. How the platform tracks a pending request is described in [Asynchronous operations](../../concept-design/core-components/certificate.md#asynchronous-operations).
+When an approval applies, OTPKI holds each new certificate and each registration as a work item for an approver. The platform keeps the certificate in `Pending Issue`, or the registration in `Pending Registration`, see [Asynchronous operations](../../concept-design/core-components/certificate.md#asynchronous-operations), and follows it until OTPKI decides: an approved certificate is issued and an approved registration is completed without anything further to do in the platform, and a rejected request fails with OTPKI's reason. This approval happens in OTPKI, not through the platform's own approvals.
 
 :::info[Reconnect after an upgrade]
 After upgrading the connector, reconnect it in the platform, or pending requests are not followed, see [Upgrading the connector](./overview.md#upgrading-the-connector).
@@ -99,7 +99,7 @@ After upgrading the connector, reconnect it in the platform, or pending requests
 
 The rest of the flow follows from what OTPKI allows:
 
-- **Failed requests.** A request that fails after it was approved also fails in the platform with OTPKI's reason. Reject its work item in OTPKI rather than retrying it there: a retried approval creates an end entity that no certificate in the platform follows, and that end entity holds its login ID.
+- **Failed requests.** A request that fails after it was approved also fails in the platform with OTPKI's reason. When OTPKI could not apply the approval, reject its work item rather than retrying it there: a retried approval creates an end entity that no certificate in the platform follows, and that end entity holds its login ID. When the approval created the end entity and the issuance then failed, for example on a key that the certificate profile does not allow, delete that end entity before the certificate is requested again.
 - **No cancel.** OTPKI has no cancel operation, so the platform refuses to cancel a pending issuance, and it offers no cancel for a pending registration. Decide either one in OTPKI instead.
 - **Renewal.** A renewal enrolls against an existing end entity and is never held for approval, but the reset that lets a spent end entity renew can be, see [Request limits](#request-limits). OTPKI holds that reset as a work item that leads to no certificate, so the connector refuses the renewal with a message that says what to do in OTPKI: approve the work item, then renew again. While the reset waits, the end entity has no request allowance, and each retry of the renewal files another work item.
 - **Revocation.** A revocation approval profile in OTPKI applies to revoking certification authorities and end entities, not to the certificate revocations the platform requests, so those are never held.
@@ -111,5 +111,7 @@ OTPKI defers an issuance or renewal on a certification authority that is not act
 
 - On an offline or expired certification authority, the request keeps waiting, and completes once the certification authority is active again.
 - On a revoked certification authority, or one that holds no signing key in OTPKI, the request fails, because it can never be issued.
+
+The platform cannot cancel a waiting request. When the certification authority will not be active again, or the request failed, issue a new certificate through an `RA Profile` with another certification authority: a renewal, and the issuance of a registered certificate, keep the certification authority that OTPKI holds for the end entity. OTPKI created the end entity of a new issuance before deferring it, and that end entity keeps its login ID, so delete it in OTPKI first unless the new `RA Profile` derives another login ID.
 
 The `RA Profile` does not offer a certification authority that cannot sign, and marks an offline one, see [Create RA Profile](./create-ra-profile.md#select-the-otpki-profiles). A request can still end up waiting on a certification authority that went offline or expired after the `RA Profile` was saved.
