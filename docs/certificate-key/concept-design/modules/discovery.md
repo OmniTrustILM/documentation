@@ -42,22 +42,22 @@ A v2 discovery collects what its `Connector` finds in one of two delivery modes.
 
 What the mode means for a discovery:
 
-- **Connector restarts.** A checkpointed discovery continues when an instance of its `Connector` stops, restarts or is replaced. When another instance is available, it goes on after a short pause, usually less than a minute. When none is, the platform keeps trying until the limit described in [Time limits](#time-limits). A buffered discovery whose `Connector` holds what it found in memory ends `Failed` when that instance stops, so run such a `Connector` as a single instance.
+- **Connector restarts.** A checkpointed discovery continues when an instance of its `Connector` stops, restarts or is replaced. When another instance is available, it goes on after a short pause, usually less than a minute. When none is, the platform keeps trying until the limit described in [Time limits](#time-limits). A buffered discovery whose `Connector` holds what it found in memory ends `Failed` when that instance stops, and such a `Connector` runs as a single instance, because no other instance holds what it found.
 - **Stopping.** Stopping a checkpointed discovery takes effect at once. What the `Connector` finds after the stop is discarded, and once the discovery is resumed it goes on from the last results the platform collected.
-- **Scanning slots.** Each `Core` node has a limited number of checkpointed discoveries scanning at once, 8 by default. Further checkpointed discoveries stay `In Progress` and wait for a free slot. A `Connector` can also limit how much it scans at once; the platform then asks again shortly, and treats a `Connector` that stays busy for 30 minutes as not answering.
+- **Scanning slots.** Each `Core` instance has a limited number of checkpointed discoveries scanning at once, 8 by default. Further checkpointed discoveries stay `In Progress` and wait for a free slot. A `Connector` can also limit how much it scans at once; the platform then asks again shortly, and treats a `Connector` that stays busy for 30 minutes by default as not answering.
 
 ### Settings
 
-`Core` reads these settings from its environment:
+`Core` reads these settings from its environment. Set them with `additionalEnv.variables` in the platform's Helm chart, or with `spec.core.env` in the `Platform` resource:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `DISCOVERY_DELIVERY_MODES` | `checkpointed,buffered` | The delivery modes the platform offers, most preferred first. It limits what is offered; the `Connector` still chooses. Without `checkpointed`, a `Connector` that supports only checkpointed delivery refuses every new discovery and every resume, while discoveries already in checkpointed delivery continue in it until they end. |
-| `DISCOVERY_SLICE_MAX_CONCURRENT_PER_NODE` | `8` | How many checkpointed discoveries one `Core` node has scanning at once. With the default messaging settings, it must be 11 or less, or `Core` does not start. |
-| `DISCOVERY_SLICE_MAX_BUSY_WAIT` | `PT30M` | How long a checkpointed discovery may receive nothing but busy answers from its `Connector` before each of them counts as a request that was not answered. |
-| `DISCOVERY_DRAIN_MAX_ITEMS`, `DISCOVERY_DRAIN_MAX_BYTES` | `500`, `5242880` | The most items and bytes the platform asks for in one page of results. While checkpointed delivery is offered, they must be at least 100 items and 1 MiB, or `Core` does not start. Keep them there until the discoveries started in checkpointed delivery have ended, because a `Connector` never splits one unit of its work across pages. |
+| `DISCOVERY_DELIVERY_MODES` | `checkpointed,buffered` | The delivery modes the platform offers, most preferred first; the `Connector` chooses among them. Without `checkpointed`, a `Connector` that supports only checkpointed delivery refuses every new discovery and every resume, while discoveries already in checkpointed delivery continue in it until they end. |
+| `DISCOVERY_SLICE_MAX_CONCURRENT_PER_NODE` | `8` | How many checkpointed discoveries one `Core` instance has scanning at once. It must be 11 or less, or `Core` does not start. |
+| `DISCOVERY_SLICE_MAX_BUSY_WAIT` | `PT30M` | How long a checkpointed discovery may receive nothing but busy answers from its `Connector` before each of them counts as a request that was not answered. A duration such as `PT30M` or `30m`. |
+| `DISCOVERY_DRAIN_MAX_ITEMS`, `DISCOVERY_DRAIN_MAX_BYTES` | `500`, `5242880` | The most items and bytes the platform asks for in one page of results. While checkpointed delivery is offered, they must be at least 100 items and 1 MiB, or `Core` does not start. Keep them at or above these minimums until the discoveries started in checkpointed delivery have ended, also after checkpointed delivery is no longer offered, because a `Connector` never splits one unit of its work across pages. |
 
-How a `Connector` takes part in each mode is described in [Delivery modes](../../connectors/provider-interfaces/discovery-provider-v2.md#delivery-modes) on the Discovery Provider v2 page.
+How a `Connector` takes part in each mode is described in [Delivery modes](../../connectors/provider-interfaces/discovery-provider-v2.md#delivery-modes) on the Discovery Provider v2 page. Running the Network Discovery Provider on several instances is described in [Network Discovery Provider Deployment](../../installation-guide/deployment/network-discovery-provider.md).
 
 ## Discovery process
 
