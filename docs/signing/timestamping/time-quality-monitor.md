@@ -74,7 +74,7 @@ endif
 
 ## Recommended NTP deployment
 
-In each check cycle, TQM sends every configured server a short burst of samples. The recommended [check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. **Public NTP servers rate-limit or block clients that poll this often.** Rate-limited servers stop answering. Once fewer than the configured minimum remain reachable, the result turns DEGRADED and issuance stops.
+In each check cycle, TQM sends every configured server a short burst of samples. The recommended [check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. **Public NTP servers rate-limit or block clients that poll this often.** Rate-limited servers stop answering. Once fewer than the configured minimum remain reachable, the result turns DEGRADED, and every `Signing Profile` associated with the configuration stops issuing timestamp tokens.
 
 A local NTP tier avoids this:
 
