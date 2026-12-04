@@ -44,7 +44,7 @@ Every list also offers the built-in `Standard` view, with the platform's default
 
 Changes to the columns, filters or sort of a list are never saved to a view automatically: the user either saves them to the view or discards them.
 
-A change to the columns or filters marks the view as having unsaved changes and offers to save or discard them. A change to the sort alone does not, because sorting is mostly how a list is read for a moment: the sort is saved together with any other change, or on its own with **Save to view** in the menu of the view's tab. Applying a view again restores its own sort.
+A change to the columns or filters marks the view as having unsaved changes and offers to save or discard them. A change to the sort alone does not, because sorting is mostly how a list is read for a moment: the sort is saved together with any other change, or on its own with **Save to view** in the menu of a stored view's tab. On `Standard` a sort, like any other change, can only be saved as a new view. Applying a view again restores its own sort.
 
 A user can make one of their views the default for an inventory. Opening the list shows that view, or `Standard` when no view is the default. A link that opens a list with filters, such as one on the dashboard, shows `Standard` with those filters instead, and returning to a list from one of its objects reopens the view that was in use.
 
