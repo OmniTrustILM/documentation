@@ -74,7 +74,7 @@ endif
 
 ## Recommended NTP deployment
 
-TQM checks the clock often and in bursts. The recommended [NTP check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. Each check sends every configured server **NTP samples per server** packets in quick succession. **Public NTP servers rate-limit or block clients that poll this often, and the bursts can trip their limits even at longer intervals.** A rate-limited server drops packets, and one dropped packet can make it unreachable for that check. Once fewer than the configured minimum remain reachable, the result turns DEGRADED, and every `Signing Profile` associated with the configuration stops issuing timestamp tokens.
+TQM checks the clock often and in bursts. The recommended [NTP check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. Each check sends **NTP samples per server** packets in quick succession to every configured server. **Public NTP servers rate-limit or block clients that poll this often, and the bursts can trip their limits even at longer intervals.** A rate-limited server drops packets, and one dropped packet can make it unreachable for that check. Once fewer than the configured minimum remain reachable, the result turns DEGRADED, and every `Signing Profile` associated with the configuration stops issuing timestamp tokens.
 
 A local NTP tier avoids this:
 
