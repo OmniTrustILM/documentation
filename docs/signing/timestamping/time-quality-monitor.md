@@ -74,14 +74,14 @@ endif
 
 ## Recommended NTP deployment
 
-In each check cycle, TQM sends every configured server a short burst of samples. The recommended [check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. **Public NTP servers rate-limit or block clients that poll this often.** Rate-limited servers stop answering. Once fewer than the configured minimum remain reachable, the result turns DEGRADED, and every `Signing Profile` associated with the configuration stops issuing timestamp tokens.
+TQM checks the clock often and in bursts. The recommended [NTP check interval](./time-quality-configuration.md#configuration) is roughly half of the accuracy, so a 1 s accuracy means a check every 0.5 s. Each check sends every configured server **NTP samples per server** packets in quick succession. **Public NTP servers rate-limit or block clients that poll this often, and the bursts can trip their limits even at longer intervals.** A rate-limited server drops packets, and one dropped packet can make it unreachable for that check. Once fewer than the configured minimum remain reachable, the result turns DEGRADED, and every `Signing Profile` associated with the configuration stops issuing timestamp tokens.
 
 A local NTP tier avoids this:
 
 - **Run your own NTP servers next to the platform** — on the same network as TQM. Use at least three, and raise [Minimum reachable NTP servers](./time-quality-configuration.md#configuration) above one, so that every result rests on several of them.
 - **Synchronize each local server upstream** — to UTC-traceable sources, such as the servers of national UTC(k) laboratories, at normal client polling rates. This keeps the link to UTC that eIDAS Art. 42(1)(b) requires.
-- **Point TQM at the local servers only** — their short round-trip time keeps measurement uncertainty small. Set their rate limits to accept the sample bursts of every active configuration.
-- **Synchronize the timestamp-issuing hosts to the same local servers** — TQM measures the host clock, and [clock management](./serial-number-generator.md#clock-management) keeps it in step.
+- **List only the local servers in the configuration's [NTP servers](./time-quality-configuration.md#configuration)** — their short round-trip time keeps measurement uncertainty small. Exempt TQM's network from their rate limits.
+- **Synchronize the timestamp-issuing hosts to the same local servers** — TQM measures the host clock; [clock management](./serial-number-generator.md#clock-management) describes how to keep it synchronized.
 
 ```plantuml
 @startuml
@@ -92,7 +92,7 @@ skinparam defaultFontName sans-serif
 skinparam componentStyle rectangle
 
 component "Time Quality\nMonitor (TQM)" as TQM #E1F5E0
-collections "Local NTP servers\n(at least three)" as Local #E1F5E0
+collections "Local NTP servers\n(at least three)" as Local #F7F7F7
 collections "UTC-traceable\nNTP sources" as Upstream #F7F7F7
 
 TQM -[#1573B5]-> Local : Frequent checks
