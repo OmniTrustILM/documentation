@@ -12,7 +12,7 @@ This page describes what to consider when the provider runs on several instances
 
 Any instance serves any request, so the provider runs on as many instances as you need, and a discovery continues when an instance stops, restarts or is replaced. Its v1 interface keeps discoveries in the database and runs on several instances too.
 
-- **Helm.** In the platform's chart, the provider takes the number of instances from `networkDiscoveryProvider.replicaCount`, or, when that is empty, from `global.replicaCount`, which applies to every component. The chart renders no autoscaler: with `networkDiscoveryProvider.autoscaling.enabled`, it leaves the replica count to an autoscaler that you provide.
+- **Helm.** The platform's chart runs the provider on `global.replicaCount` instances, the count every component follows. The chart renders no autoscaler: with `networkDiscoveryProvider.autoscaling.enabled`, it leaves the provider's replica count to an autoscaler that you provide.
 - **Operator.** Set `spec.replicas` on the provider's `Connector` resource. The `Connector` has no autoscaling: the operator keeps the Deployment at `spec.replicas`, so an autoscaler of your own would be overridden.
 
 Each `Core` instance has at most 8 checkpointed discoveries scanning at once, as described in [Delivery modes](../../concept-design/modules/discovery.md#delivery-modes), and each provider instance serves up to 32 results requests at once, so a few provider instances serve several `Core` instances, and more add availability. When discoveries keep receiving busy answers, add instances, or raise `DISCOVERY_SLICE_MAX_CONCURRENT` within the memory described in [Memory](#memory).
@@ -25,7 +25,7 @@ An instance that is stopped finishes the results requests it is serving rather t
 
 ## Scanning
 
-Each results request scans the next part of the discovery, called a slice in the settings below: for as long as the scan budget lasts, the provider starts probes of the targets, as many at once as the discovery's **Number of parallel executions** allows, up to 100, and each probe then runs until it finishes or reaches its own deadline. The request answers with the items its slice found.
+Each results request scans the next part of the discovery, called a slice in the settings below: for as long as the scan budget lasts, the provider starts probes of the targets, as many at once as the discovery's **Number of parallel executions** allows, up to 1000, and each probe then runs until it finishes or reaches its own deadline. The request answers with the items its slice found.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -45,4 +45,4 @@ A slice holds three things: at most one page of results; the items of the target
 
 `DISCOVERY_SLICE_MAX_CONCURRENT` × (page size + parallel executions × 12 KB + 1 MB)
 
-With the defaults and the platform's 5 MiB pages, that is about 240 MB when discoveries use the maximum of 100 parallel executions. Size the instance's memory limit and its Java heap for that on top of the provider's own footprint, or lower `DISCOVERY_SLICE_MAX_CONCURRENT`. In the Helm chart they are `networkDiscoveryProvider.image.resources` and `networkDiscoveryProvider.javaOpts`; on the `Connector` resource, `spec.resources` and a `JAVA_OPTS` variable in `spec.env`.
+With the defaults and the platform's 5 MiB pages, that is about 240 MB when discoveries use 100 parallel executions, and about 590 MB at the maximum of 1000. Size the instance's memory limit and its Java heap for that on top of the provider's own footprint, or lower `DISCOVERY_SLICE_MAX_CONCURRENT`. In the Helm chart they are `networkDiscoveryProvider.image.resources` and `networkDiscoveryProvider.javaOpts`; on the `Connector` resource, `spec.resources` and a `JAVA_OPTS` variable in `spec.env`.
