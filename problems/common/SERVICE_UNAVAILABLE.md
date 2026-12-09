@@ -20,6 +20,8 @@ The service or a critical dependency is temporarily unavailable and cannot proce
 - A required dependency (database, HSM, upstream CA) is unreachable.
 - The service is starting up or undergoing maintenance.
 - The connector's readiness probe is failing, indicating it is not ready to serve traffic.
+- A [Discovery Provider v2](/docs/certificate-key/connectors/provider-interfaces/discovery-provider-v2#checkpointed-delivery) connector in checkpointed delivery is too busy to take a results request. The platform calls again shortly, and counts busy answers as failures only after 30 minutes of them, by default.
+- A Discovery Provider v2 connector that needs checkpointed delivery receives a results request that does not offer it, from a `Core` that cannot drive such a discovery. It answers this way so that a `Core` that can takes the retry.
 
 ## How to fix
 
