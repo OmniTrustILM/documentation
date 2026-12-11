@@ -12,6 +12,8 @@ Save the `Authority`, or run its connection check.
 
 A successful result confirms that the connector reaches OTPKI, that the identity provider issued a token, that OTPKI accepted it, and that the role of the connector can read the certification authorities.
 
+The check also refuses an OTPKI 1.0.x server, with a message that the server does not offer the OTPKI 2.0 API this connector release needs and that names connector 1.1.x, see [Compatibility](./overview.md#compatibility).
+
 ## 2. Attributes of the `RA Profile`
 
 Open the form of the `RA Profile`.
@@ -52,8 +54,10 @@ Registration creates a placeholder in the platform and the matching end entity i
 
 Associate a certificate that the same OTPKI installation issued outside of the platform with the `RA Profile`.
 
-The platform matches it in OTPKI by its serial number and records the identifier of the issued certificate on it, which lets the certificate be revoked through the platform afterwards.
+The platform identifies it in OTPKI by its serial number, or a CVC by its holder reference, and records the identifier of the issued certificate on it, which lets the certificate be revoked through the platform afterwards, except a CVC, which has no revocation. When OTPKI links the certificate to an end entity, the platform also records that end entity and its login ID, which renewal enrolls against. If the end entity cannot be read, the association fails with that error. A CA certificate, an ephemeral certificate, or a certificate imported into OTPKI without issuance details cannot be associated, because OTPKI holds no issued certificate to match it to.
 
-:::info
-An associated certificate cannot be renewed through the platform. Renewal enrolls against the end entity that issued the certificate, and matching by serial number does not resolve one. Renew such a certificate in OTPKI, or issue a new one through the `RA Profile`.
+The association is refused when the certificate's certification authority, certificate profile or end entity profile differs from the `RA Profile`'s, and the message names the selection that differs. When OTPKI links an end entity, its current certification authority and certificate profile must match as well, because a renewal issues from them. The same check applies when a certificate is switched to another `RA Profile`.
+
+:::info[Renewing an associated certificate]
+An associated certificate can be renewed through the platform only if OTPKI accepts the password that the connector derives, which it does for an end entity that the connector created under the same `OTPKI_LOGIN_PASSWORD_KEY`, see [Password configuration](./configure-profiles.md#password-configuration). OTPKI refuses it for an end entity whose password was set otherwise. A certificate that OTPKI holds without an end entity, such as an imported one, has nothing to renew against. Renew such a certificate where it was issued, or issue a new one through the `RA Profile`.
 :::
