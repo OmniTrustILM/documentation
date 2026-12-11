@@ -8,7 +8,7 @@ The connector issues certificates through an OTPKI **end entity profile**, which
 
 ## Certification authority
 
-Create or import the certification authority that signs the certificates. It must be an X.509 certification authority that holds its signing key in OTPKI, the only kind the connector issues from. See [Certificate Authorities](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-authorities/).
+Create or import the certification authority that signs the certificates. It must be an X.509 or CVC certification authority that holds its signing key in OTPKI; the connector does not issue from SSH certification authorities. See [Certificate Authorities](https://docs.otpki.com/docs/operations/issuance-and-revocation/certificate-authorities/).
 
 An issuance on a certification authority that is not active waits or fails, see [Inactive certification authority](#inactive-certification-authority).
 

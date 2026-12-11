@@ -16,9 +16,9 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 |--------------------------|-----------------------------------------------------------------------------------------|
 | Issue                    | Enrolls a new end entity, which OTPKI creates in the same step, and returns the issued certificate. An issuance stays pending while OTPKI holds it for approval or defers it on an inactive certification authority |
 | Renew                    | Enrolls a new certificate request for an end entity that already exists in OTPKI. A renewal that OTPKI defers on an inactive certification authority stays pending |
-| Revoke                   | Revokes an issued certificate with the selected revocation reason                        |
+| Revoke                   | Revokes an issued certificate with the selected revocation reason. A CVC has no revocation, so revoking one is refused |
 | Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
-| Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against, see [Existing certificates](./test-integration.md#8-existing-certificates) |
+| Identify                 | Matches an existing certificate against OTPKI by its serial number, or a CVC by its holder reference, and records the end entity that a renewal enrolls against, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
 | Discover                 | Discovers the X.509 certificates and CVCs that OTPKI stores, including imported ones, see [Discover Certificates](./discover-certificates.md) |
 

@@ -20,9 +20,9 @@ Select the end entity profile first. The certificate profile and the certificati
 
 The lists offer only what the connector can issue from:
 
-- All three lists offer only X.509 entries. OTPKI also operates SSH and CVC certification authorities, which the connector does not use.
+- All three lists offer X.509 and CVC entries. OTPKI also operates SSH certification authorities, which the connector does not use.
 - The **Certificate Profile** list offers only certificate profiles whose purpose is end entity, because OTPKI would issue a CA certificate from a sub-CA profile.
-- The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external (imported without a signing key). An offline certification authority is offered with "(offline)" after its name.
+- The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external (imported without a signing key). An offline certification authority is offered with "(offline)" after its name. For CVCs, select a document verifier (DV): the list also offers CVCAs, which cannot issue certificates to terminals.
 
 The platform stores the name shown when the selection was made, so an `RA Profile` saved while its certification authority was offline keeps showing "(offline)" until the certification authority is selected again on the `RA Profile`. The selection itself keeps working.
 
@@ -46,6 +46,8 @@ The available strategies are:
 | Random login ID            | A random 16 character value                          | —                       |
 
 Selecting a strategy reveals the additional input it needs, if any.
+
+For a CVC request, the strategy does not apply: the login ID is the holder reference of the request, between the username prefix and postfix, so each holder reference gets an end entity of its own.
 
 The final login ID is the username prefix, the derived value, and the username postfix joined together, and it must be between 3 and 64 bytes long. A value outside that range is rejected before the request reaches OTPKI. Characters outside the ASCII range count as more than one byte.
 
