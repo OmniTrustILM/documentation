@@ -20,7 +20,7 @@ The **OTPKI Connector** is the [`Connector`](../../concept-design/architecture/c
 | Register                 | Pre-registers an identity in OTPKI before a certificate request exists. A registration that OTPKI holds for approval stays pending until OTPKI decides |
 | Identify                 | Matches an existing certificate against OTPKI by its serial number and records the end entity that a renewal enrolls against, see [Existing certificates](./test-integration.md#8-existing-certificates) |
 | CA certificates          | Downloads the certificate chain of the selected certification authority                  |
-| Discover                 | Discovers the X.509 certificates that OTPKI stores, including imported ones, see [Discover Certificates](./discover-certificates.md) |
+| Discover                 | Discovers the X.509 certificates and CVCs that OTPKI stores, including imported ones, see [Discover Certificates](./discover-certificates.md) |
 
 The connector can also return the current CRL of a certification authority, but the platform does not fetch CRLs through it; it downloads them from the CRL distribution point in each certificate.
 
@@ -108,5 +108,7 @@ To bring the certificates that OTPKI already stores into the inventory, create a
 After upgrading the connector, reconnect the `Connector` in the platform, from its details or through [Reconnect to Connector](/api/core-connector#tag/connector-management-v2/POST/v2/connectors/{uuid}/reconnect), before requesting certificates through it. The platform learns what a connector supports only when it registers or reconnects it, so until then it does not offer the connector for discovery, and a request that OTPKI holds for approval or defers is accepted but never followed. A held registration or issuance stays pending for good, except that platform releases before 2.21.0 fail a held issuance after their pending-issue timeout, 30 minutes by default. Reconnecting later does not start following a request that was accepted before.
 
 A platform upgrade through the Helm chart deploys the connector release that ships with the platform and does not reconnect it, so reconnect the `Connector` after such an upgrade as well.
+
+An earlier connector release cannot continue a discovery that a later one has continued. During a rolling upgrade with several replicas, or after a rollback, such a discovery fails when an earlier instance answers its next call. Start it again.
 
 Moving from connector 1.1.x to 2.x also means moving to OTPKI 2.x, see [Compatibility](#compatibility). Connector 2.x does not work with an OTPKI 1.0.x installation, so its certificates need a connector 1.1.x for as long as they are managed through the platform. Because OTPKI 2.x starts without end entities, set `OTPKI_LOGIN_PASSWORD_KEY` on connector 2.x as on a new deployment, see [Password configuration](./configure-profiles.md#password-configuration).
