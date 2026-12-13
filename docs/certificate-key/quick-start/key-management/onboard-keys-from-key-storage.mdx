@@ -1,0 +1,57 @@
+---
+sidebar_position: 2
+---
+
+# Onboard Keys from Key Storage
+
+Keys that already sit in the key storage of a `Token` can be onboarded into the inventory, so no new keys need to be created. The key storage is the HSM, key management service or software keystore that the `Token` connects to. Its keys may predate the platform.
+
+Onboarding needs a `Token` on a Cryptography Provider v2 connector that lists keys. The Software Cryptography Provider and the PKCS#11 Cryptography Provider both do. For the rules and the permissions, see [Onboarding and removal](../../concept-design/core-components/key.md#onboarding-and-removal).
+
+## Onboard keys
+
+1. Click **Keys** in the left menu
+2. Click **Create Key** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>) and select the **Onboard from token** tab
+3. Select the `Token Profile` and click **Next**. Only profiles whose connector lists keys are offered.
+4. Select the keys to onboard and click **Review**. The list shows every private key in the key storage, with its status and whether it is a **Key pair** or **Private key only**. A key whose status blocks onboarding cannot be selected; see [Statuses that block onboarding](#statuses-that-block-onboarding).
+5. Check the name of each new key. The platform suggests one, and you can change it.
+6. Fill in the key custom attributes, which every new key gets, and click **Onboard**
+
+The results list what became of each selected key: onboarded, joined to an existing key, or skipped with the reason. The other keys onboard even when one fails.
+
+An onboarded `Key` starts disabled; enable it before it is used.
+
+### A key whose public key is already in the inventory
+
+A certificate or a discovery may have brought a key's public key in earlier, as a `Key` without a `Token`. The list then offers the key pair with the status **Onboardable into an existing key**. Onboarding adds the private key to that `Key`, as an import would. The `Key` keeps its name, its certificates and its custom attributes. Its private key starts disabled.
+
+### A private key without its public key
+
+A key storage can hold a private key without its public object, such as a key that Cryptography Provider v1 sync imported. The list shows it as **Private key only**. Onboarding adds it as a `Key` with its private key alone, without certificates.
+
+### Statuses that block onboarding
+
+The status tooltip shows the platform's reason, and the connector's diagnostic where there is one. The diagnostic names the specific cause in the key storage.
+
+| Status | What to do |
+|---|---|
+| **In inventory** | Nothing: the inventory already holds the key |
+| **In inventory without token instance** | The `Key` that holds the public key cannot take this private key. The tooltip says why, such as a missing permission to update it |
+| **Import in progress** | Wait until the import settles, then list the key storage again |
+| **Unaddressable** | Give the key an identifier of its own in the key storage, as the diagnostic describes |
+| **Refused** | Follow the connector's diagnostic; only a change in the key storage lifts the refusal |
+| **Unsupported key type** | Use the key through a connector that operates its type |
+| **Unreadable in key storage** | Follow the connector's diagnostic to make the key readable |
+| **No longer in key storage** | Nothing: the key is gone from the key storage |
+
+## Remove a key from the inventory
+
+A `Key` can leave the inventory and stay in the key storage. The next listing of the key storage shows it again.
+
+1. Open the `Key`, or select several keys in the key list
+2. Click **Remove from inventory**
+3. Confirm
+
+The `Key`'s history is lost. Its certificates stay in the inventory. When you remove several keys, those that cannot be removed stay unchanged.
+
+The rules for removal are on [Onboarding and removal](../../concept-design/core-components/key.md#onboarding-and-removal). To remove a key from the key storage too, delete or destroy it.

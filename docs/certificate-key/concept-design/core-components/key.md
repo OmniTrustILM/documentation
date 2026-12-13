@@ -31,7 +31,7 @@ They can be used for further processing of the `Key` by different components and
 ## Key state
 
 Every key has defined its state during its lifecycle. The state of the `Key` defines its lifecycle phase and operations that can be performed.
-A new `Key` is `Active`. A `Key` created in a `Token Profile` starts disabled unless its create request enables it, and an imported `Key` starts disabled; enable it before it is used. Cryptographic operations and export need the `Key` to be `Active` and enabled.
+A new `Key` is `Active`. A `Key` created in a `Token Profile` starts disabled unless its create request enables it. An imported or onboarded `Key` starts disabled. Enable a `Key` before it is used. Cryptographic operations and export need the `Key` to be `Active` and enabled.
 
 The following states are supported:
 
@@ -53,7 +53,7 @@ hide empty description
 
 state "Destroyed Compromised" as DestroyedCompromised
 
-[*] --> Active : Created, imported\nor discovered
+[*] --> Active : Created, imported,\nonboarded or discovered
 [*] --> Deactivated : Import interrupted
 Active --> Compromised : Mark compromised
 Deactivated --> Compromised : Mark compromised
@@ -128,6 +128,31 @@ Import and export have their own actions on `keys`, `importKey` and `exportKey`.
 | Download a certificate as PKCS#12                   | `detail` on `certificates`, and the permissions to export its key                                   |
 | Disable a key's export                              | `update` and `detail` on `keys`, and `detail` and `members` on `tokens`                             |
 
+## Onboarding and removal
+
+Onboarding brings keys into the inventory from the key storage of a `Token`: the HSM, key management service or software keystore that the `Token` connects to. Removal takes a `Key` out of the inventory, and the key stays in the key storage. For the steps, see [Onboard Keys from Key Storage](../../quick-start/key-management/onboard-keys-from-key-storage.mdx).
+
+- **The platform lists the keys in the key storage only when an operator asks.**
+- **An onboarded `Key` starts disabled and not exportable.** Certificates in the inventory with the same public key are linked to it.
+- **A `Key` that holds only the public key, without a `Token`, receives the private key,** as an import would. The `Key` must be active. Adding the private key needs the right to update the `Key`.
+- **Any other key already in the inventory is skipped.**
+- **A private key without its public key becomes a `Key` of its own.** It can do the private-key operations its algorithm and connector support, such as signing. Anything that needs the public key stays unavailable to it, such as a certificate. It is skipped only when the inventory holds it under the same `Token`. Under another `Token`, it becomes a second `Key`.
+- **Removal changes only the inventory.** It deletes the `Key` and its history. Its certificates stay in the inventory. The next listing of the key storage shows the key again.
+- **Removal needs an uncompromised `Key` with its private key in the key storage.** Onboarding a compromised key again would make it active. Destroy a compromised `Key` instead.
+
+Delete and destroy behave the same for an onboarded `Key` as for any other: both remove the key from the key storage.
+
+### Onboarding permissions
+
+| Task                                           | Permissions                                                                             |
+|------------------------------------------------|-----------------------------------------------------------------------------------------|
+| Choose the token profile in the UI             | `list` on `tokenProfiles` and `tokens`                                                  |
+| List the keys in the key storage               | `list` on `keys`, `detail` on `tokenProfiles`, and `detail` and `members` on `tokens`   |
+| Onboard keys                                   | `create` on `keys`, `detail` on `tokenProfiles`, and `detail` and `members` on `tokens` |
+| Onboard into a key held only as its public key | `update` on `keys`                                                                      |
+| Enable an onboarded key                        | `enable` on `keys`, and `detail` on `tokens`                                            |
+| Remove a key from the inventory                | `delete` on `keys`, and `members` on `tokens`                                           |
+
 ## Key history
 
 The key's history lists the events recorded for it, as the platform shows them:
@@ -136,6 +161,7 @@ The key's history lists the events recorded for it, as the platform shows them:
 |------------------------------------|-----------------------------------|
 | **Create Key**                     | the key is created                |
 | **Import Key**                     | the key is imported               |
+| **Onboard Key**                    | the key is onboarded from the key storage |
 | **Export Key**                     | the key is exported               |
 | **Disable Key Export**             | the key's export is disabled      |
 | **Compromised Key**                | the key is marked as compromised  |
