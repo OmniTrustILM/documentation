@@ -80,22 +80,24 @@ The `version` is the letter `v` followed by the version number, such as `"v2"` o
 
 The `code` field must be one of the following values defined by the `ConnectorInterface` enum:
 
-| Code            | Label           | Description                                              |
-|-----------------|-----------------|----------------------------------------------------------|
-| `info`          | Info            | Connector identity and interface listing                 |
-| `health`        | Health          | Health status with Kubernetes liveness/readiness probes  |
-| `metrics`       | Metrics         | Prometheus/OpenMetrics metrics endpoint                  |
-| `authority`     | Authority       | Certification authority operations                       |
-| `discovery`     | Discovery       | Discovery of certificates and keys                       |
-| `entity`        | Entity          | End-entity and location management                       |
-| `compliance`    | Compliance      | Compliance rules                                         |
-| `cryptography`  | Cryptography    | Cryptographic key management and operations              |
-| `notification`  | Notification    | Notification delivery                                    |
-| `secret`        | Secret          | Secret/credential management                             |
+| Code                  | Label                | Description                                              |
+|-----------------------|----------------------|----------------------------------------------------------|
+| `info`                | Info                 | Connector identity and interface listing                 |
+| `health`              | Health               | Health status with Kubernetes liveness/readiness probes  |
+| `metrics`             | Metrics              | Prometheus/OpenMetrics metrics endpoint                  |
+| `attributes`          | Attributes           | Attribute definitions and callbacks                      |
+| `authority`           | Authority            | Certification authority operations                       |
+| `discovery`           | Discovery            | Discovery of certificates and keys                       |
+| `entity`              | Entity               | End-entity and location management                       |
+| `compliance`          | Compliance           | Compliance rules                                         |
+| `cryptography`        | Cryptography         | Cryptographic key management and operations              |
+| `notification`        | Notification         | Notification delivery                                    |
+| `secret`              | Secret               | Secret/credential management                             |
+| `signatureFormatting` | Signature Formatting | Formatting of signatures for timestamping or content signing |
 
 ### Feature flags
 
-Feature flags are optional capability indicators that signal connector behaviour beyond what the API reference defines. The `features` field contains values from the `FeatureFlag` enum:
+Feature flags are optional capability indicators that signal connector behavior beyond what the API reference defines. The `features` field contains values from the `FeatureFlag` enum:
 
 | Code               | Applicable interfaces | Description                                                                  |
 |--------------------|-----------------------|------------------------------------------------------------------------------|
@@ -104,11 +106,14 @@ Feature flags are optional capability indicators that signal connector behaviour
 | `asynchronous`     | `cryptography`        | Accepts asynchronous execution, with status and cancel endpoints             |
 | `keyImport`        | `cryptography`        | Imports protected key material into a token                                  |
 | `keyExport`        | `cryptography`        | Exports keys created or imported as exportable, as protected key material    |
+| `dataDigestSigning` | `cryptography`       | Signs items that are already digests, sent with the `dataDigest` signature input mode |
 | `secretVersioning` | `secret`              | Supports versioning of secrets, keeping a history of previous values         |
 | `secretRotation`   | `secret`              | Supports triggering rotation of secrets                                      |
 | `discoveryStopResume` | `discovery`        | Supports stopping a running discovery with a resumable checkpoint and resuming it later — see [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md#stop-resume-and-cancel) |
+| `timestamping`     | `signatureFormatting` | Serves the timestamping workflow, which issues RFC 3161 timestamp tokens — see [Signature Formatting Provider](../provider-interfaces/signature-formatting-provider.md) |
+| `contentSigning`   | `signatureFormatting` | Serves the content-signing workflow in the families the connector declares — see [Signature Formatting Provider](../provider-interfaces/signature-formatting-provider.md#content-signing-v2) |
 
-A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag is opt-in: the capability counts as supported only when the connector lists the flag on that interface, and `Core` never invokes it otherwise. The other flags in this table are enforced.
+A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag is opt-in: `Core` invokes the capability only when the connector lists the flag on that interface. The other flags in this table are enforced.
 
 ### Processes
 
