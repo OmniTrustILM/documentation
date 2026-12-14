@@ -92,4 +92,3 @@ The connector keeps no state between the calls. Every replica must produce bit-i
 A Signature Formatting Provider implements the [Common Interfaces](../common-interfaces/overview.md) in addition to the formatting operations above.
 
 - [Signature Formatting Provider API](/api/connector-signature-formatting-provider) — v1, for timestamping
-- [Signature Formatting Provider v2 API](/api/connector-signature-formatting-provider-v2) — v2, for content signing

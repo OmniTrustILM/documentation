@@ -37,7 +37,6 @@ export const apiCatalog = [
             ['core-key', 'Key', 'doc-openapi-core-cryptographic-key'],
             ['core-local', 'Local'],
             ['core-location', 'Location'],
-            ['core-native-signing', 'Native Signing'],
             ['core-notification', 'Notification'],
             ['core-other', 'Other'],
             ['core-proxy', 'Proxy'],
@@ -74,7 +73,6 @@ export const apiCatalog = [
             ['connector-notification-provider', 'Notification Provider'],
             ['connector-secret-provider', 'Secret Provider'],
             ['connector-signature-formatting-provider', 'Signature Formatting Provider'],
-            ['connector-signature-formatting-provider-v2', 'Signature Formatting Provider v2'],
         ],
     },
     {
