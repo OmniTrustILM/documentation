@@ -81,6 +81,8 @@ While it is disabled, an uploaded or imported certificate has no owner until som
 - A certificate that is already in the inventory keeps its owner.
 - An owner that a trigger of the [Certificate Uploaded event](../concept-design/core-components/workflow/event.md#certificate-uploaded-event) sets takes precedence. A trigger that sets the owner, to a user or to nobody, decides the owner, and automatic ownership leaves the certificate as the trigger left it. Use such a trigger to exclude certain certificates.
 
+The administrator who saves a change is served by the new value at once. With several `Core` replicas, a replica other than the one that saved the change applies it after its next settings cache refresh, which runs every 30 seconds by default and is set in seconds by the `Core` environment variable `SETTINGS_CACHE_REFRESH_INTERVAL`. A certificate uploaded on such a replica in that time follows the previous value of the setting.
+
 :::warning[Owner rights]
 An owner has full rights over the certificate, such as updating, archiving and deleting it and switching its RA profile, and can open it without the permission to see other certificates. Enable the setting only when everyone who may upload certificates should have these rights over what they upload.
 :::
