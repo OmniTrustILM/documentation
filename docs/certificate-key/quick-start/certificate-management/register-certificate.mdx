@@ -32,11 +32,11 @@ You do not choose the variant. The platform picks it based on the capabilities o
 
 ## Registration states
 
-Where the certificate lands depends on the variant. A platform-level registration, or a connector that registers synchronously, reaches `Registered` immediately. A connector that accepts the registration asynchronously leaves the certificate in `Pending Registration` until the platform confirms completion, after which it becomes `Registered`. See [Certificate](../../concept-design/core-components/certificate.md) for the full state model.
+Where the certificate lands depends on the variant. A platform-level registration, or a connector that registers synchronously, reaches `Registered` immediately. A connector that accepts the registration asynchronously leaves the certificate in `Pending Registration` until the platform confirms completion, after which it becomes `Registered`. See [Certificate](../../concept-design/core-components/certificate/certificate.md) for the full state model.
 
 When a challenge was set, the registration carries an authorization state — a challenge-less registration has none — shown in the **Registration** widget of the certificate detail. The widget shows the rows `State`, `Expires`, and `Failed attempts`. The state is one of:
 
-- `Active` — the challenge gates issue, [renew and rekey](../../concept-design/core-components/certificate.md#renew-and-rekey-with-a-challenge).
+- `Active` — the challenge gates issue, [renew and rekey](../../concept-design/core-components/certificate/certificate.md#renew-and-rekey-with-a-challenge).
 - `Expired` — the issuance window has passed.
 - `Locked` — locked after too many failed challenge attempts.
 - `Closed` — behaves as unregistered.
@@ -55,7 +55,7 @@ A registration with a challenge can also be completed by a SCEP or CMP client, t
 
 ## Register a successor
 
-You can pre-register the certificate that will replace an issued or revoked one. The successor is a certificate in the `Registered` state that is completed later, and it is shown on the **Related Certificates** of the source as a **Pending** successor. How the relation resolves once the successor is issued is described in [Relation Type Determination](../../concept-design/core-components/certificate.md#relation-type-determination).
+You can pre-register the certificate that will replace an issued or revoked one. The successor is a certificate in the `Registered` state that is completed later, and it is shown on the **Related Certificates** of the source as a **Pending** successor. How the relation resolves once the successor is issued is described in [Relation Type Determination](../../concept-design/core-components/certificate/certificate.md#relation-type-determination).
 
 In the web interface, the source must be an issued certificate:
 

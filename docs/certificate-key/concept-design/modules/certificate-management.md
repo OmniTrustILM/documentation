@@ -26,7 +26,7 @@ With defined `RA Profile`, the `Client` will need only the following data to req
 
 - `RA Profile` Name
 - based on key source
-  - *external* - CSR (Certificate Signing Request)
+  - *external* - a certificate request created outside the platform, such as a CSR (Certificate Signing Request) for an `X.509` certificate
   - *existing key pair* - token profile, its key and signature attributes
   - *existing alternative key pair* - optionally, to be used as alternative key pair, along with token profile and signature attributes
 - [`Request Attributes`](../core-components/request-attribute.md) - values for the request attributes that define the content of the certificate request, resolved per `RA Profile`
@@ -41,7 +41,7 @@ Upon successful issuing of the `Certificate`, it will be parsed, validated, and 
 
 ### Registration \{#registerCert}
 
-A `Certificate` can be pre-registered before any key or CSR exists. The platform records the certificate's identity — given as request-attribute values — and the certificate is issued later. Completion runs through the standard [issue flow](#issueCert); when the registration was created with a challenge secret, that secret must be presented. See the [Register Certificate](../../quick-start/certificate-management/register-certificate.mdx) quick start for the full flow and the [certificate states](../core-components/certificate.md) for the state model.
+A `Certificate` can be pre-registered before any key or request exists. The platform records the certificate's identity — given as request-attribute values — and the certificate is issued later. Completion runs through the standard [issue flow](#issueCert); when the registration was created with a challenge secret, that secret must be presented. See the [Register Certificate](../../quick-start/certificate-management/register-certificate.mdx) quick start for the full flow and the [certificate states](../core-components/certificate/certificate.md) for the state model.
 
 ### Revocation \{#revokeCert}
 

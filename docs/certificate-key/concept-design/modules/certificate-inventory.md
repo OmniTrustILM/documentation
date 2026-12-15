@@ -22,7 +22,7 @@ See [Import Certificates and Keys](../../quick-start/certificate-management/impo
 
 ## Certificate details
 
-See [`Certificate`](../core-components/certificate.md) for more information.
+See [`Certificate`](../core-components/certificate/certificate.md) for more information.
 
 ## Columns and views
 

@@ -59,6 +59,8 @@ The set the profile actually uses is the **resolved set**. The profile's **merge
 
 ## External CSR validation
 
+The validation applies to `X.509` requests. The platform does not check a request of another [certificate type](./certificate/certificate.md#certificate-type) against request attributes.
+
 When a client supplies its own CSR (an external CSR), the `RA Profile` validates it against the resolved request-attribute set. Two modes exist:
 
 - **Strict** — non-compliant external CSRs are rejected.
