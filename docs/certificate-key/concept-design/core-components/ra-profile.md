@@ -68,10 +68,10 @@ Validation checks:
 
 - every mapped field of a required attribute has a matching subject component, SAN entry, or extension in the CSR
 - matched values satisfy the attribute's value constraints
-- in strict mode additionally a whitelist pass: anything present in the CSR — a subject component, SAN type, Key Usage, Extended Key Usage, or extension — that is not covered by the resolved set is a violation
+- a whitelist pass, in both modes: anything present in the CSR — a subject component, SAN type, Key Usage, Extended Key Usage, or extension — that is not covered by the resolved set is a violation
 
 :::warning[Strict mode needs a deliberately authored set]
-The whitelist runs against the resolved request-attribute set. With no authored set, the platform default applies — six subject (RDN) attributes that map no SAN types and no extensions — so **Strict** rejects any CSR carrying a SAN entry or an extension. In particular, ACME enrollment always fails, because ACME CSRs carry a `dNSName` SAN. Enable strict mode only on profiles whose authored set covers the SAN types and extensions your clients send; otherwise use **Lenient**.
+The whitelist runs against the resolved request-attribute set. With no authored set, the platform default applies — six subject (RDN) attributes that map no SAN types and no extensions — so **Strict** rejects any CSR carrying a SAN entry, an extension, or a subject component other than those six. In particular, ACME enrollment always fails, because ACME CSRs carry a `dNSName` SAN. Enable strict mode only on profiles whose authored set covers the SAN types and extensions your clients send; otherwise use **Lenient**.
 
 Key Usage and Extended Key Usage are admitted by mapping an attribute to their own [typed targets](./request-attribute.md#mapping-targets); a new generic extension mapping for them is not accepted, while definitions saved earlier with one keep working. Other extensions that clients commonly place in a CSR, such as Basic Constraints, are [built in to the OID registry](../../settings/oid.md#built-in-certificate-extensions), so admitting them is a matter of mapping an attribute to them; no Custom OID entry is needed. Vendor-specific extensions, such as the [Microsoft certificate-template OIDs](../../settings/oid.md#windows--adcs-enrolment) sent by Windows autoenrolment, must be registered first.
 :::
@@ -87,3 +87,14 @@ A warning is raised only for a CSR supplied by the client. A request the platfor
 The warnings are returned as `requestAttributeWarnings` in the response of the issue, issue-existing, renew and rekey operations. The field is also present in the response of the register operation but is always empty: registration is checked when the registered certificate is completed. The certificate is issued whether or not there are warnings.
 
 Requests that arrive through ACME, SCEP and CMP are validated the same way, but nobody reads the warnings: they are written to the log. A violation under strict validation is returned as the error of the protocol.
+
+### Before you choose Strict
+
+Under **Strict**, a request is rejected for anything in its CSR that the resolved set does not cover, so find out what your enrollment clients send before you switch a profile:
+
+1. Keep the profile on **Lenient**, and let each client that submits its own CSR through the profile request a certificate: ACME, SCEP and CMP clients, and every integration that uses the REST API.
+2. Read the warnings, on the issue form, in the response of the REST operation, or in the Core log for ACME, SCEP and CMP. Each warning names the subject component, SAN type, Key Usage, Extended Key Usage or extension that **Strict** would reject. A warning that the validation could not be performed means that nothing was checked, not that the request passed.
+3. Map an attribute to each of them in the profile's request-attribute set, or change the client so that it no longer requests it. Repeat until the clients' requests raise no warnings.
+4. Switch the profile to **Strict**.
+
+**Strict** also changes what happens when the profile's merge mode reads the request attributes of the authority connector and the connector cannot provide them: **Lenient** issues the certificate with a warning, **Strict** refuses the request.
