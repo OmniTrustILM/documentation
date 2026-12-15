@@ -27,7 +27,7 @@ A certificate or a discovery may have brought a key's public key in earlier, as 
 
 ### A private key without its public key
 
-A key storage can hold a private key without its public object, such as a key that Cryptography Provider v1 sync imported. The list shows it as **Private key only**. Onboarding adds it as a `Key` with its private key alone, without certificates.
+A key storage can hold a private key without its public object, such as the private key of a pair whose public key was destroyed on its own. The list shows it as **Private key only**. Onboarding adds it as a `Key` with its private key alone, without certificates.
 
 ### Statuses that block onboarding
 
@@ -35,7 +35,7 @@ The status tooltip shows the platform's reason, and the connector's diagnostic w
 
 | Status | What to do |
 |---|---|
-| **In inventory** | Nothing: the inventory already holds the key |
+| **In inventory** | Nothing, unless the tooltip says the token reused another key's handle for this key. Then remove that other key from the inventory first |
 | **In inventory without token instance** | The `Key` that holds the public key cannot take this private key. The tooltip says why, such as a missing permission to update it |
 | **Import in progress** | Wait until the import settles, then list the key storage again |
 | **Unaddressable** | Give the key an identifier of its own in the key storage, as the diagnostic describes |

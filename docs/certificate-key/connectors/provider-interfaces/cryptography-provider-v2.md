@@ -110,7 +110,7 @@ Listing lets `Core` onboard keys that a token already holds, including keys crea
 - **List keys** returns one page of the keys of the requested type on the token. Every key the connector counts appears once, on its page. A page holds exactly the page size until the listing ends.
 - **Resolve keys** takes handles a listing returned, each under an identifier the caller assigns. It answers each handle once: the key, or why the connector cannot offer it.
 
-Each entry carries a status. An available key carries its key data. A key the connector cannot offer comes with a reason and a diagnostic for the operator. The reason says, for example, that the connector cannot address the key uniquely, operate it or read it.
+Each entry carries a status and, optionally, a diagnostic for the operator. An available or refused entry carries the key. The other statuses say why the connector cannot offer the key: for example, the connector cannot address the key uniquely, operate its type or read it.
 
 An error about one key goes into that key's entry. Only a fault of the whole token fails the request.
 

@@ -11,7 +11,7 @@ A `Key` can be generated in a `Token Profile`, imported into it from a file, and
 
 1. Click **Keys** in the left menu
 2. Click **Create Key** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>)
-3. When you hold the [`importKey` permission](../../concept-design/core-components/key.md#permissions) on `keys`, the form has the **Import material** tab.
+3. Select a tab. **Generate new** and **Onboard from token** need the `create` permission on `keys`, and **Import material** needs the [`importKey` permission](../../concept-design/core-components/key.md#permissions) on `keys`.
 
 **Generate new** creates the key in the selected `Token Profile`. The key is created disabled; enable it before it is used. When the profile's provider exports the key's type, the form shows the **Exportable** switch; see [exportable keys](../../concept-design/core-components/key.md#exportable).
 

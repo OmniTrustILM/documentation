@@ -104,11 +104,14 @@ Feature flags are optional capability indicators that signal connector behaviour
 | `asynchronous`     | `cryptography`        | Accepts asynchronous execution, with status and cancel endpoints             |
 | `keyImport`        | `cryptography`        | Imports protected key material into a token                                  |
 | `keyExport`        | `cryptography`        | Exports keys created or imported as exportable, as protected key material    |
+| `unlistableToken`  | `cryptography`        | Declares that the connector's tokens cannot list their keys — see [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md#key-listing) |
 | `secretVersioning` | `secret`              | Supports versioning of secrets, keeping a history of previous values         |
 | `secretRotation`   | `secret`              | Supports triggering rotation of secrets                                      |
 | `discoveryStopResume` | `discovery`        | Supports stopping a running discovery with a resumable checkpoint and resuming it later — see [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md#stop-resume-and-cancel) |
 
-A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag is opt-in: the capability counts as supported only when the connector lists the flag on that interface, and `Core` never invokes it otherwise. The other flags in this table are enforced.
+A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational.
+The other flags in this table are enforced: they change what `Core` does only when the connector lists them on that interface.
+Most enforced flags enable a capability, and `Core` never invokes the capability otherwise. `unlistableToken` withdraws key listing instead.
 
 ### Processes
 

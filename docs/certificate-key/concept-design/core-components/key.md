@@ -146,7 +146,7 @@ Delete and destroy behave the same for an onboarded `Key` as for any other: both
 
 | Task                                           | Permissions                                                                             |
 |------------------------------------------------|-----------------------------------------------------------------------------------------|
-| Choose the token profile in the UI             | `list` on `tokenProfiles` and `tokens`                                                  |
+| Open the onboarding wizard in the UI           | `list` on `tokenProfiles` and `tokens`, and `members` on `attributes`                   |
 | List the keys in the key storage               | `list` on `keys`, `detail` on `tokenProfiles`, and `detail` and `members` on `tokens`   |
 | Onboard keys                                   | `create` on `keys`, `detail` on `tokenProfiles`, and `detail` and `members` on `tokens` |
 | Onboard into a key held only as its public key | `update` on `keys`                                                                      |
