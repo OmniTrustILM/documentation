@@ -51,9 +51,9 @@ Where the `Connector` found each certificate and key, such as a host and port, i
 
 ### Triggers
 
-Triggers assigned to a discovery are evaluated during processing, on the newly discovered certificates, for the **Certificate discovered** event. Platform-level triggers for the same event are evaluated after them. A certificate that was already in the inventory is not evaluated, and keys are never evaluated against triggers.
+For **Certificate discovered**, the platform [evaluates ignore triggers before action triggers](../core-components/workflow/trigger.md#evaluation-order). Within each stage, triggers assigned to the discovery run before platform-level triggers. A certificate that was already in the inventory is not evaluated, and keys are never evaluated against triggers.
 
-Triggers are evaluated **once per unique certificate**, not once per place it was found. A certificate found on 10 hosts is evaluated once, and produces one entry per trigger in the [Event Viewer](../core-components/workflow/event-viewer.md).
+Triggers are evaluated **once per unique certificate**, not once per place it was found. A certificate found on 10 hosts is evaluated once. See the [trigger example](../core-components/workflow/trigger.md#examples) for how to check the results for ignored and imported certificates.
 
 - When an ignore trigger matches, the certificate is not added to the inventory.
 - For any other matched trigger, its actions are performed on the certificate.
