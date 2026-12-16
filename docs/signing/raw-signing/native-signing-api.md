@@ -123,11 +123,12 @@ $response = Invoke-RestMethod @auth -Method Post -ContentType 'application/json'
 Set-Content app.exe.dig.signed $response.results[0].signature -NoNewline
 
 # 4. Let SignTool build the signature from the signed digest, then timestamp it.
-signtool sign /di . app.exe
+signtool sign /fdws /di . app.exe
 signtool timestamp /tr '<RFC 3161 timestamp URL>' /td SHA256 app.exe
 ```
 
 - **`/fd`** must name the digest algorithm of the profile's signature algorithm, the same one the request names.
+- **`/fdws`** lets `/di` run on SignTool 10.0.20348.0 and later, which refuses `/di` without a digest option and rejects `/fd` with it.
 - **The timestamp** can come from any RFC 3161 timestamp authority, including the platform's own [timestamping](../timestamping/overview.md) through a [TSP Profile](../timestamping/tsp-profile.md).
 
 ---
