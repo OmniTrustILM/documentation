@@ -9,6 +9,7 @@ Platform settings represent general configuration of the platform.
 Currently there are following platform settings categories:
 - [Util](#util-settings)
 - [Certificates](#certificates-settings)
+- [Signing](#signing-settings)
 - [Request Attributes](request-attributes.md) — stored in the certificates category
 - [Appearance](appearance.md) — logos, brand colors and the default theme, stored in the branding category
 
@@ -66,3 +67,11 @@ The **Registration** section of the Certificates tab holds the platform defaults
 |-------------------------------------|-------------------------------------------------------------------------------------------------|---------------|
 | **Default Issuance Window (days)**  | Default issuance window in days, applied to a challenge-protected pre-registration that omits an explicit expiry | 7 days        |
 | **Max Failed Attempts**             | Maximum failed challenge-verification attempts before the registration authorization locks     | 5             |
+
+## Signing settings
+
+The **Signing** tab holds the limits of the ILM Native API, the same for every Signing Profile.
+
+| Name                                                  | Description                                                                                                                                                                                                                   | Default Value |
+|-------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
+| **Max Items per Request**<br/>`maxItemsPerRequest`    | How many items one request of the ILM Native API may carry, from 1 to 1000: the documents of a [content-signing](../../signing/content-signing/native-signing-api.md) request or the digests of a [raw-signing](../../signing/raw-signing/native-signing-api.md) request | 100           |
