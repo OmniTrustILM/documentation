@@ -8,7 +8,7 @@ A `CVC` certificate is a card verifiable certificate as defined in BSI TR-03110 
 
 ## Properties
 
-A `CVC` certificate has no serial number, no subject name and no extensions. The detail of a certificate shows these properties in a section of its own.
+A `CVC` certificate has no serial number, no subject name and no X.509 extensions. It can carry extensions of its own, which the platform checks for being well formed. The detail of a certificate shows these properties in a section of its own.
 
 - **Holder reference**, which names the holder and is the identity the CA signs. It is a 2 letter country code, a mnemonic of up to 9 printable characters and a 5 character sequence number of digits and upper case letters, for example `SEILMTERM00001`. The platform accepts printable ASCII characters when an operator states a holder reference, while a certificate that it reads may use any printable character of ISO/IEC 8859-1.
 - **Authority reference**, which is the holder reference of the certificate that signed this one.
@@ -35,7 +35,7 @@ A certificate is invalid when its signature does not verify, when its chain is r
 The request attributes of a `CVC` are fixed: the **Holder Reference** is the only one, and an `RA Profile` cannot change it. An `RA Profile` of an authority that issues only `CVC` certificates takes no request attributes, and the web interface offers the fixed attribute instead of the configured ones.
 
 - **New certificate:** the platform builds the request from a key that it already holds and signs it through the token of the key, so the private key never leaves the token. The request names the authority reference of the CA that issues it and the holder reference that the operator states. The key is an elliptic curve key or an RSA key, and the request has no alternative key.
-- **Renewal and rekey:** the client sends the request, because it carries the signature of the current key of the certificate in addition to the signature of the key of the request. A renewal keeps the key and a rekey uses a new key, and both keep the holder reference. The request must be authenticated by a certificate that is valid, so a request that follows an expired certificate is refused.
+- **Renewal and rekey:** the client sends the request, because it carries the signature of the current key of the certificate in addition to the signature of the key of the request. A renewal keeps the key and a rekey uses a new key. Both keep the country code and the mnemonic of the holder reference, while the sequence number may change, as it normally does with a new key. The request must be authenticated by a certificate that is valid, so a request that follows an expired certificate is refused.
 
 A `CVC` certificate is therefore never renewed automatically, because the platform builds no renewal request.
 
