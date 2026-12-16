@@ -10,7 +10,7 @@ The ILM Native API signs documents through a content-signing [Signing Profile](.
 
 ## ILM Native API or CSC
 
-**Use the ILM Native API** when your own server signs documents under the platform's authorization, such as an application that signs the invoices it issues. The caller needs permission to sign with the Signing Profile and with its key, and permission to view the key's token and token profile.
+**Use the ILM Native API** when your own server signs documents under the platform's authorization, such as an application that signs the invoices it issues. The caller needs permission to sign with the Signing Profile and with its key, and permission to view the key's token and token profile. At the `TIMESTAMPED` level, the caller needs the same permissions on the key of the profile's timestamp source, because the platform signs the timestamp as the caller.
 
 **Use the CSC API** when a signature is made on behalf of a person, who activates each signature with their own credentials. CSC carries that signature-activation evidence to the key. In this release, the [CSC component](/docs/signserver/csc-component/overview) of the SignServer-based implementation serves it. A content-signing Signing Profile accepts only the ILM Native API.
 
@@ -46,7 +46,7 @@ The ILM Native API signs with a Signing Profile only once an operator activates 
 }
 ```
 
-- **`transferMode`** is the [document transfer mode](./overview.md#document-transfer-modes) of every item. In `inline` mode an item carries the document, base64-encoded, in `document`. In `digestOnly` mode it carries the digest in `documentDigest`, with the algorithm in `digestAlgorithm`.
+- **`transferMode`** is the [document transfer mode](./overview.md#document-transfer-modes) of every item. In `inline` mode an item carries the document, base64-encoded, in `document`. In `digestOnly` mode it carries the document's digest in `documentDigest`.
 - **`items`** are the documents to sign. Each has an `identifier`, unique within the request, which its result repeats.
 - **`signingRequestAttributes`** are the values this request sets for the signature. The Signing Profile must allow each of them. An attribute the request leaves out inherits the profile's value. See [Signing request attributes](./signing-request-attributes.md).
 
@@ -96,13 +96,14 @@ A failed request can still leave traces:
 
 | Status | Meaning |
 |---|---|
+| `403` | The caller lacks a permission the request needs. |
 | `404` | The Signing Profile does not exist. |
 | `422` | The request is refused: the profile is disabled, lacks the ILM Native API or does not sign content; a field, an item, a signing request attribute or a document is refused; or a limit is exceeded. |
 | `500` | The Signing Profile's configuration cannot sign the request, or a signing record its record policy writes durably cannot be written. |
 | `502` | A connector or the signer failed. |
 | `503` | A connector or the time source is unavailable. The response says how many seconds to wait before a retry. |
 
-A refusal by the formatting connector returns the refusal's title. The platform log names the connector's error code, whose [problem page](/docs/certificate-key/connectors/error-handling#connector-types) says what to change.
+The error code's [problem page](/docs/certificate-key/connectors/error-handling#connector-types) says what to change. The platform log records the connector's `detail`.
 
 ---
 

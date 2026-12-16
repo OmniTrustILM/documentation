@@ -24,7 +24,8 @@ The signing request fails as an error of the Signing Profile's configuration. Th
 
 ## How to fix
 
-- On the Signing Profile, select a placement of the signature timestamp that adds the timestamp to the document as a revision of its own, where the connector offers one.
+- For a document with a later revision, select on the Signing Profile a placement of the signature timestamp that adds the timestamp to the document as a revision of its own, where the connector offers one.
+- For a timestamp token too large for the room the connector reserves, use a timestamp source whose tokens fit.
 
 ## Example
 

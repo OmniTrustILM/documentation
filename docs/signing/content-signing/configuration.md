@@ -27,7 +27,7 @@ Two optional settings narrow the eligible certificates further. Both are off by 
 | Field | Description |
 |---|---|
 | **Require Non-Repudiation** | The certificate's key usage must include `nonRepudiation` itself, rather than either of the two bits. Use it for a profile whose signatures express the signer's commitment. |
-| **Required Extended Key Usage OIDs** | Extended key usage OIDs the certificate must all carry, such as `1.3.6.1.5.5.7.3.36`, the document-signing purpose of RFC 9336. Set it to the purpose your signatures must carry, because eligibility alone accepts an extended key usage that names an unrelated purpose, such as TLS server authentication. |
+| **Required Extended Key Usages** | Extended key usage OIDs the certificate must all carry, such as `1.3.6.1.5.5.7.3.36`, the document-signing purpose of RFC 9336. Set it to the purpose your signatures must carry, because eligibility alone accepts an extended key usage that names an unrelated purpose, such as TLS server authentication. |
 
 ---
 
@@ -36,8 +36,8 @@ Two optional settings narrow the eligible certificates further. Both are off by 
 | Field | Required | Description |
 |---|---|---|
 | **Content Signing Formatting Connector** | Yes | A connector that serves content signing, such as the PAdES Formatting Connector. |
-| **Signature Family** | Yes | A signature family the connector declares, such as `pades`. The family must accept the signature algorithm of the certificate's key. When the connector declares one family, the platform selects it and hides the field. |
-| **Signature Level** | Yes | `SIGNED` or `TIMESTAMPED`, as far as the connector reaches for the family. Every signature the profile produces reaches this level. When the family declares one level, the platform selects it and hides the field. |
+| **Signature Family** | Yes | A signature family the connector declares, such as PAdES. The family must accept the signature algorithm of the certificate's key. When the connector declares one family, the platform selects it and hides the field. |
+| **Signature Level** | Yes | A level the connector declares for the family, such as PAdES-B-B (`SIGNED`) or PAdES-B-T (`TIMESTAMPED`). Every signature the profile produces reaches this level. When the family declares one level, the platform selects it and hides the field. |
 | **Timestamp Source** | Required at `TIMESTAMPED` | A Timestamping Signing Profile that issues the signature's timestamp. See [Timestamp source](#timestamp-source). |
 | **Connector attributes** | Depends on the connector | The values of the connector's attributes, which shape the signature. See [Connector attributes](#connector-attributes). |
 | **Allowed Signing Request Attributes** | No | The permission groups and single attributes a signing request may set. Empty by default, which allows a request to set none. See [Signing request attributes](./signing-request-attributes.md). |
@@ -71,15 +71,13 @@ Prefer a source dedicated to content signing over one that is often reconfigured
 - **Deleting** the source is refused while any retained version of a content-signing profile names the source. An earlier version cannot be edited, so only deleting its profile releases the hold, and deleting the profile first requires deleting its [signing records](../signing-records.md).
 - **Updating** the source is refused when the profiles naming the source could no longer use it or embed its timestamps.
 
-Each refusal names the profiles involved.
-
 ---
 
 ## The ILM Native API
 
 The [ILM Native API](./native-signing-api.md) signs with a content-signing profile only once an operator activates it on the profile as a protocol. Activating the protocol needs the permission to update the profile.
 
-Moving the profile to another workflow deactivates the protocol. Moving it back leaves the protocol deactivated until an operator activates it again.
+Moving the profile to a workflow that does not offer the ILM Native API deactivates the protocol. Moving it back leaves the protocol deactivated until an operator activates it again.
 
 ---
 
