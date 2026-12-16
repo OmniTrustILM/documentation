@@ -150,6 +150,7 @@ These problem types belong to connector operations. A type specific to one inter
 | [`CHECKPOINT_LOST`](/problems/connector/discovery/CHECKPOINT_LOST) | `/connector/discovery/CHECKPOINT_LOST` | 410 | no | A stopped discovery run cannot be resumed from its checkpoint |
 | [`KEY_TYPE_NOT_IMPORTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_IMPORTABLE) | `/connector/cryptography/KEY_TYPE_NOT_IMPORTABLE` | 422 | no | The token cannot hold a key of that type or algorithm |
 | [`KEY_TYPE_NOT_EXPORTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_EXPORTABLE) | `/connector/cryptography/KEY_TYPE_NOT_EXPORTABLE` | 422 | no | The token does not release a key of that type or algorithm |
+| [`KEY_TYPE_NOT_LISTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_LISTABLE) | `/connector/cryptography/KEY_TYPE_NOT_LISTABLE` | 422 | no | The connector cannot list keys of that type on the token |
 | [`KEY_MATERIAL_MISMATCH`](/problems/connector/cryptography/KEY_MATERIAL_MISMATCH) | `/connector/cryptography/KEY_MATERIAL_MISMATCH` | 422 | no | The key is not the declared key type or algorithm |
 | [`KEY_DECRYPTION_FAILED`](/problems/connector/cryptography/KEY_DECRYPTION_FAILED) | `/connector/cryptography/KEY_DECRYPTION_FAILED` | 422 | no | The key material does not decrypt with the supplied passphrase |
 | [`EXPORTABLE_NOT_SUPPORTED`](/problems/connector/cryptography/EXPORTABLE_NOT_SUPPORTED) | `/connector/cryptography/EXPORTABLE_NOT_SUPPORTED` | 422 | no | The token cannot hold a key that stays exportable |

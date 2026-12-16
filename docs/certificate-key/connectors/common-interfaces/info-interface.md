@@ -84,7 +84,7 @@ The `code` field is a value of the `ConnectorInterface` enum, such as `cryptogra
 
 Feature flags are optional capability indicators that signal connector behavior beyond what the API reference defines. The `features` field holds values of the `FeatureFlag` enum. The [Core Connector API](/api/core-connector#tag/connector-management-v2) lists every flag with its description and the interfaces it applies to.
 
-A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag is opt-in: `Core` invokes the capability only when the connector lists the flag on that interface.
+A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag changes what `Core` does only when the connector lists it on that interface. Most enforced flags enable a capability, and `Core` never invokes the capability otherwise; `unlistableToken` withdraws key listing instead, as [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md#key-listing) describes.
 
 ### Processes
 
