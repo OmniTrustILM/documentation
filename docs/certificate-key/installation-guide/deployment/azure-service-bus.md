@@ -4,13 +4,15 @@ sidebar_position: 9
 
 # Azure Service Bus Messaging
 
-Core and the scheduler can exchange their messages through an Azure Service Bus namespace instead of RabbitMQ. They authenticate to the namespace either with a shared access signature (SAS), using the name and key of a shared access policy, or with Microsoft Entra ID. With Entra ID they need no shared key, and with AKS workload identity or a managed identity they need no secret at all.
+Core and the scheduler can exchange their messages through an Azure Service Bus namespace instead of RabbitMQ. They authenticate to the namespace either with a shared access signature (SAS), using the name and key of a shared access policy, or with Microsoft Entra ID. With Entra ID they need no shared key, and with [AKS workload identity](https://learn.microsoft.com/azure/aks/workload-identity-overview) or a managed identity they need no secret at all.
 
 This page describes how to choose an authentication method, grant the identity access to the topics, and configure Core and the scheduler with the [Helm chart](deployment-helm/overview.md) or the [Kubernetes Operator](deployment-operator/overview.md).
 
 You need:
 
-- an Azure Service Bus namespace with the platform topic, and the proxy topic when the [proxy](deployment-operator/custom-resources/proxy.md) is enabled
+- an Azure Service Bus namespace in the Premium tier: Core reads its messages through shared durable subscriptions, which the Standard tier does not support
+- in the namespace, the platform topic, `ilm` by default, with the subscriptions that Core reads from, created in advance: one for each queue in Core's [messaging configuration](https://github.com/OmniTrustILM/core/blob/main/src/main/resources/application.yml), named after the queue (`BROKER_QUEUE_*`) and filtered on `sys.Label = '<routing key>'` (`BROKER_ROUTINGKEY_*`), because Core sends the routing key as the message label
+- the proxy topic, `ilm-proxy` by default, when the [proxy](deployment-operator/custom-resources/proxy.md) is enabled
 - for Entra ID, permission to assign Azure roles on those topics
 - for AKS workload identity, permission to update the cluster and to add a federated identity credential to the identity
 
@@ -26,6 +28,8 @@ You need:
 Workload identity and managed identity need platform 2.21.0 or later. On AKS, prefer workload identity: there is no secret to store or rotate.
 
 Entra ID is used as soon as `BROKER_AZURE_CREDENTIAL_TYPE` is set, or when all three client secret variables are set. A SAS name and key that are also configured are then ignored.
+
+The time-quality monitor sidecar on Core does not use these settings. It connects with its own shared access policy also when Core and the scheduler use Entra ID, so while it is enabled, keep a shared access policy for it on the namespace.
 
 ## Credential types
 
@@ -44,7 +48,7 @@ Core has two token settings. The scheduler uses the same defaults and has no set
 
 ## Grant access to the topics
 
-Assign Azure roles to the identity that Core and the scheduler authenticate as: the service principal of the Entra application, or the managed identity. Scope each assignment to a topic; an assignment on a topic also covers its subscriptions.
+Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-managed-service-identity) to the identity that Core and the scheduler authenticate as: the service principal of the Entra application, or the managed identity. Scope each assignment to a topic; an assignment on a topic also covers its subscriptions.
 
 | Component | Topic | Roles |
 |---|---|---|
@@ -52,7 +56,7 @@ Assign Azure roles to the identity that Core and the scheduler authenticate as: 
 | Core, when the proxy is enabled | The proxy topic, `BROKER_PROXY_EXCHANGE` (`ilm-proxy` by default) | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 | Scheduler | The platform topic | Azure Service Bus Data Sender |
 
-The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy connects to Service Bus with its own configuration, which this page does not cover. Avoid assignments on the whole namespace and the Azure Service Bus Data Owner role: they reach every entity in the namespace.
+The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. Avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
 
 For example, to let an identity send and receive on the platform topic:
 
@@ -93,7 +97,7 @@ With workload identity, the AKS workload identity webhook gives each pod that op
      --audiences api://AzureADTokenExchange
    ```
 
-   Repeat it, with another `--name`, for the scheduler's service account. For an Entra application, add the federated credentials to the application instead, with `az ad app federated-credential create`. The service accounts are:
+   Repeat it, with another `--name`, for the scheduler's service account. For an Entra application, add the federated credentials to the application instead, with [`az ad app federated-credential create`](https://learn.microsoft.com/cli/azure/ad/app/federated-credential), which takes the application's ID and the same issuer, subject and audience in its `--parameters` document. The service accounts are:
 
    | Deployment | Core | Scheduler |
    |---|---|---|
@@ -110,7 +114,7 @@ The webhook injects the variables and the token file when a pod is created. Afte
 
 ## Configure the Helm chart
 
-`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password and passes none to Core or the scheduler. Set the Entra ID variables on Core's `additionalEnv` and on `schedulerService.additionalEnv`. `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. [Configurable Parameters](deployment-helm/configurable-parameters.md) describes the values in its Azure Service Bus section, including SAS.
+`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password for Core and the scheduler and passes none to them. With `timeQualityMonitor.enabled`, it still requires the monitor's own, `global.messaging.timeQualityMonitorUsername` and `global.messaging.timeQualityMonitorPassword`. Set the Entra ID variables on Core's `additionalEnv` and on `schedulerService.additionalEnv`. `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. [Configurable parameters](deployment-helm/configurable-parameters.md) describes the values in its Azure Service Bus section, including SAS. These values need a Helm chart release later than 2.20.0.
 
 With workload identity:
 
@@ -170,7 +174,7 @@ The bundled provisioning service, `provisioningRabbitMq.enabled`, works only wit
 
 ## Configure the Kubernetes Operator
 
-`spec.messaging.brokerType: servicebus` in external mode points Core and the scheduler at the Service Bus namespace that `spec.messaging.host` names, with `messaging.port` defaulting to `5671`. `spec.messaging.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, `messaging.credentials` is optional and ignored, and the operator passes no broker username or password. Set the Entra ID settings in the `env`, `secretRefs`, `podLabels` and `serviceAccount` fields of `spec.core` and `spec.scheduler`. `spec.additionalEnv` reaches every component, so set them on these two instead. The [Platform resource](deployment-operator/custom-resources/platform.md) guide describes the messaging fields in its Azure Service Bus section, and [Platform options](deployment-operator/custom-resources/platform-options.md) lists the component fields.
+`spec.messaging.brokerType: servicebus` in external mode points Core and the scheduler at the Service Bus namespace that `spec.messaging.host` names, with `spec.messaging.port` defaulting to `5671`. `spec.messaging.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, `spec.messaging.credentials` is optional and ignored, and the operator passes no broker username or password to Core and the scheduler. The time-quality monitor sidecar keeps its own `spec.core.timeQualityMonitor.credentials`. Set the Entra ID settings in the `env`, `secretRefs`, `podLabels` and `serviceAccount` fields of `spec.core` and `spec.scheduler`. `spec.additionalEnv` reaches every component, so set them on these two instead. The [Platform resource](deployment-operator/custom-resources/platform.md) guide describes the messaging fields in its Azure Service Bus section, and [Platform options](deployment-operator/custom-resources/platform-options.md) lists the component fields. These fields need an operator release later than 1.1.0.
 
 With workload identity:
 
@@ -224,7 +228,7 @@ The operator's sample [`platform_servicebus_entra_id.yaml`](https://github.com/O
 
 ## Connection and token expiry
 
-Service Bus closes a connection when the Entra ID token it was opened with expires, about every hour. Core and the scheduler connect through failover, so they reconnect with a new token. Unless `BROKER_URL` sets them, they add these connection options:
+Service Bus closes a connection when the Entra ID token it was opened with expires: about every hour, or about once a day with a managed identity, whose tokens are valid for 24 hours. Core and the scheduler connect through failover, so they reconnect with a new token. Unless `BROKER_URL` sets them, they add these connection options:
 
 | Option | Value | Effect |
 |---|---|---|
@@ -234,11 +238,11 @@ Service Bus closes a connection when the Entra ID token it was opened with expir
 | `jms.sendTimeout` | `15000` | Milliseconds a send waits, also for a reconnect |
 | `jms.requestTimeout` | `15000` | Milliseconds a request to the broker waits, also for a reconnect |
 
-When connection attempts are slow, recovery and a waiting send take longer than these values. The Helm chart and the operator set `BROKER_URL` to `amqps://<host>:<port>`, which is enough. To change an option, set your own `BROKER_URL` on Core and the scheduler, either a plain URL with the option as a query parameter or a `failover:(amqps://<servicebus-namespace>.servicebus.windows.net:5671)?<options>` URL; an option you set is kept.
+When connection attempts are slow, recovery and a waiting send take longer than these values. The plain `amqps://<host>:<port>` URL that the Helm chart and the operator set needs no options. To change one, set your own `BROKER_URL` on Core and the scheduler where you set their Entra ID variables, in `additionalEnv.variables` with the Helm chart or in `env` with the operator, as a plain URL with the option as a query parameter or as a `failover:(amqps://<servicebus-namespace>.servicebus.windows.net:5671)?<options>` URL. A `BROKER_URL` from the chart's `additionalEnv.secrets` or `additionalEnv.configMaps`, or from the operator's `spec.additionalEnv`, does not replace theirs.
 
-Before platform 2.21.0, Core and the scheduler do not reconnect on their own. With Entra ID on an earlier version, set `BROKER_URL` in the `failover:(...)` form, with the options above, on both.
+Before platform 2.21.0, a connection that Service Bus closes fails the sends and receives on it until Core and the scheduler recover it. To avoid this on an earlier version with Entra ID, set `BROKER_URL` in the `failover:(...)` form, with the options above, on both.
 
-## Start-up checks
+## Startup checks
 
 Core and the scheduler do not start when the Service Bus configuration is incomplete:
 
@@ -252,9 +256,9 @@ The log names the missing input. These checks cover the configuration only: an i
 
 | Symptom | Check |
 |---|---|
-| The start fails because `workload-identity` requires `AZURE_FEDERATED_TOKEN_FILE`, or cannot read the token file | That the pod carries the label `azure.workload.identity/use: "true"`, that workload identity is enabled on the cluster, and that the pod was created after both. |
-| The start fails because `workload-identity` requires a client ID | The `azure.workload.identity/client-id` annotation on the service account the pod runs as, or `BROKER_AZURE_CLIENT_ID`. |
+| Startup fails because `workload-identity` requires `AZURE_TENANT_ID` or `AZURE_FEDERATED_TOKEN_FILE`, or cannot read the token file | That the pod carries the label `azure.workload.identity/use: "true"`, that workload identity is enabled on the cluster, and that the pod was created after both. |
+| Startup fails because `workload-identity` requires a client ID | The `azure.workload.identity/client-id` annotation on the service account the pod runs as, or `BROKER_AZURE_CLIENT_ID`. |
 | Entra ID refuses the token request because no federated identity record matches | The issuer URL, subject and audience of the federated identity credential: the subject must name the Kubernetes namespace and the service account that the pod runs as. |
 | Service Bus answers that a `Send` or `Listen` claim is required | The role assignments of the identity, on the topic named in the message; a new assignment can take several minutes to apply. |
 | `managed-identity` uses an unexpected identity in an AKS pod | Whether the workload identity webhook injects into the pod; select `workload-identity` there. |
-| Connections fail about every hour on a platform version before 2.21.0 | Set `BROKER_URL` in the `failover:(...)` form, see [Connection and token expiry](#connection-and-token-expiry). |
+| Connections fail at every token expiry on a platform version before 2.21.0 | Set `BROKER_URL` in the `failover:(...)` form, see [Connection and token expiry](#connection-and-token-expiry). |
