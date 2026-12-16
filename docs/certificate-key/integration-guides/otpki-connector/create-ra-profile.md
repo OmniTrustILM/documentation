@@ -12,11 +12,12 @@ Create the `RA Profile` and select the `Authority` from the previous step on it,
 
 | Attribute             | Required | Description                                                                     |
 |-----------------------|----------|-----------------------------------------------------------------------------------|
+| Certificate Type      | Yes      | The type of the certificates issued through the `RA Profile`, `X.509` or `CVC`. It decides which OTPKI entries the lists below offer. An `RA Profile` saved without it issues `X.509` |
 | End Entity Profile    | Yes      | The OTPKI end entity profile that certificates are enrolled through              |
 | Certificate Profile   | Yes      | The OTPKI certificate profile used as the template for the certificates          |
 | Certificate Authority | Yes      | The OTPKI certification authority that signs the certificates                    |
 
-Select the end entity profile first. The certificate profile and the certification authority are then offered only with the values that the selected end entity profile allows, as configured in [Configure CA and Profiles](./configure-profiles.md).
+Select the certificate type first, then the end entity profile. The certificate profile and the certification authority are then offered only with the values that the selected end entity profile allows, as configured in [Configure CA and Profiles](./configure-profiles.md).
 
 ## Configure the login ID
 
