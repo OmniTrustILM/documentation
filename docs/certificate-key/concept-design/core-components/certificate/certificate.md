@@ -29,6 +29,7 @@ A **certificate type** is the family a `Certificate` belongs to. Every certifica
 | Type    | Certificates                                                       | Request format            | Page                  |
 |---------|--------------------------------------------------------------------|---------------------------|-----------------------|
 | `X.509` | Web, email, document signing, and most enterprise PKI certificates | PKCS#10 (default) or CRMF | [X.509](./x509.md)    |
+| `CVC`   | Card verifiable certificates for ePassports and eID cards, as defined in BSI TR-03110 Part 3 | CVC | [CVC](./cvc.md) |
 
 A certificate keeps its type for its whole life. A request that names no type is handled as an `X.509` request in PKCS#10 format.
 
@@ -282,8 +283,8 @@ The following validation statuses are supported:
 | `NotChecked` | The `Certificate` validation was not run yet.                                        |
 | `Failed`     | The `Certificate` validation process failed.                                         |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
-| `Valid`      | The `Certificate` is valid according to validation described on the [X.509](./x509.md#validation) page. |
-| `Invalid`    | The `Certificate` is invalid according to validation described on the [X.509](./x509.md#validation) page. |
+| `Valid`      | The `Certificate` is valid according to validation described on the [X.509](./x509.md#validation) and [CVC](./cvc.md#chain-validation) pages. |
+| `Invalid`    | The `Certificate` is invalid according to validation described on the [X.509](./x509.md#validation) and [CVC](./cvc.md#chain-validation) pages. |
 | `Revoked`    | The `Certificate` is revoked.                                                        |
 | `Expiring`   | The `Certificate` is marked as expiring when its expiry is in less than 30 days.     |
 | `Expired`    | The `Certificate` is expired.                                                        |
