@@ -52,6 +52,7 @@ A connector declares optional behavior as feature flags on its `cryptography` in
 | Asynchronous | `asynchronous` | The connector accepts asynchronous execution, with status and cancel endpoints for each such operation |
 | Key import   | `keyImport`    | The connector imports protected key material into a token                                          |
 | Key export   | `keyExport`    | The connector exports keys created or imported as exportable, as protected key material            |
+| Data digest signing | `dataDigestSigning` | The connector signs items that are already digests, sent with the `dataDigest` signature input mode |
 
 **`unlistableToken` opts out instead.** Every connector lists the keys on its tokens unless it declares `unlistableToken`. A connector declares it when its technology cannot enumerate keys. `Core` then refuses to list or onboard the keys of its tokens. It also refuses to remove them: a removed key could not come back. See [Key listing](#key-listing).
 

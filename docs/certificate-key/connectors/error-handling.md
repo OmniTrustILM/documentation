@@ -134,8 +134,11 @@ These problem types belong to connector operations. A type specific to one inter
 | [`OPERATION_NOT_TRACKED`](/problems/connector/OPERATION_NOT_TRACKED) | `/connector/OPERATION_NOT_TRACKED` | 404 | no | The connector does not track the operation the request refers to |
 | [`ATTRIBUTE_DEFINITION_NOT_FOUND`](/problems/connector/ATTRIBUTE_DEFINITION_NOT_FOUND) | `/connector/ATTRIBUTE_DEFINITION_NOT_FOUND` | 404 | no | The connector has no attribute definition with the requested UUID |
 | [`DOCUMENT_MALFORMED`](/problems/connector/DOCUMENT_MALFORMED) | `/connector/DOCUMENT_MALFORMED` | 422 | no | The document cannot be parsed as the declared format |
-| [`DOCUMENT_TOO_LARGE`](/problems/connector/DOCUMENT_TOO_LARGE) | `/connector/DOCUMENT_TOO_LARGE` | 413 | no | The document exceeds the size the connector accepts |
 | [`SIGNATURE_NOT_FOUND`](/problems/connector/SIGNATURE_NOT_FOUND) | `/connector/SIGNATURE_NOT_FOUND` | 422 | no | The document has no signature the operation can act on |
+| [`SIGNATURE_PLACEMENT_REJECTED`](/problems/connector/SIGNATURE_PLACEMENT_REJECTED) | `/connector/SIGNATURE_PLACEMENT_REJECTED` | 422 | no | The document cannot hold the visible signature at the requested place |
+| [`SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED`](/problems/connector/SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED) | `/connector/SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED` | 422 | no | The signature cannot hold its timestamp at the requested placement |
+| [`DOCUMENT_SIGNING_FORBIDDEN`](/problems/connector/DOCUMENT_SIGNING_FORBIDDEN) | `/connector/DOCUMENT_SIGNING_FORBIDDEN` | 422 | no | The document forbids the requested signature |
+| [`ATTRIBUTES_REJECTED`](/problems/connector/ATTRIBUTES_REJECTED) | `/connector/ATTRIBUTES_REJECTED` | 422 | no | A signing request attribute is undeclared or invalid, or the merged values are incomplete or contradictory |
 | [`PARAMETER_UNSUPPORTED`](/problems/connector/PARAMETER_UNSUPPORTED) | `/connector/PARAMETER_UNSUPPORTED` | 422 | no | A requested parameter, such as an algorithm, is not supported |
 | [`CONTEXT_MISMATCH`](/problems/connector/CONTEXT_MISMATCH) | `/connector/CONTEXT_MISMATCH` | 422 | no | The request contradicts the context it replays |
 | [`CSR_MALFORMED`](/problems/connector/authority/CSR_MALFORMED) | `/connector/authority/CSR_MALFORMED` | 422 | no | The CSR cannot be parsed |
