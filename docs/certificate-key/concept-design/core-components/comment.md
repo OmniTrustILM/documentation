@@ -123,6 +123,8 @@ The user who performed the action is never notified of it. A participant who can
 
 Operators can also have comment events delivered through a [notification profile](./notification-profile.md), by sending the profile from a trigger on the **Comment created** or **Comment resolved** event; see [Send notifications on events](./notification-profile.md#send-notifications-on-events). Nothing is delivered through a profile otherwise.
 
+A profile with the **Default** recipient type notifies the owner and the groups of the object and, for a reply, the author of the comment it answers; see [Default recipients](../architecture/notifications.md#default-recipients).
+
 The trigger can be associated with the event globally in [Settings → Events](../../settings/events.md), or for a specific [group](./group.md). A group-scoped association applies to comments on objects that belong to that group, which lets a team subscribe to the comment activity on its own objects.
 
 :::warning

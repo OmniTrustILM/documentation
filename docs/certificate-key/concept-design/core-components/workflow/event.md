@@ -22,6 +22,8 @@ Event triggers are automated mechanisms that respond to specific events within t
 - Integrate with external systems and processes
 - Notify based on configured notification profiles
 
+A notification profile with the **Default** recipient type notifies the recipients that the event defines, listed in [Default recipients](../../architecture/notifications.md#default-recipients).
+
 ## Supported events
 
 | Event                        | Resource      | Overridden By     | Monitoring                                    | Description                                                                                    | Event Data                                                                                                                                                                                                  |
