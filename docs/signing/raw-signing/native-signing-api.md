@@ -20,7 +20,7 @@ The caller needs:
 
 To read the signing certificate before signing, as [Pin the signing certificate](#pin-the-signing-certificate) and the example do, the caller also needs `detail` on `signingProfiles` and on `certificates`.
 
-The platform checks the key permissions when it calls the Cryptography Provider, after it has checked the request. A request that would be refused is therefore refused before a missing key permission is reported. [Key permissions](./configuration.md#key-permissions) explains why `sign` on a key needs care.
+A missing key permission is reported only after the request passes its other checks. [Key permissions](./configuration.md#key-permissions) explains why `sign` on a key needs care.
 
 ---
 
@@ -75,7 +75,7 @@ The response holds the signature algorithm, the signing certificate chain and on
 
 ## Pin the signing certificate
 
-Many signature formats put the signing certificate, or its hash, into the data they hash. Their digest then commits to one certificate. If the profile's certificate changed between the moment the caller read it and the moment the key signs, for example after a renewal, the signature would not match the certificate the caller embedded.
+Many signature formats put the signing certificate, or its hash, into the data they hash, so their digest commits to one certificate. If the profile's certificate changes between reading it and signing, for example after a renewal, the signature no longer matches the certificate the caller embedded.
 
 `certificateFingerprint` prevents that. When it does not name the certificate the platform signs the request with, the request is refused with `422` before anything is signed. A caller that embeds the certificate should always send it. Without it, nothing is checked.
 
@@ -128,7 +128,6 @@ signtool timestamp /tr '<RFC 3161 timestamp URL>' /td SHA256 app.exe
 ```
 
 - **`/fd`** must name the digest algorithm of the profile's signature algorithm, the same one the request names.
-- **The pin** makes the request fail rather than produce a signature that does not match `signer.cer`, if the profile's certificate changes between steps 1 and 3.
 - **The timestamp** can come from any RFC 3161 timestamp authority, including the platform's own [timestamping](../timestamping/overview.md) through a [TSP Profile](../timestamping/tsp-profile.md).
 
 ---
@@ -144,7 +143,7 @@ Two failures come after the key has signed:
 - **A signature that does not verify against its digest** fails the request. It returns no signature and writes no signing record.
 - **A signing record that the record policy writes durably and that cannot be written** fails the request after the key signed. The signatures are not returned.
 
-**A retry is a new signing.** It signs the digests again.
+**A retry is a new signing.**
 
 ### Limits
 

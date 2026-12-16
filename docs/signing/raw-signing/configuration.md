@@ -4,9 +4,9 @@ sidebar_position: 2
 
 # Configuration
 
-Raw signing is configured through a [`Signing Profile`](/docs/signing/signing-profile) whose **Signing Workflow Type** is **Raw Signing**. This page describes what that workflow requires of the key and the certificate, the checks the platform runs when the profile is saved and at each signing, and how the profile is opened to the [ILM Native API](./native-signing-api.md).
+Raw signing is configured through a [`Signing Profile`](/docs/signing/signing-profile) whose **Signing Workflow Type** is **Raw Signing**.
 
-A raw-signing profile has no workflow properties tab. It names no formatting connector, family, level or timestamp source, because the caller builds the signature format itself. Its only workflow settings, **Require Non-Repudiation** and **Required Extended Key Usages**, are on the **Signing Scheme** tab.
+A raw-signing profile has no workflow properties tab and names no formatting connector, because the caller builds the signature format. Its only workflow settings, **Require Non-Repudiation** and **Required Extended Key Usages**, are on the **Signing Scheme** tab.
 
 ---
 
@@ -16,18 +16,17 @@ A raw-signing profile has no workflow properties tab. It names no formatting con
 2. Create a Signing Profile with the **Raw Signing** workflow and the **Managed · Static Key** scheme. Select the certificate, set its [Signing Operation Attributes](#signature-and-digest-algorithm), **Require Non-Repudiation** and **Required Extended Key Usages** where your format needs them, and the [record policy](#signing-records).
 3. Enable the profile and activate the ILM Native API on it. See [Enabling the profile and the ILM Native API](#enabling-the-profile-and-the-ilm-native-api).
 4. Grant the integrator the permissions it needs. See [Key permissions](#key-permissions).
-5. The integrator signs through the [ILM Native API](./native-signing-api.md).
 
 ---
 
 ## Signing scheme and certificate
 
-Raw signing uses the **Managed · Static Key** scheme: the platform signs every digest with the key of the profile's certificate. A profile with the **Managed · One-Time Key** scheme is refused when it is saved.
+Raw signing uses the **Managed · Static Key** scheme. A profile with the **Managed · One-Time Key** scheme is refused when it is saved.
 
 The certificate's key must be able to sign a digest computed outside the key:
 
 - **Its algorithm is RSA or ECDSA.** Keys of other algorithms, such as ML-DSA, SLH-DSA or Ed25519, are refused.
-- **It is on a v2 token whose connector declares the [data digest signing capability](/docs/certificate-key/connectors/provider-interfaces/cryptography-provider-v2#capabilities).** A key on a v1 token cannot sign for raw signing, even after its connector moves to v2, because a token keeps its contract for its whole life. See [Relationship to Cryptography Provider v1](/docs/certificate-key/connectors/provider-interfaces/cryptography-provider-v2#relationship-to-cryptography-provider-v1).
+- **It is on a v2 token whose connector declares the [data digest signing capability](/docs/certificate-key/connectors/provider-interfaces/cryptography-provider-v2#capabilities).** A key on a v1 token cannot, even after its connector moves to v2; see [Relationship to Cryptography Provider v1](/docs/certificate-key/connectors/provider-interfaces/cryptography-provider-v2#relationship-to-cryptography-provider-v1).
 
 The certificate list on the profile offers only the certificates whose key meets both conditions.
 
@@ -51,30 +50,27 @@ Two optional settings narrow the eligible certificates further. Both are off by 
 
 ## Signature and digest algorithm
 
-The certificate's key and the [Signing Operation Attributes](../signing-profile.md#signing-operation-attributes) set the signature algorithm. The digest algorithm a caller hashes with is the one the signature algorithm uses: SHA-256, SHA-384 or SHA-512. The profile has no separate digest setting. Each request names its digest algorithm as a cross-check, and a request naming another one is refused. Every response names the signature algorithm, so a caller can record it in its signature format.
+The certificate's key and the [Signing Operation Attributes](../signing-profile.md#signing-operation-attributes) set the signature algorithm, and with it the digest algorithm a caller hashes with: SHA-256, SHA-384 or SHA-512. Each request names that digest algorithm as a cross-check, and a request naming another one is refused.
 
 ---
 
 ## A key serves raw signing only
 
-A raw-signing profile signs any digest a caller supplies. If its key also served a timestamping or content-signing profile, a caller could submit the digest of a timestamp token or of a signed document that profile never produced, and the signature would verify as if it had. So a key that signs raw digests serves no other workflow:
-
-- Saving a raw-signing profile is refused when its certificate's key signs, or has signed, for a content-signing or timestamping profile.
-- Saving a content-signing or timestamping profile is refused when its certificate's key signs, or has signed, for a raw-signing profile.
+A raw-signing profile signs any digest a caller supplies. With a shared key, a caller could obtain a timestamp token or a signed document that a timestamping or content-signing profile never produced, and it would verify. So a key that signs raw digests serves no other workflow: saving a raw-signing profile is refused when its key signs, or has signed, for a content-signing or timestamping profile, and the other way round.
 
 The rule follows the key, through any certificate that carries it. Every retained version of a profile counts, so a key stays bound while any profile that used it exists. A profile cannot switch between raw signing and another workflow on the same key. Content signing and timestamping may share a key with each other.
 
 The platform checks the rule when a profile is saved, when the ILM Native API is activated on a raw-signing profile, and at every raw signing.
 
 :::warning[Never reuse the key of a deleted Signing Profile for another workflow]
-Deleting a Signing Profile deletes all its versions, and the key's binding goes with them. The platform then accepts the key for a profile of another workflow. Do not do it. Relying parties still trust that key's earlier timestamp tokens or signed documents. Once the key signs raw digests, a caller can make a timestamp token or a signed document the deleted profile never issued, and it verifies against the same certificate. Use a new key for the new workflow.
+Deleting a Signing Profile deletes its versions, and the key's binding with them, so the platform accepts the key for another workflow again. Relying parties still trust the key's earlier timestamp tokens and signed documents, and raw signatures from it would let a caller forge more. Use a new key for the new workflow.
 :::
 
 ---
 
 ## Key permissions
 
-Signing through a raw-signing profile needs the permission to sign with its key. That permission is not limited to the Signing Profile: its holder can sign any data with the key through the [Cryptographic Operations API](/api/core-cryptographic-operations), outside any Signing Profile: no signing record is written, and it does not matter whether the profile is enabled or has the ILM Native API activated.
+Signing through a raw-signing profile needs the permission to sign with its key. That permission is not limited to the Signing Profile: its holder can sign any data with the key through the [Cryptographic Operations API](/api/core-cryptographic-operations), with no signing record and no check of the profile or the ILM Native API.
 
 Grant a raw-signing integrator `sign` on `keys` for the keys of the raw-signing profiles it uses, and for no other key. A role that grants `sign` on every key also lets its holder sign with the keys of timestamping and content-signing profiles. [ILM Native API](./native-signing-api.md#before-you-start) lists every permission a request needs.
 
@@ -116,7 +112,7 @@ A raw-signing profile records its signatures under its [record policy](../signin
 | Data to Be Signed (DTBS) | The digest the caller sent |
 | Signed Document | Not available. Raw signing produces no document |
 
-Each record names the requester and the ILM Native API as its protocol. The platform writes the records after every signature of the request has verified, and before it returns them.
+Each record names the requester and the ILM Native API as its protocol.
 
 ---
 

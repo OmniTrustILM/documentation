@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Raw signing overview
 
-Raw signing signs digests that the caller computes and returns the bare signature values. The platform builds no signature structure around them. The caller hashes what it signs, and it puts each returned signature into its own format, such as an Authenticode signature, a CMS structure or a JWS. The platform signs with a key it manages and never sees the data behind a digest.
+Raw signing signs digests that the caller computes and returns the bare signature values. The caller builds the signature format around them, such as an Authenticode signature, a CMS structure or a JWS. The platform signs with a key it manages and never sees the data behind a digest.
 
 If you are new to signing in the platform, read [Concepts](/docs/signing/concepts) first, then return here to understand what raw signing changes.
 
@@ -37,7 +37,7 @@ The platform signs any digest of the right length that the Signing Profile admit
 - building the signature structure, and embedding the signing certificate in it where the format requires;
 - adding a timestamp where the format needs one.
 
-The platform verifies every signature against its digest with the signing certificate's public key before it returns any of them. A signature the caller receives therefore verifies against the digest it sent.
+The platform verifies every signature against its digest with the signing certificate's public key before it returns any, so each signature the caller receives verifies against the digest it sent.
 
 Because a raw-signing profile signs whatever digest it receives, its key signs for no other workflow. See [A key serves raw signing only](./configuration.md#a-key-serves-raw-signing-only).
 
@@ -64,8 +64,6 @@ Core -[#1573B5]-> Token : Sign
 **Core** receives the digests through the [ILM Native API](./native-signing-api.md), checks the request against the Signing Profile, signs and verifies the signatures.
 
 **The Cryptography Provider** holds the key of the Signing Profile's certificate. Its token must be a v2 token whose connector declares data digest signing. Core signs every digest of a request in one call to the Cryptography Provider.
-
-No formatting connector takes part in raw signing.
 
 ---
 
