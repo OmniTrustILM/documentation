@@ -5,13 +5,13 @@ sidebar_position: 1
 # Import and Export Keys
 
 
-A `Key` can be generated in a `Token Profile`, imported into it from a file, and exported from it later. Import and export need a `Token Profile` whose token was created on a Cryptography Provider v2 connector that supports them. The Software Cryptography Provider supports both, and the PKCS#11 Cryptography Provider neither. A token created on Cryptography Provider v1 stays on v1 after its connector is upgraded and supports neither, so create a new token to use them. They are offered only for the key types and algorithms the provider supports; see [Import and export](../../concept-design/core-components/key.md#import-and-export).
+A `Key` can be generated in a `Token Profile`, imported into it from a file, and exported from it later. Keys already in the key storage of a `Token` can be onboarded instead; see [Onboard Keys from Key Storage](onboard-keys-from-key-storage.mdx). Import and export need a `Token Profile` whose token was created on a Cryptography Provider v2 connector that supports them. The Software Cryptography Provider supports both, and the PKCS#11 Cryptography Provider neither. A token created on Cryptography Provider v1 stays on v1 after its connector is upgraded and supports neither, so create a new token to use them. They are offered only for the key types and algorithms the provider supports; see [Import and export](../../concept-design/core-components/key.md#import-and-export).
 
 ## Create or import a key
 
 1. Click **Keys** in the left menu
 2. Click **Create Key** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>)
-3. When you hold the [`importKey` permission](../../concept-design/core-components/key.md#permissions) on `keys`, the form has the **Generate new** and **Import material** tabs. Without it, the form only generates a key.
+3. Select a tab. **Generate new** and **Onboard from token** need the `create` permission on `keys`, and **Import material** needs the [`importKey` permission](../../concept-design/core-components/key.md#permissions) on `keys`.
 
 **Generate new** creates the key in the selected `Token Profile`. The key is created disabled; enable it before it is used. When the profile's provider exports the key's type, the form shows the **Exportable** switch; see [exportable keys](../../concept-design/core-components/key.md#exportable).
 
