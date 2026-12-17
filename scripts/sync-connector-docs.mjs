@@ -18,7 +18,7 @@ import {
     readCatalogs,
     withoutHiddenRepositories,
 } from '../src/lib/connectorCatalog.mjs';
-import {connectorListPage, currentVersionsPage} from '../src/lib/connectorLists.mjs';
+import {connectorListPage, currentVersionsPage, listedRows} from '../src/lib/connectorLists.mjs';
 import {
     CONNECTOR_PAGES,
     VERSIONS_PAGE,
@@ -111,7 +111,7 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ...listTexts(root, state, hidden, results),
             [STATE_FILE, stateText(state, results)],
         ]);
-        checkLists(texts, secrets);
+        checkLists(texts, listedSecrets(secrets, [...connectors, ...failures], results, state));
         applyChanges(
             [...directoryChanges(pagesDir, results), ...textChanges(root, staging, texts)],
             mkdtempSync(path.join(staging, '.previous-')),
@@ -121,6 +121,17 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
     } finally {
         rmSync(staging, {recursive: true, force: true});
     }
+}
+
+/** A path that the lists may name: the own image of each connector they show, as its pages do. */
+function listedSecrets(secrets, all, results, state) {
+    const listed = results
+        .filter(({id, published, failed, entry}) =>
+            published || (failed && entry !== null && state.has(id)))
+        .map(({id}) => all.find((item) => item.id === id));
+    const hiddenPaths = secrets.hiddenPaths.filter((name) =>
+        listed.every((item) => item.hiddenPaths.includes(name)));
+    return {...secrets, hiddenPaths};
 }
 
 /** The lists show values of every connector and rows kept from before: all are checked. */
@@ -249,6 +260,9 @@ function syncConnector({connector, position, names, previous, target, staged, en
             commit: connector.manifest.docs.commit,
         };
         const published = {connector, overview: pagePath('overview', files)};
+        if (namesHiddenRepository(publishedText(listedRows(published).join('\n')), connector)) {
+            throw new Error('its rows in the lists would name a repository that is not public');
+        }
         if (isDeepStrictEqual(entry, previous) && isDeepStrictEqual(files, readDirectory(target))) {
             return {id: entry.id, line: `unchanged ${entry.id} ${entry.version}`, entry, published};
         }

@@ -437,12 +437,12 @@ test('exempts the images of a private connector on its kept pages when it fails'
     editRecord(dir, releasePath(PRIVATE, '1.0.0'), (manifest) => {
         manifest.version = 'latest';
     });
-    const failure = readCatalogs([dir]).failures.find(({id}) => id === PRIVATE);
+    const result = readCatalogs([dir]);
+    const failure = result.failures.find(({id}) => id === PRIVATE);
     assert.ok(failure, 'the connector fails');
+    assert.ok(result.hiddenPaths.includes('example/example-private-connector'));
     assert.ok(!failure.hiddenPaths.includes('example/example-private-connector'));
-    assert.ok(failure.hiddenRepositories.includes(
-        'https://git.example.com/example/example-private-connector',
-    ));
+    assert.deepEqual(failure.hiddenRepositories, result.hiddenRepositories);
 });
 
 test('keeps a repository hidden that only shares the host name of a public one', (t) => {

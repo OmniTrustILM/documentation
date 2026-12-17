@@ -487,16 +487,29 @@ test('stops when a kept list row names a hidden repository, also with no connect
     assert.match(output.join('\n'), /would name a repository that is not public/);
 });
 
-test('stops when a list would name the repository of a private connector', (t) => {
-    const site = setUp(t, [PRIVATE]);
+test('fails only the connector whose list rows would name a private repository', (t) => {
+    const site = setUp(t, [AUTHORITY, PRIVATE]);
     const address = sourceAddress(site);
     editRecord(site.catalogs.private, releasePath(PRIVATE, '1.0.0'), (manifest) => {
         manifest.descriptor.spec.capabilities.v2.interfaces[0].code = address;
     });
     const {exitCode, output} = site.run();
-    assert.equal(exitCode, 1);
-    assert.match(output.join('\n'), /would name a repository that is not public/);
-    assert.deepEqual(site.state(), []);
+    assert.equal(exitCode, 2);
+    assert.deepEqual(output, [
+        `added ${AUTHORITY} 1.1.0`,
+        `failed ${PRIVATE}: its rows in the lists would name a repository that is not public`,
+    ]);
+    assert.deepEqual(site.state().map(({id}) => id), [AUTHORITY]);
+});
+
+test('lists a private connector whose image names its own repository path', (t) => {
+    const site = setUp(t, [PRIVATE]);
+    editRecord(site.catalogs.private, releasePath(PRIVATE, '1.0.0'), (manifest) => {
+        manifest.artifacts.image.ref = 'example/example-private-connector';
+    });
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 0);
+    assert.deepEqual(output, [`added ${PRIVATE} 1.0.0`]);
 });
 
 test('does not name the private repository of an older release in a failure', (t) => {

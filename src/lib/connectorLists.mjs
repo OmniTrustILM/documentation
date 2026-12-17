@@ -175,6 +175,11 @@ function regionContent(rows) {
     return ['', [...REGION_INTRO, list].join('\n\n'), ''];
 }
 
+/** The rows that the lists show for a connector. */
+export function listedRows(item) {
+    return [listRow(item).line, versionLine(item, [0, 0, 0])];
+}
+
 function listRow({connector, overview}) {
     const {id, name, lifecycle, support, onRequest, manifest} = connector;
     const cells = [
