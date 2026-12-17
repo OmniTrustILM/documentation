@@ -204,8 +204,11 @@ export function renderPages(connector, {pages, images}, position, names) {
         if (path.posix.extname(file) === '.svg') checkRepositoryLinks(connector, file, svgText(content));
     }
     const files = new Map([...texts.map(([file, text]) => [file, Buffer.from(text)]), ...images]);
-    // The path of a file is part of the address of its page or image.
-    for (const file of files.keys()) checkRepositoryLinks(connector, file, file);
+    // A path is part of the address of its page or image; a page is served without `.md`.
+    for (const file of files.keys()) {
+        const route = isPage(file) ? pageRoute(file, connector.id) : '';
+        checkRepositoryLinks(connector, file, `${file}\n${route}`);
+    }
     return files;
 }
 

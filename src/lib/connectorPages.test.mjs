@@ -389,6 +389,7 @@ test('refuses a file whose path names a repository that is not public', () => {
         assertRefused(() => render(files, HIDDEN), `${folder}/`, 'not public');
     refuse({[`${folder}/guide.md`]: 'x\n'});
     refuse({[`${folder}/a.png`]: 'png'});
+    assertRefused(() => render({[`${folder}.md`]: 'x\n'}, HIDDEN), `${folder}.md: `, 'not public');
     assert.doesNotThrow(() => render({[`${folder}/guide.md`]: 'x\n'}));
 });
 
