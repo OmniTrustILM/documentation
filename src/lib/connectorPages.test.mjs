@@ -234,6 +234,13 @@ test('refuses the address of a repository that is not public', () => {
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
     render({'guide.md': 'github.com/example/example-authority-connector-ng\n'}, connector);
     render({'guide.md': 'mygithub.com/example/example-authority-connector\n'}, connector);
+    const otherPort = {
+        ...CONNECTOR,
+        hiddenRepositories: ['https://github.com:8443/example/example-authority-connector'],
+    };
+    render({'guide.md': 'github.com/example/example-authority-connector\n'}, otherPort);
+    const onOtherPort = {'guide.md': 'github.com:8443/example/example-authority-connector\n'};
+    assertRefused(() => render(onOtherPort, otherPort), 'not public');
     const subdomain = {'guide.md': 'www.github.com/example/example-authority-connector\n'};
     assertRefused(() => render(subdomain, connector), 'not public');
     const escaped = {
