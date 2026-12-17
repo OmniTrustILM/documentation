@@ -101,8 +101,14 @@ export function readCatalogs(dirs) {
         if (result.hidden.some(({id}) => id === connector.replacedBy)) connector.replacedBy = null;
     }
     const allProducts = catalogs.flatMap((c) => c.products);
-    result.hiddenPaths = hiddenPaths(allProducts, hiddenSources, result.connectors);
-    for (const connector of result.connectors) connector.hiddenPaths = result.hiddenPaths;
+    // The public catalog shows its images anyway; an image of the private one is shown only on
+    // the pages of its connector, which may not be imported.
+    const publicImages = result.connectors.filter(({onRequest}) => !onRequest).map(shownImage);
+    result.hiddenPaths = hiddenPaths(allProducts, hiddenSources, publicImages);
+    for (const connector of result.connectors) {
+        const own = shownImage(connector);
+        connector.hiddenPaths = result.hiddenPaths.filter((name) => !samePath(name, own));
+    }
     return result;
 }
 
@@ -372,19 +378,26 @@ function toConnector(products) {
 }
 
 /**
- * Owner and name of each hidden repository, unless a public repository or the image that the site
- * shows for a connector shows that path anyway: then naming it gives nothing away.
+ * Owner and name of each hidden repository, unless a public repository or one of these image paths
+ * shows that path anyway: then naming it gives nothing away.
  */
-function hiddenPaths(products, hidden, connectors) {
+function hiddenPaths(products, hidden, images) {
     const repositories = products.flatMap(({onRequest, manifests}) =>
         manifests.map(({source}) => publicRepository({onRequest, source})),
     );
-    const images = connectors.map(({manifest}) => manifest.artifacts?.image?.ref);
-    const shown = new Set([
-        ...repositories.filter(Boolean).map(readableName),
-        ...images.filter(Boolean).map(imagePath),
-    ].map((path) => path.toLowerCase()));
-    return [...new Set(hidden.map(readableName))].filter((name) => !shown.has(name.toLowerCase()));
+    const shown = [...repositories.filter(Boolean).map(readableName), ...images];
+    const names = [...new Set(hidden.map(readableName))];
+    return names.filter((name) => !shown.some((path) => samePath(name, path)));
+}
+
+/** The path of the image the site shows for a connector, or null. */
+function shownImage({manifest}) {
+    const ref = manifest.artifacts?.image?.ref;
+    return ref ? imagePath(ref) : null;
+}
+
+function samePath(name, path) {
+    return path?.toLowerCase() === name.toLowerCase();
 }
 
 /** The path of an image without its registry, which a reference names first when it has one. */

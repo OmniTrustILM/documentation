@@ -83,7 +83,7 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
         // Another connector shows a successor by its name, so a name must not give away a private repository.
         const names = new Map(
             connectors
-                .filter((connector) => !namesHiddenRepository(connector.name, connector))
+                .filter((connector) => !namesHiddenRepository(connector.name, secrets))
                 .map(({id, name}) => [id, name]),
         );
         const results = [
@@ -101,7 +101,10 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ...hidden.filter(({id}) => state.has(id)).map(({id}) => removal(id)),
             ...failures.map(({id, reason}) => failure(id, reason)),
         ]
-            .map((result) => keptOrWithdrawn(result, state, pagesDir, secrets))
+            .map((result) => {
+                const own = connectors.find(({id}) => id === result.id);
+                return keptOrWithdrawn(result, state, pagesDir, own ?? secrets);
+            })
             .sort(byId);
 
         const texts = new Map([

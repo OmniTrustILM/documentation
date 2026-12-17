@@ -421,6 +421,14 @@ test('names the path of a hidden repository unless a public repository or image 
     assert.deepEqual(paths(), []);
 });
 
+test('exempts the image of a private catalog only on the pages of its connector', () => {
+    // Its repository is hidden, and its image names the same path.
+    const path = 'example/example-private-connector';
+    assert.ok(fixtures.hiddenPaths.includes(path));
+    assert.ok(connector(AUTHORITY).hiddenPaths.includes(path));
+    assert.ok(!connector(PRIVATE).hiddenPaths.includes(path));
+});
+
 test('keeps a repository hidden that only shares the host name of a public one', (t) => {
     const dir = copyCatalog(t, 'public');
     let older;
