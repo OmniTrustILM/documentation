@@ -5,7 +5,8 @@ import sax from 'sax';
 const XHTML = 'http://www.w3.org/1999/xhtml';
 const XML = 'http://www.w3.org/XML/1998/namespace';
 const REFUSED_ELEMENTS = new Set(['script', 'foreignObject']);
-const REFERENCE_ATTRIBUTES = new Set(['href', 'src', 'ping']);
+const REFERENCE_ATTRIBUTES = new Set(['href', 'src']);
+const ANIMATION_REFUSED = new Set(['href', 'src', 'ping', 'base']);
 // Raster images and fonts inside the file can neither run a script nor load anything.
 const INTERNAL_TARGET = /^\s*(?:#|data:(?:image\/(?:png|jpeg|gif|webp)|font\/[a-z0-9]+)[;,])/i;
 const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})\s?|([^\n]))/gi;
@@ -57,9 +58,9 @@ function checkSvg(text) {
 function checkAttribute({name, local, uri, value}) {
     if (/^on/i.test(local)) refuse(`has the event attribute ${name}`);
     // A base would make a reference to this file a reference to another one.
-    if (uri === XML && local === 'base') refuse(`has the attribute ${name}`);
+    if ((uri === XML && local === 'base') || local === 'ping') refuse(`has the attribute ${name}`);
     // An animation can set a reference after the image is loaded.
-    if (local === 'attributeName' && REFERENCE_ATTRIBUTES.has(value.trim().split(':').at(-1))) {
+    if (local === 'attributeName' && ANIMATION_REFUSED.has(value.trim().split(':').at(-1))) {
         refuse(`has an animation of ${value.trim()}`);
     }
     if (REFERENCE_ATTRIBUTES.has(local)) checkTarget(value);

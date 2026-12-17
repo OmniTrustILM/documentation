@@ -393,19 +393,22 @@ function plainText(node) {
 }
 
 function renderPage(connector, page, names) {
-    checkRepositoryLinks(connector, page);
     const edits = [...headingEdits(connector, page, names), ...markerEdits(connector, page)];
-    return frontMatterBlock(connector, page) + applyEdits(page.body, edits);
+    const rendered = frontMatterBlock(connector, page) + applyEdits(page.body, edits);
+    checkRepositoryLinks(connector, page.path, rendered);
+    return rendered;
 }
 
-/** Readers cannot open the repository of a connector on request, and its URL must stay private. */
-function checkRepositoryLinks({repository, manifest}, page) {
+/**
+ * Readers cannot open the repository of a connector on request, and its URL must stay private.
+ * The whole page is checked, generated tables included, without the escapes of Markdown.
+ */
+function checkRepositoryLinks({repository, manifest}, file, rendered) {
     if (repository !== null) return;
     const url = new URL(manifest.source.repository);
     const address = `${url.host}/${repositoryName(url.href)}`.toLowerCase();
-    const authored = [page.body, ...Object.values(page.frontMatter).map(String)].join('\n');
-    if (authored.toLowerCase().includes(address)) {
-        throw new PageError(`${page.path}: names the source repository, which is not public`);
+    if (rendered.replaceAll(/\\(.)/g, '$1').toLowerCase().includes(address)) {
+        throw new PageError(`${file}: names the source repository, which is not public`);
     }
 }
 

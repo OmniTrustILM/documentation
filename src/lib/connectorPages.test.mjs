@@ -186,6 +186,14 @@ test('refuses the address of a repository that is not public', () => {
     assertRefused(() => render(page, connector), 'guide.md: ', 'not public');
     const description = {'guide.md': '---\ndescription: github.com/example/example-authority-connector\n---\nx\n'};
     assertRefused(() => render(description, connector), 'guide.md: ', 'not public');
+    const changes = [{type: 'fixed', summary: 'see github.com/example/example_authority-connector'}];
+    const release = {version: '1.0.0', date: '2026-01-01', changes, repository: null};
+    const withChangelog = {
+        ...connector,
+        manifest: {...connector.manifest, source: {repository: 'https://github.com/example/example_authority-connector'}},
+        releases: [release],
+    };
+    assertRefused(() => render({'guide.md': '<!-- ilm:changelog -->\n'}, withChangelog), 'guide.md: ', 'not public');
     render(page);
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
 });

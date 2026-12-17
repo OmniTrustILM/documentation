@@ -32,6 +32,7 @@ test('refuses scripts', () => {
     refuses(svg('<a href="java&#115;cript:alert(1)"/>'), 'the external reference "javascript:alert(1)"');
     refuses(svg('<a><set attributeName="href" to="javascript:alert(1)"/></a>'), 'an animation of href');
     refuses(svg('<a><set attributeName=" xlink:href " to="#"/></a>'), 'an animation of xlink:href');
+    refuses(svg('<g><set attributeName="xml:base" to="https://example.com/"/></g>'), 'an animation of xml:base');
 });
 
 test('refuses external references', () => {
@@ -39,7 +40,7 @@ test('refuses external references', () => {
     refuses(svg('<image xlink:href="//example.com/a.png"/>'), '"//example.com/a.png"');
     refuses(svg('<use href="other.svg#a"/>'), '"other.svg#a"');
     refuses(svg('<g xml:base="https://example.com/a.svg"><use href="#a"/></g>'), 'xml:base');
-    refuses(svg('<a href="#a" ping="https://example.com"/>'), '"https://example.com"');
+    refuses(svg('<a href="#a" ping="#a https://example.com"/>'), 'the attribute ping');
     refuses(svg('<image href="data:image/svg+xml,x"/>'), '"data:image/svg+xml,x"');
     refuses(svg('<path fill="url( \'https://example.com/a\')"/>'), '"https://example.com/a"');
     refuses(svg('<path style="fill: u\\72 l(https://example.com)"/>'), '"https://example.com"');
