@@ -454,7 +454,11 @@ function normalUrl(value) {
  */
 export function publishedText(rendered) {
     const tree = parseMarkdown(rendered);
-    const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)];
+    // Code keeps percent escapes as written, and a reader can still use the URL they spell.
+    const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)].flatMap((text) => [
+        text,
+        percentDecoded(text),
+    ]);
     visit(tree, (node) => {
         for (const key of ['url', 'title', 'alt']) {
             if (typeof node[key] === 'string') parts.push(node[key], percentDecoded(node[key]), normalUrl(node[key]));

@@ -309,6 +309,7 @@ test('removes a hidden repository from a message, also when it is encoded', () =
         assert.equal(redact(`see ${encoded}`), 'the reason names a repository that is not public');
     }
     assert.equal(redact('see other-owner/secret'), 'see other-owner/secret');
+    assert.equal(redact('a &#bad; &#99999999; &#x110000; range'), 'a &#bad; &#99999999; &#x110000; range');
 });
 
 test('does not hide a repository that a newer release publishes', (t) => {

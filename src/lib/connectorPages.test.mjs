@@ -213,6 +213,8 @@ test('refuses the address of a repository that is not public', () => {
         '[x](https://github.com:443/example/example-authority-connector/issues/7)',
         '[x](https://user@github.com/example/./example-authority-connector)',
         '```sh\ngit clone git@GitHub.com:example/example-authority-connector.git\n```',
+        '```sh\ngit clone https://github.com/example/example%2Dauthority-connector\n```',
+        'see github.com/example/example-authority-connector.',
     ]) {
         assertRefused(() => render({'guide.md': `${encoded}\n`, 'a.png': 'png'}, connector), 'not public');
     }
@@ -227,6 +229,7 @@ test('refuses the address of a repository that is not public', () => {
     assertRefused(() => render({'guide.md': '<!-- ilm:changelog -->\n'}, withChangelog), 'guide.md: ', 'not public');
     render(page);
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
+    render({'guide.md': 'github.com/example/example-authority-connector-ng\n'}, connector);
 });
 
 test('accepts comments, line breaks, and HTML inside code', () => {

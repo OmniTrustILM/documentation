@@ -111,7 +111,9 @@ export function publicRepository({onRequest, source}) {
 export function repositoryAddress(repository) {
     const {host} = new URL(repository);
     const name = repositoryName(repository);
-    return new RegExp(`${RegExp.escape(host)}[/:]${RegExp.escape(name)}`, 'gi');
+    // The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not.
+    const address = `${RegExp.escape(host)}[/:]${RegExp.escape(name)}`;
+    return new RegExp(`${address}(?:\\.git)?(?![\\w-]|\\.[\\w-])`, 'gi');
 }
 
 /**
@@ -326,12 +328,15 @@ export function withoutHiddenRepositories(message, repositories) {
 /** The letters and digits of a text, with percent escapes and character references decoded. */
 function lettersAndDigits(text) {
     return percentDecoded(text)
-        .replaceAll(/&#(x?)([0-9a-f]+);?/gi, (reference, hex, code) =>
-            String.fromCodePoint(Math.min(Number.parseInt(code, hex ? 16 : 10), 0x10ffff)),
-        )
+        .replaceAll(/&#x([0-9a-f]+);?/gi, (reference, code) => codePoint(Number.parseInt(code, 16)))
+        .replaceAll(/&#(\d+);?/g, (reference, code) => codePoint(Number.parseInt(code, 10)))
         .replaceAll(/&[a-z]+;/gi, '')
         .toLowerCase()
         .replaceAll(/[^a-z0-9]/g, '');
+}
+
+function codePoint(code) {
+    return String.fromCodePoint(Math.min(code, 0x10ffff));
 }
 
 /**
