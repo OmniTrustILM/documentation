@@ -9,7 +9,7 @@ import {directive} from 'micromark-extension-directive';
 import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
-import {namesHiddenRepository, percentDecoded} from './connectorCatalog.mjs';
+import {namesHiddenRepository, percentDecoded, resolvedUrl} from './connectorCatalog.mjs';
 import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
@@ -454,12 +454,6 @@ function svgText(content) {
 }
 
 /** A URL as a browser reads it, without a default port or user name, or nothing when it is no absolute URL. */
-function normalUrl(value) {
-    if (!URL.canParse(value)) return '';
-    const {host, pathname} = new URL(value);
-    return percentDecoded(`${host}${pathname}`);
-}
-
 /**
  * The source of a Markdown page without escapes, and its text and targets as Markdown decodes them.
  * @param {string} rendered
@@ -474,7 +468,9 @@ export function publishedText(rendered) {
     ]);
     visit(tree, (node) => {
         for (const key of ['url', 'title', 'alt']) {
-            if (typeof node[key] === 'string') parts.push(node[key], percentDecoded(node[key]), normalUrl(node[key]));
+            const value = node[key];
+            if (typeof value !== 'string') continue;
+            parts.push(value, percentDecoded(value), resolvedUrl(value));
         }
     });
     return parts.join('\n');

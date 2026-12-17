@@ -123,7 +123,23 @@ export function repositoryAddress(repository) {
  * @returns {boolean}
  */
 export function namesHiddenRepository(text, {hiddenRepositories}) {
-    return hiddenRepositories.some((repository) => repositoryAddress(repository).test(text));
+    if (hiddenRepositories.length === 0) return false;
+    const urls = text.match(URL_IN_TEXT) ?? [];
+    const checked = [text, ...urls.map(resolvedUrl)].join('\n');
+    return hiddenRepositories.some((repository) => repositoryAddress(repository).test(checked));
+}
+
+const URL_IN_TEXT = /[a-z][\w+.-]*:\/\/[^\s"'<>`]+/gi;
+
+/**
+ * Host and path of a URL as a browser resolves them, with `..` and percent escapes undone.
+ * @param {string} value
+ * @returns {string} empty for a value that is not a URL
+ */
+export function resolvedUrl(value) {
+    if (!URL.canParse(value)) return '';
+    const {host, pathname} = new URL(value);
+    return percentDecoded(`${host}${pathname}`);
 }
 
 /** The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not. */
@@ -407,5 +423,6 @@ function correctedCompatibility(manifest, advisories) {
 /** A connector is documented only when its descriptor clearly allows it. */
 function isDocumented(manifest) {
     const {docs} = manifest.descriptor.spec;
-    return Boolean(docs) && [undefined, 'public'].includes(docs.visibility);
+    const isPolicy = typeof docs === 'object' && docs !== null && !Array.isArray(docs);
+    return isPolicy && [undefined, 'public'].includes(docs.visibility);
 }

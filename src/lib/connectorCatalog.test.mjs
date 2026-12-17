@@ -234,6 +234,9 @@ test('hides a connector whose documentation visibility is not clearly public', (
     assert.equal(set({path: 'docs/site', visibility: 'Public'}), 1);
     assert.equal(set({path: 'docs/site', visibility: null}), 1);
     assert.equal(set(undefined), 1);
+    assert.equal(set(true), 1);
+    assert.equal(set('private'), 1);
+    assert.equal(set(['public']), 1);
 });
 
 test('reads an index without products', (t) => {
