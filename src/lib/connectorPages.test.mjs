@@ -383,6 +383,15 @@ test('copies images unchanged', () => {
     assert.ok(!rendered.has('img/_category_.json'));
 });
 
+test('refuses a file whose path names a repository that is not public', () => {
+    const folder = 'github.com/example/example-authority-connector';
+    const refuse = (files) =>
+        assertRefused(() => render(files, HIDDEN), `${folder}/`, 'not public');
+    refuse({[`${folder}/guide.md`]: 'x\n'});
+    refuse({[`${folder}/a.png`]: 'png'});
+    assert.doesNotThrow(() => render({[`${folder}/guide.md`]: 'x\n'}));
+});
+
 test('refuses an SVG image that names a repository that is not public', () => {
     const connector = HIDDEN;
     const svg = (text) => `<svg xmlns="http://www.w3.org/2000/svg"><text>${text}</text></svg>`;
