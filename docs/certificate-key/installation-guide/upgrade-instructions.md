@@ -10,16 +10,16 @@ How you upgrade the platform depends on how you deployed it. Upgrading should al
 
 ### Trusted certificates
 
-Version 2.21.0 brings validation trust and platform trust together in [Trusted Certificates](../settings/trusted-certificates.md), guarded by the `trustedCertificates` permission. Check the following before you upgrade:
+Validation trust and platform trust are now managed together in [Trusted Certificates](../settings/trusted-certificates.md), under the `trustedCertificates` permission. Existing trust is kept, and validation statuses do not change.
 
-- **Existing trust is kept** — every certificate marked as a trusted CA becomes a trusted certificate with the **Validation** purpose, and validation statuses do not change. On the SaaS platform, the certificates the platform already trusts are imported at the first check after the upgrade, with the **Platform** purpose. On a self-hosted deployment, at the first start after the upgrade, the certificates of the deployment's trusted certificate bundle are added to the inventory, without an owner, and listed in the section with the **Platform** purpose.
-- **Roles** — a role with access to all resources, or to all actions of `trustedCertificates`, gets the new `update` action on upgrade. A role with the actions of `trustedCertificates` selected one by one does not: add `update` by hand where the role should change purposes, use Re-apply, or set the deprecated `trustedCa` field below. A role with `create` or `delete` on `trustedCertificates` now adds and removes validation trust too. On a self-hosted deployment these actions changed nothing before, so check which roles hold them before you upgrade.
-- **Certificate detail** — the switch that marked a certificate as a trusted CA is gone. The detail shows a read-only **Trusted for** row, and trust is changed in the section. Owning or updating a certificate no longer lets a user change its trust: grant the actions of [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust) to the roles that should.
-- **Deprecated `trustedCa` field of the certificate update call** — it now needs the `update` action on `trustedCertificates` besides the permission to update the certificate. Setting it to `true` refuses the certificates that Add refuses, for example an expired one. The field is removed in the release after 2.21.0; add trust, update purposes and remove trust through the v2 [Trusted Certificate API](/api/core-trusted-certificate) instead.
-- **Helm chart** — the new value `global.provisioning.trustedCertificates.enabled` is `false` by default. Leave it so on a self-hosted deployment, see [The bundle in the platform](create-trusted-certificates.md#the-bundle-in-the-platform).
-- **Trusted certificate API** — the new `/v2/trustedCertificates` covers both purposes, see the [Trusted Certificate API](/api/core-trusted-certificate). The old `/v1/trustedCertificates` is deprecated and removed in the release after 2.21.0; move clients to v2.
-  - On the SaaS platform, v1 keeps listing, adding and deleting platform trust under the identifiers clients already hold, with these differences: adding refuses what the section refuses (a certificate that is neither a CA nor self-signed, an expired or an archived one) and a file with more than one certificate, adding stores the certificate in the inventory and needs the permission to create certificates, and issuer and subject may be written differently. Deleting through v1 removes platform trust only. Right after the upgrade, v1 answers that the client should try again later, until the platform trust that existed before the upgrade has been imported.
-  - On a self-hosted deployment, v1 lists no certificate, and adding is refused with "Platform trust is not managed in this deployment". It never shows the certificates of the deployment's bundle.
+Before you upgrade:
+
+- **Roles** — check which roles hold `create` or `delete` on `trustedCertificates`: they now add and remove validation trust too. A role that grants the actions one by one does not get the new `update` action; add it where users should change purposes. Users who marked trusted CAs in the certificate detail need these actions now, because that switch is gone. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
+- **API clients** — `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated and removed in the release after 2.21.0, and v1 already behaves differently in 2.21.0. Move clients to `/v2/trustedCertificates`, see [API](../settings/trusted-certificates.md#api).
+
+After you upgrade:
+
+- **Trusted Certificates** — check that the section lists the CAs you trusted before, with the **Validation** purpose, and the certificates of your trusted certificate bundle, with the **Platform** purpose. A banner above the list shows when the bundle could not be synced.
 
 ## Upgrading to 2.20.0
 

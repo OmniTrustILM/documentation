@@ -163,4 +163,8 @@ A banner above the list shows when the bundle could not be synced:
 
 ## API
 
-The section uses the trusted certificate API, `/v2/trustedCertificates`, which covers both purposes; see the [Trusted Certificate API](/api/core-trusted-certificate). The previous `/v1/trustedCertificates` is deprecated and is removed in the release after 2.21.0, see [Upgrade Instructions](../installation-guide/upgrade-instructions.md#trusted-certificates).
+The section uses the trusted certificate API, `/v2/trustedCertificates`, which covers both purposes; see the [Trusted Certificate API](/api/core-trusted-certificate). The previous `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated, and are removed in the release after 2.21.0. Until then:
+
+- On the SaaS platform, v1 lists, adds and deletes platform trust under the identifiers clients already hold. Adding refuses what [Add](#add-trusted-certificates) refuses and a file with more than one certificate, stores the certificate in the inventory, and needs the permission to create certificates. Deleting removes platform trust only. Issuer and subject may be written differently than before. Right after the upgrade, v1 asks the client to try again later, until the platform's trust has been imported.
+- On a self-hosted deployment, v1 lists no certificate, and adding is refused with "Platform trust is not managed in this deployment".
+- Setting `trustedCa` needs the `update` action on `trustedCertificates` besides the permission to update the certificate, and setting it to `true` refuses what Add refuses.
