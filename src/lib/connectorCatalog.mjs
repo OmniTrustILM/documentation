@@ -124,12 +124,18 @@ export function repositoryAddress(repository) {
  */
 export function namesHiddenRepository(text, {hiddenRepositories}) {
     if (hiddenRepositories.length === 0) return false;
-    const urls = text.match(URL_IN_TEXT) ?? [];
-    const checked = [text, ...urls.map(resolvedUrl)].join('\n');
+    const checked = [text, ...resolvedUrls(text)].join('\n');
     return hiddenRepositories.some((repository) => repositoryAddress(repository).test(checked));
 }
 
-const URL_IN_TEXT = /[a-z][\w+.-]*:\/\/[^\s"'<>`]+/gi;
+/** A URL in a text, also one without a scheme such as `//host/path`. */
+const URL_IN_TEXT = /(?:[a-z][\w+.-]*:)?\/\/[^\s"'<>`]+/gi;
+
+/** The URLs in a text as a browser resolves them. */
+function resolvedUrls(text) {
+    const urls = text.match(URL_IN_TEXT) ?? [];
+    return urls.map((url) => resolvedUrl(url.startsWith('//') ? `https:${url}` : url));
+}
 
 /**
  * Host and path of a URL as a browser resolves them, with `..` and percent escapes undone.
@@ -346,7 +352,7 @@ export function withoutHiddenRepositories(message, repositories) {
         (text, name) => text.replace(new RegExp(namePattern(name), 'gi'), '<repository>'),
         message,
     );
-    const remaining = lettersAndDigits(redacted);
+    const remaining = lettersAndDigits([redacted, ...resolvedUrls(redacted)].join('\n'));
     const encoded = names.some((name) => remaining.includes(lettersAndDigits(name)));
     return encoded ? 'the reason names a repository that is not public' : redacted;
 }

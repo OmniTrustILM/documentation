@@ -308,6 +308,7 @@ test('removes a hidden repository from a message, also when it is encoded', () =
         'secret-owner/secret%2Dname',
         '&#115;ecret-owner/secret-name',
         'secret&hyphen;owner/secretname',
+        '//git.example.com/secret-owner/temporary/../secret-name/wiki',
     ]) {
         assert.equal(redact(`see ${encoded}`), 'the reason names a repository that is not public');
     }
