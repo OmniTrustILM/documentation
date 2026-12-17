@@ -264,6 +264,18 @@ test('fails only the connector with an advisory range that cannot be read', (t) 
     }
 });
 
+test('does not quote the repository of a private connector in a failure', (t) => {
+    const dir = copyCatalog(t, 'private');
+    editRecord(dir, releasePath(PRIVATE, '1.0.0'), (manifest) => {
+        manifest.version = 'git.example.com/Example/example-private-connector';
+    });
+    editIndex(dir, (index) => {
+        product(index, PRIVATE).releases[0].version = 'git.example.com/Example/example-private-connector';
+    });
+    const [failure] = readCatalogs([dir]).failures;
+    assert.equal(failure.reason, 'the source repository is not a semantic version');
+});
+
 test('fails a connector whose releases are all yanked', (t) => {
     const dir = copyCatalog(t, 'public');
     editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {

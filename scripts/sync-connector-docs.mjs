@@ -13,7 +13,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual, parseArgs} from 'node:util';
-import {readCatalogs, repositoryName} from '../src/lib/connectorCatalog.mjs';
+import {readCatalogs, repositoryAddress, repositoryName} from '../src/lib/connectorCatalog.mjs';
 import {connectorListPage, currentVersionsPage} from '../src/lib/connectorLists.mjs';
 import {
     CONNECTOR_PAGES,
@@ -22,6 +22,7 @@ import {
     docsFiles,
     pagePath,
     parsePages,
+    publishedText,
     renderPages,
 } from '../src/lib/connectorPages.mjs';
 
@@ -74,7 +75,13 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
     const staging = mkdtempSync(path.join(pagesDir, '.sync-'));
     try {
         const positions = sidebarPositions(pagesDir, connectors, failures.filter(({id}) => state.has(id)));
-        const names = new Map(connectors.map(({id, name}) => [id, name]));
+        const notPublic = connectors.filter(({repository}) => repository === null);
+        // Another connector shows a successor by its name, so a name must not give away a private repository.
+        const names = new Map(
+            connectors
+                .filter((connector) => !notPublic.includes(connector) || !namesRepository(connector.name, connector))
+                .map(({id, name}) => [id, name]),
+        );
         const results = [
             ...connectors.map((connector) =>
                 syncConnector({
@@ -95,6 +102,7 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ...listTexts(root, state, hidden, results),
             [STATE_FILE, stateText(state, results)],
         ]);
+        checkLists(texts, notPublic);
         applyChanges(
             [...directoryChanges(pagesDir, results), ...textChanges(root, staging, texts)],
             mkdtempSync(path.join(staging, '.previous-')),
@@ -103,6 +111,19 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
         return !results.some(({failed}) => failed);
     } finally {
         rmSync(staging, {recursive: true, force: true});
+    }
+}
+
+function namesRepository(text, {manifest}) {
+    return text.toLowerCase().includes(repositoryAddress(manifest.source.repository));
+}
+
+/** The lists show values of every connector, so they are checked for each private repository. */
+function checkLists(texts, privateConnectors) {
+    for (const [file, text] of texts) {
+        const published = publishedText(text);
+        const named = privateConnectors.find((connector) => namesRepository(published, connector));
+        if (named) throw new Error(`${file}: would name the source repository of ${named.id}, which is not public`);
     }
 }
 

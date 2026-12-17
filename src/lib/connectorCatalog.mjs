@@ -79,7 +79,7 @@ export function readCatalogs(dirs) {
             else result.hidden.push({id});
         } catch (error) {
             if (!(error instanceof ConnectorError)) throw error;
-            result.failures.push({id, reason: error.message});
+            result.failures.push({id, reason: withoutPrivateRepositories(error.message, products.get(id))});
         }
     }
     // The pages of other connectors must not name a hidden one either.
@@ -96,6 +96,15 @@ export function readCatalogs(dirs) {
  */
 export function publicRepository({onRequest, source}) {
     return onRequest === false && source.visibility === 'public' ? source.repository : null;
+}
+
+/**
+ * Host, owner and name of a repository, as a page would name it, in lower case.
+ * @param {string} repository URL
+ * @returns {string}
+ */
+export function repositoryAddress(repository) {
+    return `${new URL(repository).host}/${repositoryName(repository)}`.toLowerCase();
 }
 
 /**
@@ -258,6 +267,19 @@ function toConnector(products) {
             repository: publicRepository({onRequest, source: release.source}),
         })),
     };
+}
+
+/** A failure is printed in public logs and pull requests, so it must not quote a repository that is not public. */
+function withoutPrivateRepositories(reason, products) {
+    const addresses = products.flatMap(({onRequest, manifests}) =>
+        manifests
+            .filter(({source}) => publicRepository({onRequest, source}) === null)
+            .map(({source}) => repositoryAddress(source.repository)),
+    );
+    return addresses.reduce(
+        (text, address) => text.replaceAll(new RegExp(RegExp.escape(address), 'gi'), 'the source repository'),
+        reason,
+    );
 }
 
 function checkVersions(manifests, advisories) {

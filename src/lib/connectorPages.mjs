@@ -9,7 +9,7 @@ import {directive} from 'micromark-extension-directive';
 import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
-import {repositoryName} from './connectorCatalog.mjs';
+import {repositoryAddress} from './connectorCatalog.mjs';
 import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
@@ -429,9 +429,7 @@ function renderPage(connector, page, names) {
  */
 function checkRepositoryLinks({repository, manifest}, file, text) {
     if (repository !== null) return;
-    const url = new URL(manifest.source.repository);
-    const address = `${url.host}/${repositoryName(url.href)}`.toLowerCase();
-    if (text.toLowerCase().includes(address)) {
+    if (text.toLowerCase().includes(repositoryAddress(manifest.source.repository))) {
         throw new PageError(`${file}: names the source repository, which is not public`);
     }
 }
@@ -448,13 +446,24 @@ function svgText(content) {
         .join('\n');
 }
 
-/** The source without escapes, and the text and targets as Markdown decodes them. */
-function publishedText(rendered) {
+/** A URL as a browser reads it, without a default port or user name, or nothing when it is no absolute URL. */
+function normalUrl(value) {
+    if (!URL.canParse(value)) return '';
+    const {host, pathname} = new URL(value);
+    return percentDecoded(`${host}${pathname}`);
+}
+
+/**
+ * The source of a Markdown page without escapes, and its text and targets as Markdown decodes them.
+ * @param {string} rendered
+ * @returns {string}
+ */
+export function publishedText(rendered) {
     const tree = parseMarkdown(rendered);
     const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)];
     visit(tree, (node) => {
         for (const key of ['url', 'title', 'alt']) {
-            if (typeof node[key] === 'string') parts.push(node[key], percentDecoded(node[key]));
+            if (typeof node[key] === 'string') parts.push(node[key], percentDecoded(node[key]), normalUrl(node[key]));
         }
     });
     return parts.join('\n');

@@ -406,6 +406,40 @@ test('does not name the repository of a private connector in a failure', (t) => 
     );
 });
 
+function sourceAddress(site) {
+    let address;
+    editRecord(site.catalogs.private, releasePath(PRIVATE, '1.0.0'), ({source}) => {
+        const url = new URL(source.repository);
+        address = `${url.host}${url.pathname}`;
+    });
+    return address;
+}
+
+test('does not name a private connector by a name that gives its repository away', (t) => {
+    const site = setUp(t, [PRIVATE, LEGACY]);
+    editIndex(site.catalogs.public, (index) => {
+        index.products[0].replacedBy = PRIVATE;
+    });
+    const address = sourceAddress(site);
+    editIndex(site.catalogs.private, (index) => {
+        index.products[0].name = `See ${address}`;
+    });
+    assert.equal(site.run().exitCode, 2);
+    assert.match(site.page(LEGACY, 'deployment.md'), new RegExp(`use ${PRIVATE} instead\\.`));
+});
+
+test('stops when a list would name the repository of a private connector', (t) => {
+    const site = setUp(t, [PRIVATE]);
+    const address = sourceAddress(site);
+    editRecord(site.catalogs.private, releasePath(PRIVATE, '1.0.0'), (manifest) => {
+        manifest.descriptor.spec.capabilities.v2.interfaces[0].code = address;
+    });
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 1);
+    assert.match(output.join('\n'), /would name the source repository of example-private-connector/);
+    assert.deepEqual(site.state(), []);
+});
+
 test('names the repository of a public connector in a failure', (t) => {
     const site = setUp(t, [AUTHORITY]);
     site.point(AUTHORITY, {repository: 'https://127.0.0.1:1/example/name', commit: 'b'.repeat(40)});

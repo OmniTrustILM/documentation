@@ -204,6 +204,8 @@ test('refuses the address of a repository that is not public', () => {
         '![x](a.png "github&#46;com/example/example-authority-connector")',
         '[x](https://github%2Ecom/example/example%2dauthority-connector)',
         '[x](https://github.com/example/example%2Dauthority-connector?%zz%ff)',
+        '[x](https://github.com:443/example/example-authority-connector/issues/7)',
+        '[x](https://user@github.com/example/./example-authority-connector)',
     ]) {
         assertRefused(() => render({'guide.md': `${encoded}\n`, 'a.png': 'png'}, connector), 'not public');
     }
