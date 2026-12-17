@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Create RA Profile
 
-An [`RA Profile`](../../concept-design/core-components/ra-profile.md) selects the OTPKI profiles that certificates are issued from, and decides how the end entity created for each certificate is named.
+An [`RA Profile`](../../concept-design/core-components/ra-profile.md) selects the type of the certificates and the OTPKI profiles that they are issued from, and decides how the end entity created for each certificate is named.
 
 Create the `RA Profile` and select the `Authority` from the previous step on it, see [Create RA Profile](../../quick-start/certificate-management/create-ra-profile.mdx) for the general procedure. Creating the `RA Profile` does not put it into service, it has to be enabled before certificates can be issued through it.
 
@@ -12,15 +12,18 @@ Create the `RA Profile` and select the `Authority` from the previous step on it,
 
 | Attribute             | Required | Description                                                                     |
 |-----------------------|----------|-----------------------------------------------------------------------------------|
+| Certificate Type      | Yes      | X.509 or CVC, the type of the certificates that the `RA Profile` issues           |
 | End Entity Profile    | Yes      | The OTPKI end entity profile that certificates are enrolled through              |
 | Certificate Profile   | Yes      | The OTPKI certificate profile used as the template for the certificates          |
 | Certificate Authority | Yes      | The OTPKI certification authority that signs the certificates                    |
 
-Select the end entity profile first. The certificate profile and the certification authority are then offered only with the values that the selected end entity profile allows, as configured in [Configure CA and Profiles](./configure-profiles.md).
+Select the certificate type first. The other three lists then offer only entries of that type, and the `RA Profile` issues only that type: a CVC request through an `RA Profile` of type X.509 is refused, and so is the reverse.
+
+Then select the end entity profile. The certificate profile and the certification authority are then offered only with the values that the selected end entity profile allows, as configured in [Configure CA and Profiles](./configure-profiles.md).
 
 The lists offer only what the connector can issue from:
 
-- All three lists offer X.509 and CVC entries. OTPKI also operates SSH certification authorities, which the connector does not use.
+- OTPKI also operates SSH certification authorities, which the connector does not use.
 - The **Certificate Profile** list offers only certificate profiles whose purpose is end entity, because OTPKI would issue a CA certificate from a sub-CA profile.
 - The **Certificate Authority** list leaves out certification authorities that cannot sign: expired, revoked, waiting for their certificate response, or external (imported without a signing key). An offline certification authority is offered with "(offline)" after its name. For CVCs, select a document verifier (DV): the list also offers CVCAs, which cannot issue certificates to terminals.
 
