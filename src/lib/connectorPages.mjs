@@ -406,7 +406,8 @@ function headingIds(tree) {
     const ids = new Set();
     visit(tree, 'heading', ({children}) => {
         const commentId = HEADING_COMMENT_ID.exec(children.at(-1)?.type === 'html' ? children.at(-1).value : '')?.[1];
-        const text = children.filter(({type}) => type !== 'html').map(plainText).join('');
+        const inline = children.filter(({type}) => type !== 'html');
+        const text = inline.map((child) => plainText(child)).join('');
         ids.add(commentId ?? parseMarkdownHeadingId(text).id ?? slugger.slug(text));
     });
     return ids;
@@ -423,10 +424,15 @@ const BLOCK_PARENTS = new Set([
     'containerDirective',
 ]);
 
-function plainText(node) {
-    // Blocks stay apart, so that one cannot run into the address in the next; inline text joins.
+/**
+ * The text of a Markdown tree. Blocks stay apart, so that one cannot run into the address in the
+ * next; inline text joins. Without HTML, the text around a comment joins as a reader sees it.
+ */
+function plainText(node, withHtml = true) {
+    if (node.type === 'html' && !withHtml) return '';
     const separator = BLOCK_PARENTS.has(node.type) ? '\n' : '';
-    return node.value ?? (node.children ?? []).map(plainText).join(separator);
+    const children = (node.children ?? []).map((child) => plainText(child, withHtml));
+    return node.value ?? children.join(separator);
 }
 
 function renderPage(connector, page, names) {
@@ -462,10 +468,8 @@ function svgText(content) {
 export function publishedText(rendered) {
     const tree = parseMarkdown(rendered);
     const source = rendered.replaceAll(/\\(.)/g, '$1');
-    // A comment shows nothing, so the text around it reads as one.
-    const withoutComments = source.replaceAll(/<!--[\s\S]*?-->/g, '');
     // Code keeps percent escapes as written, and a reader can still use the URL they spell.
-    const parts = [source, withoutComments, plainText(tree)].flatMap((text) => [
+    const parts = [source, plainText(tree), plainText(tree, false)].flatMap((text) => [
         text,
         percentDecoded(text),
     ]);
