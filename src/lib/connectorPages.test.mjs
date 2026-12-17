@@ -86,6 +86,9 @@ test('refuses files that must not be imported', () => {
     for (const file of ['@site/a.png', '!a.png', 'a!b.png', '_draft.md', 'a/_b/c.md', '.a.md', 'a#b.md']) {
         refuses(entry(file), `${file}: `, 'a name must start');
     }
+    for (const file of ['CLAUDE.md', 'a/agents.md', 'Claude.local.md', 'GEMINI.md', 'copilot-instructions.md']) {
+        refuses(entry(file), `${file}: `, 'agent instruction file');
+    }
     refuses(entry('big.png', {size: 1024 * 1024 + 1}), 'big.png: ', '1 MB');
 });
 
@@ -181,6 +184,8 @@ test('refuses the address of a repository that is not public', () => {
     const connector = {...CONNECTOR, repository: null};
     const page = {'guide.md': '[x](https://GitHub.com/example/Example-Authority-Connector/issues)\n'};
     assertRefused(() => render(page, connector), 'guide.md: ', 'not public');
+    const description = {'guide.md': '---\ndescription: github.com/example/example-authority-connector\n---\nx\n'};
+    assertRefused(() => render(description, connector), 'guide.md: ', 'not public');
     render(page);
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
 });
@@ -217,6 +222,17 @@ test('checks the target of links, images and definitions', () => {
     refusesPage('[x]()\n', 'link');
 });
 
+test('accepts only an anchor that the target page has', () => {
+    const headings = '# Set up `the` *Connector*!\n\n## Set up\n\n## Set up\n\n## Ports {#ports}\n\n## Más <!-- #more -->\n\n';
+    acceptsPage(`${headings}[a](#set-up-the-connector) [b](#set-up-1) [c](#ports) [d](#more) [e](#)\n`);
+    acceptsPage('[a](deployment.md#deploymentmd) [b](img/a.png#x)\n', {'img/a.png': 'png'});
+    acceptsPage('# Más\n\n[a](#más) [b](#m%C3%A1s)\n');
+    for (const target of ['#set-up-2', '#Set-Up', 'deployment.md#nothing']) {
+        refusesPage(`${headings}[x](${target})\n`, target, 'heading');
+    }
+    refusesPage('[x](#%zz)\n', '"#%zz" is not a valid URL');
+});
+
 test('says why a relative link is refused', () => {
     refusesPage('[x](../other.md)\n', 'leaves the docs path');
     refusesPage('[x](missing.md#a)\n', 'does not exist');
@@ -224,9 +240,9 @@ test('says why a relative link is refused', () => {
 });
 
 test('accepts web, mail, anchor and existing relative targets', () => {
-    const files = {'guide/a b.md': '[x](../overview.md#y) ![z](../img/a.png)\n', 'img/a.png': 'png'};
+    const files = {'guide/a b.md': '## Y\n\n[x](../overview.md#y) ![z](../img/a.png)\n', 'img/a.png': 'png'};
     acceptsPage(
-        '[a](https://example.com) [b](HTTP://example.com) [c](mailto:a@example.com) [d](#x)\n' +
+        '# X\n\n## Y\n\n[a](https://example.com) [b](HTTP://example.com) [c](mailto:a@example.com) [d](#x)\n' +
             '[e](guide/a%20b.md?x=1#y) [f](./deployment.md) ![g](img/a.png) www.example.com\n' +
             '`[h](/code)`\n',
         files,

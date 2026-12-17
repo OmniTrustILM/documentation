@@ -1,6 +1,7 @@
 // Validate the documentation pages of a connector and render them for the site.
 
 import path from 'node:path';
+import {createSlugger, parseMarkdownHeadingId} from '@docusaurus/utils';
 import {directiveFromMarkdown} from 'mdast-util-directive';
 import {fromMarkdown} from 'mdast-util-from-markdown';
 import {gfmFromMarkdown} from 'mdast-util-gfm';
@@ -61,7 +62,10 @@ const DIAGRAM = /(?:`{3}|~{3})[ \t]*plantuml/i;
 const HEADING_CONTENT = new Set(['text', 'inlineCode', 'emphasis', 'strong', 'delete', 'link', 'html', 'break']);
 // Without `@`, `!` and a leading `_`, which have a meaning for Docusaurus and webpack.
 const FILE_SEGMENT = /^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u;
-const EXTERNAL_TARGET = /^(?:https?:\/\/|mailto:|#)/i;
+// Coding agents read these as instructions for the directory they are in.
+const AGENT_FILE = /^(?:claude(?:\.local)?|agents?|gemini|copilot-instructions)\.md$/i;
+const EXTERNAL_TARGET = /^(?:https?:\/\/|mailto:)/i;
+const HEADING_COMMENT_ID = /^<!--\s*#(\S+)[\s\S]*-->$/;
 const SCHEME_OR_ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:|\/)/i;
 
 /** Documentation of one connector that cannot be shown. The other connectors are not affected. */
@@ -151,11 +155,12 @@ export function parsePages(files) {
         if (problem) throw new PageError(`${file}: the image ${problem}`);
         images.set(file, content);
     }
+    const anchors = new Map(pages.map((page) => [page.path, headingIds(page.tree)]));
     for (const page of pages) {
         checkHtml(page);
         checkHeadings(page);
         checkMarkers(page);
-        checkTargets(page, files);
+        checkTargets(page, files, anchors);
     }
     return {pages, images};
 }
@@ -190,6 +195,7 @@ function checkFile({path: file, mode, size}) {
     if (!file.split('/').every((segment) => FILE_SEGMENT.test(segment))) {
         refuse('a name must start with a letter or digit and hold only these, spaces, `.`, `-` and `_`');
     }
+    if (file.split('/').some((segment) => AGENT_FILE.test(segment))) refuse('is an agent instruction file');
     if (isImage && size > MAX_IMAGE_BYTES) refuse('the image is larger than 1 MB');
 }
 
@@ -335,15 +341,16 @@ function isPair(open, close) {
     return Boolean(open && close) && !open.closes && close.closes && open.name === close.name;
 }
 
-function checkTargets({path: file, tree}, files) {
+function checkTargets({path: file, tree}, files, anchors) {
     visit(tree, ['link', 'image', 'definition'], ({url}) => {
-        const problem = targetProblem(file, url, files);
+        const problem = targetProblem(file, url, files, anchors);
         if (problem) throw new PageError(`${file}: the link target "${url}" ${problem}`);
     });
 }
 
-function targetProblem(file, url, files) {
+function targetProblem(file, url, files, anchors) {
     if (EXTERNAL_TARGET.test(url)) return null;
+    if (url.startsWith('#')) return anchorProblem(anchors.get(file), url);
     if (SCHEME_OR_ABSOLUTE.test(url)) return 'is not allowed';
 
     const relative = attempt(`${file}: the link target "${url}" is not a valid URL`, () =>
@@ -353,7 +360,36 @@ function targetProblem(file, url, files) {
     if (/(?:^[@/])|!/.test(relative) || url.includes('!')) return 'is not allowed';
     const target = path.posix.join(path.posix.dirname(file), relative);
     if (!isInside(target)) return 'leaves the docs path';
-    return files.has(target) ? null : 'does not exist';
+    if (!files.has(target)) return 'does not exist';
+    return anchors.has(target) ? anchorProblem(anchors.get(target), url) : null;
+}
+
+/** The site fails its build on a link to a heading that a page does not have. */
+function anchorProblem(ids, url) {
+    const fragment = url.split('#').slice(1).join('#');
+    if (!fragment || ids.has(fragment)) return null;
+    try {
+        if (ids.has(decodeURIComponent(fragment))) return null;
+    } catch {
+        return 'is not a valid URL';
+    }
+    return 'names a heading that the page does not have';
+}
+
+/** The ids the site gives the headings of a page, in the way Docusaurus does. */
+function headingIds(tree) {
+    const slugger = createSlugger();
+    const ids = new Set();
+    visit(tree, 'heading', ({children}) => {
+        const commentId = HEADING_COMMENT_ID.exec(children.at(-1)?.type === 'html' ? children.at(-1).value : '')?.[1];
+        const text = children.filter(({type}) => type !== 'html').map(plainText).join('');
+        ids.add(commentId ?? parseMarkdownHeadingId(text).id ?? slugger.slug(text));
+    });
+    return ids;
+}
+
+function plainText(node) {
+    return node.value ?? (node.children ?? []).map(plainText).join('');
 }
 
 function renderPage(connector, page, names) {
@@ -367,7 +403,8 @@ function checkRepositoryLinks({repository, manifest}, page) {
     if (repository !== null) return;
     const url = new URL(manifest.source.repository);
     const address = `${url.host}/${repositoryName(url.href)}`.toLowerCase();
-    if (page.body.toLowerCase().includes(address)) {
+    const authored = [page.body, ...Object.values(page.frontMatter).map(String)].join('\n');
+    if (authored.toLowerCase().includes(address)) {
         throw new PageError(`${page.path}: names the source repository, which is not public`);
     }
 }

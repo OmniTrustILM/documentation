@@ -3,6 +3,7 @@
 import sax from 'sax';
 
 const XHTML = 'http://www.w3.org/1999/xhtml';
+const XML = 'http://www.w3.org/XML/1998/namespace';
 const REFUSED_ELEMENTS = new Set(['script', 'foreignObject']);
 const REFERENCE_ATTRIBUTES = new Set(['href', 'src', 'ping']);
 // Raster images and fonts inside the file can neither run a script nor load anything.
@@ -53,8 +54,10 @@ function checkSvg(text) {
     parser.write(text).close();
 }
 
-function checkAttribute({name, local, value}) {
+function checkAttribute({name, local, uri, value}) {
     if (/^on/i.test(local)) refuse(`has the event attribute ${name}`);
+    // A base would make a reference to this file a reference to another one.
+    if (uri === XML && local === 'base') refuse(`has the attribute ${name}`);
     // An animation can set a reference after the image is loaded.
     if (local === 'attributeName' && REFERENCE_ATTRIBUTES.has(value.trim().split(':').at(-1))) {
         refuse(`has an animation of ${value.trim()}`);

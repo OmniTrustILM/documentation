@@ -169,6 +169,7 @@ function readAdvisory(dir, product, advisory) {
         publisher: product.publisher,
         id: product.id,
         number: advisory.number,
+        revision: advisory.revision,
     });
 }
 

@@ -31,6 +31,7 @@
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
+    "@docusaurus/utils": "3.10.2",
     "@mdx-js/react": "^3.1.0",
     "@scalar/api-reference": "1.75.0",
     "clsx": "^2.0.0",

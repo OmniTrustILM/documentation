@@ -38,6 +38,7 @@ test('refuses external references', () => {
     refuses(svg('<image href="https://example.com/a.png"/>'), '"https://example.com/a.png"');
     refuses(svg('<image xlink:href="//example.com/a.png"/>'), '"//example.com/a.png"');
     refuses(svg('<use href="other.svg#a"/>'), '"other.svg#a"');
+    refuses(svg('<g xml:base="https://example.com/a.svg"><use href="#a"/></g>'), 'xml:base');
     refuses(svg('<a href="#a" ping="https://example.com"/>'), '"https://example.com"');
     refuses(svg('<image href="data:image/svg+xml,x"/>'), '"data:image/svg+xml,x"');
     refuses(svg('<path fill="url( \'https://example.com/a\')"/>'), '"https://example.com/a"');

@@ -399,6 +399,7 @@ test('stops on a manifest or an advisory with an unexpected value', (t) => {
         [release, (m) => {m.kind = 'Advisory';}, /kind/],
         [advisory, (a) => {a.apiVersion = 'catalog.otilm.com/v2';}, /apiVersion/],
         [advisory, (a) => {a.kind = 'ReleaseManifest';}, /kind/],
+        [advisory, (a) => {a.revision = 2;}, /revision/],
         [release, (m) => {delete m.descriptor.spec.compatibility;}, /compatibility/],
         [release, (m) => {m.source.commit = 'main';}, /commit/],
         [release, (m) => {m.docs.commit = '--upload-pack=x';}, /commit/],
