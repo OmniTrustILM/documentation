@@ -103,16 +103,16 @@ export function publicRepository({onRequest, source}) {
 }
 
 /**
- * Where a text names a repository by its host, owner and name, as a URL or as an SSH address
- * (`host:owner/name`), in any case.
+ * Where a text names a repository by its host, owner and name, as a URL with or without a port
+ * or as an SSH address (`host:owner/name`), in any case.
  * @param {string} repository URL
  * @returns {RegExp}
  */
 export function repositoryAddress(repository) {
-    const {host} = new URL(repository);
-    const name = repositoryName(repository);
+    const {hostname} = new URL(repository);
+    const name = readableName(repository);
     // The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not.
-    const address = `${RegExp.escape(host)}[/:]${RegExp.escape(name)}`;
+    const address = `${RegExp.escape(hostname)}(?::\\d+)?[/:]${RegExp.escape(name)}`;
     return new RegExp(`${address}(?:\\.git)?(?![\\w-]|\\.[\\w-])`, 'gi');
 }
 
@@ -124,6 +124,11 @@ export function repositoryAddress(repository) {
  */
 export function namesHiddenRepository(text, {hiddenRepositories}) {
     return hiddenRepositories.some((repository) => repositoryAddress(repository).test(text));
+}
+
+/** Owner and name of a repository as a reader sees them, without percent escapes. */
+function readableName(repository) {
+    return percentDecoded(repositoryName(repository));
 }
 
 /**
@@ -295,7 +300,7 @@ function toConnector(products) {
  */
 function hiddenRepositories(products) {
     const key = (repository) =>
-        `${new URL(repository).host}/${repositoryName(repository)}`.toLowerCase();
+        `${new URL(repository).hostname}/${readableName(repository)}`.toLowerCase();
     const sources = products.flatMap(({onRequest, manifests}) =>
         manifests.map(({source}) => ({
             repository: source.repository,
@@ -315,7 +320,7 @@ function hiddenRepositories(products) {
  * @returns {string}
  */
 export function withoutHiddenRepositories(message, repositories) {
-    const names = repositories.map(repositoryName);
+    const names = repositories.map(readableName);
     const redacted = names.reduce(
         (text, name) => text.replace(new RegExp(RegExp.escape(name), 'gi'), '<repository>'),
         message,

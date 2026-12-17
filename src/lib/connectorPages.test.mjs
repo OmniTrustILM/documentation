@@ -215,6 +215,7 @@ test('refuses the address of a repository that is not public', () => {
         '```sh\ngit clone git@GitHub.com:example/example-authority-connector.git\n```',
         '```sh\ngit clone https://github.com/example/example%2Dauthority-connector\n```',
         'see github.com/example/example-authority-connector.',
+        '```sh\ngit clone https://github.com:443/example/example-authority-connector\n```',
     ]) {
         assertRefused(() => render({'guide.md': `${encoded}\n`, 'a.png': 'png'}, connector), 'not public');
     }
@@ -230,6 +231,12 @@ test('refuses the address of a repository that is not public', () => {
     render(page);
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
     render({'guide.md': 'github.com/example/example-authority-connector-ng\n'}, connector);
+    const escaped = {
+        ...HIDDEN,
+        hiddenRepositories: ['https://github.com/example/example%2Dauthority-connector'],
+    };
+    const plain = {'guide.md': 'github.com/example/example-authority-connector\n'};
+    assertRefused(() => render(plain, escaped), 'not public');
 });
 
 test('accepts comments, line breaks, and HTML inside code', () => {
@@ -344,6 +351,7 @@ test('refuses an SVG image that names a repository that is not public', () => {
         'github&#46;com/example/example&#x2D;authority-connector',
         'github.com&#x2f;example/example%2Dauthority-connector',
         'github.com/example/<tspan>example-<![CDATA[authority]]></tspan><!-- x -->-connector',
+        'git clone https://github.com:443/example/example-authority-connector',
     ]) {
         assertRefused(() => render({'img/a.svg': svg(text)}, connector), 'img/a.svg: ', 'not public');
     }
