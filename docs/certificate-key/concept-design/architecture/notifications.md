@@ -65,7 +65,7 @@ When the recipient type is **Default**, the recipients depend on the [event](../
 
 For a reply, the author of the answered comment is left out when they wrote the reply, when they already receive the notification as the owner, or when they can no longer read the object.
 
-Whatever the recipient type, a user is notified at the e-mail address of their account, and a group or a role at its own e-mail address, not at the addresses of its members. For recipients without an address, see [Use in a notification profile](../../integration-guides/email-notification-provider/configure-instance.md#use-in-a-notification-profile).
+With an e-mail notification instance, whatever the recipient type, a user is notified at the e-mail address of their account, and a group or a role at its own e-mail address, not at the addresses of its members. For recipients without an address, see [Use in a notification profile](../../integration-guides/email-notification-provider/configure-instance.md#use-in-a-notification-profile).
 
 When the event has no recipient, for example a certificate with no owner and no groups, the notification is handed to the provider without recipients; whether it can be delivered depends on the provider. For an event whose default recipient is nobody, use the **User**, **Group** or **Role** recipient type and name the recipients instead.
 
