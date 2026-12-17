@@ -16,7 +16,7 @@ You need:
 - for Entra ID, permission to assign Azure roles on those topics
 - for AKS workload identity, permission to update the cluster and to add a federated identity credential to the identity
 
-To use other topic names, set `BROKER_EXCHANGE` to the platform topic on Core, the scheduler and the time-quality monitor sidecar, and `BROKER_PROXY_EXCHANGE` to the proxy topic on Core: with the Helm chart in Core's `additionalEnv`, `schedulerService.additionalEnv` and `timeQualityMonitor.additionalEnv`, and with the operator in the `env` of `spec.core`, `spec.scheduler` and `spec.core.timeQualityMonitor`. With the proxy and the Helm chart, also set `global.provisioning.queue.exchange` to the proxy topic, so that the provisioning service creates each Core pod's subscription on it. The operator always requests those subscriptions on the default proxy topic, so with the operator and the proxy, keep that name.
+To use another platform topic name, set `BROKER_EXCHANGE` to it on Core, the scheduler and the time-quality monitor sidecar: with the Helm chart in Core's `additionalEnv`, `schedulerService.additionalEnv` and `timeQualityMonitor.additionalEnv`, and with the operator in the `env` of `spec.core`, `spec.scheduler` and `spec.core.timeQualityMonitor`. A custom proxy topic name works only with the Helm chart: set `BROKER_PROXY_EXCHANGE` to it in Core's `additionalEnv`, and `global.provisioning.queue.exchange` to the same name, so that the provisioning service creates each Core pod's subscription on it. The operator always requests those subscriptions on the default proxy topic, so with the operator and the proxy, keep the default name.
 
 ## Authentication methods
 
@@ -50,7 +50,7 @@ Core has two token settings. The scheduler uses the same defaults and has no set
 
 ## Grant access to the topics
 
-Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-managed-service-identity) to the identity that Core and the scheduler authenticate as: the service principal of the Entra application, or the managed identity. Scope each assignment to a topic; an assignment on a topic also covers its subscriptions.
+Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-managed-service-identity) to each identity that a component below authenticates as: the service principal of its Entra application, or its managed identity. Scope each assignment to a topic; an assignment on a topic also covers its subscriptions.
 
 | Component | Topic | Roles |
 |---|---|---|
@@ -58,8 +58,9 @@ Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/ser
 | Core, when the proxy is enabled | The proxy topic, `BROKER_PROXY_EXCHANGE` (`ilm-proxy` by default) | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 | Scheduler | The platform topic | Azure Service Bus Data Sender |
 | Time-quality monitor sidecar, when it does not authenticate as Core | The platform topic | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
+| Provisioning service, when the proxy is enabled | The proxy topic | Azure Service Bus Data Owner, or a shared access policy with Manage rights |
 
-The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. It creates the subscriptions for each Core pod and each proxy on the proxy topic, so its identity needs Azure Service Bus Data Owner on that topic, or a shared access policy with Manage rights. For Core, the scheduler and the time-quality monitor, avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
+The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. It creates the subscriptions for each Core pod and each proxy on the proxy topic, which is why it needs the management rights in the table. For Core, the scheduler and the time-quality monitor, avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
 
 For example, to let an identity send and receive on the platform topic:
 
