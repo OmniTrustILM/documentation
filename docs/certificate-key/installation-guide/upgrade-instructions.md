@@ -14,12 +14,12 @@ Validation trust and platform trust are now managed together in [Trusted Certifi
 
 Before you upgrade:
 
-- **Roles** — check which roles hold `create` or `delete` on `trustedCertificates`: they now add and remove validation trust too. A role that grants the actions one by one does not get the new `update` action; add it where users should change purposes. Users who marked trusted CAs in the certificate detail need these actions now, because that switch is gone. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
-- **API clients** — `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated and removed in the release after 2.21.0, and v1 already behaves differently in 2.21.0. Move clients to `/v2/trustedCertificates`, see [API](../settings/trusted-certificates.md#api).
+- **Roles** — check which roles hold `create` or `delete` on `trustedCertificates`: they now add and remove validation trust too. A role that grants the actions one by one does not get the new `update` action; add it where users should change purposes or use Re-apply and Retry. Users who marked trusted CAs in the certificate detail need these actions now, because that switch is gone. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
+- **API clients** — `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated and removed in the release after 2.21.0, and v1 already behaves differently in 2.21.0. A client that sets `trustedCa` now also needs the `update` action on `trustedCertificates`. Move clients to `/v2/trustedCertificates`, see [API](../settings/trusted-certificates.md#api).
 
 After you upgrade:
 
-- **Trusted Certificates** — check that the section lists the CAs you trusted before, with the **Validation** purpose, and the certificates of your trusted certificate bundle, with the **Platform** purpose. A banner above the list shows when the bundle could not be synced.
+- **Trusted Certificates** — check that the section lists the CAs you trusted before, with the **Validation** purpose, and the certificates of your trusted certificate bundle, with the **Platform** purpose. On a self-hosted deployment, the first start adds the bundle's certificates to the inventory, without an owner. A banner above the list shows when the bundle could not be synced.
 
 ## Upgrading to 2.20.0
 

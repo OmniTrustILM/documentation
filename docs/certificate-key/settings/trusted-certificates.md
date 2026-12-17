@@ -101,7 +101,7 @@ Trust is never moved from one certificate to another. To rotate a trusted CA, ad
 
 ## Expiry notifications
 
-The `Certificate expiring` [event](../concept-design/core-components/workflow/event.md#supported-events) is raised for a trusted certificate under the same conditions as for any other certificate of the inventory, one of which is a validation status of `Expiring`. A CA reaches that status only while it validates, which needs it and every CA above it to be trusted for validation, see [Purposes](#purposes).
+The `Certificate expiring` [event](../concept-design/core-components/workflow/event.md#supported-events) is raised for a trusted certificate under the same conditions as for any other certificate of the inventory: it is not archived, it has no valid replacement, and its validation status is `Expiring`. A CA reaches that status only while it validates, which needs it and every CA above it to be trusted for validation, see [Purposes](#purposes).
 
 A CA or self-signed certificate trusted only for the platform is `Invalid` in validation, so the event is not raised for it. That includes the CAs of the deployment configuration, which are trusted only for the platform until someone also trusts them for validation. For them, the `Expires in N days` badge in this section is the expiry warning.
 
