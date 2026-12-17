@@ -275,11 +275,12 @@ function failureReason(error, {repository, hiddenRepositories}, env) {
     return printable(withoutHiddenRepositories(reason, hiddenRepositories), env);
 }
 
-/** One line without the token. GitHub Actions reads `##[` as a command anywhere in a line. */
+/** One line without the token or a workflow command: GitHub Actions reads `##[` and `::name::`. */
 function printable(message, env) {
     const token = env[TOKEN_VARIABLE];
     const text = token ? message.replaceAll(token, '<token>') : message;
-    return text.trim().replace(/\p{Cc}+/gu, ' ').replaceAll('##[', '## [').slice(0, MAX_LINE_LENGTH);
+    const line = text.trim().replace(/\p{Cc}+/gu, ' ');
+    return line.replaceAll('##[', '## [').replaceAll(/:(?=:)/g, ': ').slice(0, MAX_LINE_LENGTH);
 }
 
 /**

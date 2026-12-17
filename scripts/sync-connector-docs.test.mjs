@@ -472,13 +472,15 @@ test('names the repository of a public connector in a failure', (t) => {
 test('prints one short line for a failure and no workflow command', (t) => {
     const site = setUp(t, [AUTHORITY]);
     editRecord(site.catalogs.public, advisoryPath(AUTHORITY, 1), (advisory) => {
-        advisory.affects = `\n\`\`\`\n##[set-output name=code]0${'x'.repeat(1000)}`;
+        const commands = '##[set-output name=code]0 <div>::stop-commands::marker :::error::x';
+        advisory.affects = `\n\`\`\`\n${commands}${'x'.repeat(1000)}`;
     });
     const {exitCode, output} = site.run();
     assert.equal(exitCode, 2);
     assert.equal(output.length, 1);
     assert.match(output[0], /^failed [^\n]*```[^\n]*$/);
     assert.ok(!output[0].includes('##['));
+    assert.ok(!output[0].includes('::'));
     assert.ok(output[0].length <= 500);
 });
 
