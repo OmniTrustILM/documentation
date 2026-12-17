@@ -231,6 +231,9 @@ test('refuses the address of a repository that is not public', () => {
     render(page);
     render({'guide.md': '`registry.example.com/example/example-authority-connector`\n'}, connector);
     render({'guide.md': 'github.com/example/example-authority-connector-ng\n'}, connector);
+    render({'guide.md': 'mygithub.com/example/example-authority-connector\n'}, connector);
+    const subdomain = {'guide.md': 'www.github.com/example/example-authority-connector\n'};
+    assertRefused(() => render(subdomain, connector), 'not public');
     const escaped = {
         ...HIDDEN,
         hiddenRepositories: ['https://github.com/example/example%2Dauthority-connector'],
@@ -352,6 +355,7 @@ test('refuses an SVG image that names a repository that is not public', () => {
         'github.com&#x2f;example/example%2Dauthority-connector',
         'github.com/example/<tspan>example-<![CDATA[authority]]></tspan><!-- x -->-connector',
         'git clone https://github.com:443/example/example-authority-connector',
+        'Source</text><text>github.com/example/example-authority-connector',
     ]) {
         assertRefused(() => render({'img/a.svg': svg(text)}, connector), 'img/a.svg: ', 'not public');
     }

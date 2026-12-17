@@ -111,7 +111,9 @@ export function publicRepository({onRequest, source}) {
 export function repositoryAddress(repository) {
     const {hostname} = new URL(repository);
     const name = readableName(repository);
-    return new RegExp(`${RegExp.escape(hostname)}(?::\\d+)?[/:]${namePattern(name)}`, 'gi');
+    // The host starts there or after a dot: `mygit.com` is another host, `www.git.com` is not.
+    const host = String.raw`(?<![\w-])${RegExp.escape(hostname)}(?::\d+)?`;
+    return new RegExp(`${host}[/:]${namePattern(name)}`, 'gi');
 }
 
 /**

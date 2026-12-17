@@ -412,8 +412,21 @@ function headingIds(tree) {
     return ids;
 }
 
+const BLOCK_PARENTS = new Set([
+    'root',
+    'blockquote',
+    'list',
+    'listItem',
+    'table',
+    'tableRow',
+    'footnoteDefinition',
+    'containerDirective',
+]);
+
 function plainText(node) {
-    return node.value ?? (node.children ?? []).map(plainText).join('');
+    // Blocks stay apart, so that one cannot run into the address in the next; inline text joins.
+    const separator = BLOCK_PARENTS.has(node.type) ? '\n' : '';
+    return node.value ?? (node.children ?? []).map(plainText).join(separator);
 }
 
 function renderPage(connector, page, names) {
