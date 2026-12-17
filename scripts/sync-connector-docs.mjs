@@ -1,0 +1,385 @@
+// Copy the documentation of the connectors in the catalogs into the site.
+//
+// Usage: node scripts/sync-connector-docs.mjs --catalog <dir> [--catalog <dir>]
+//
+// The pages come from the docs commit that each catalog release names. The script owns only the
+// directories listed in src/data/connectorDocs.json. CONNECTOR_DOCS_TOKEN gives access to private
+// repositories of the organization.
+// Exit code: 0 on success, 2 when a connector failed, 1 when the run stopped and changed nothing.
+
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {isDeepStrictEqual, parseArgs} from 'node:util';
+import {readCatalogs, repositoryName} from '../src/lib/connectorCatalog.mjs';
+import {connectorListPage, currentVersionsPage} from '../src/lib/connectorLists.mjs';
+import {
+    CONNECTOR_PAGES,
+    VERSIONS_PAGE,
+    checkDocsPath,
+    docsFiles,
+    pagePath,
+    parsePages,
+    renderPages,
+} from '../src/lib/connectorPages.mjs';
+
+const ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
+const STATE_FILE = 'src/data/connectorDocs.json';
+const LIST_FILE = `docs/${CONNECTOR_PAGES}/index.md`;
+const VERSIONS_FILE = `docs/${VERSIONS_PAGE}`;
+const TOKEN_VARIABLE = 'CONNECTOR_DOCS_TOKEN';
+const TOKEN_SCOPE = 'https://github.com/OmniTrustILM/';
+const GIT_TIMEOUT_MS = 120_000;
+const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+const MAX_LINE_LENGTH = 500;
+
+/**
+ * @typedef {object} StateEntry what the site shows of a connector
+ * @property {string} id
+ * @property {string} publisher
+ * @property {string} catalog
+ * @property {string} version
+ * @property {string} commit docs commit
+ */
+
+/**
+ * @typedef {object} Result outcome for one connector
+ * @property {string} id
+ * @property {string} line the line to print
+ * @property {boolean} [failed]
+ * @property {StateEntry | null} [entry] new state, null when removed, absent when failed
+ * @property {import('../src/lib/connectorLists.mjs').PublishedConnector} [published] absent when
+ *     removed or failed
+ * @property {string | null} [staged] new directory, null to remove it, absent when it stays
+ */
+
+/**
+ * Bring the connector pages of the site in line with the catalogs.
+ * @param {object} options
+ * @param {string} options.root
+ * @param {string[]} options.catalogs directories
+ * @param {NodeJS.ProcessEnv} options.env
+ * @param {(line: string) => void} options.log
+ * @returns {boolean} whether every connector succeeded
+ * @throws when the run stopped; the site is then unchanged
+ */
+export function syncConnectorDocs({root, catalogs, env, log}) {
+    const {connectors, hidden, failures} = readCatalogs(catalogs);
+    const state = readState(root);
+    checkListed(state, [...connectors, ...hidden, ...failures]);
+
+    const pagesDir = path.join(root, 'docs', CONNECTOR_PAGES);
+    const staging = mkdtempSync(path.join(pagesDir, '.sync-'));
+    try {
+        const positions = sidebarPositions(pagesDir, connectors, failures.filter(({id}) => state.has(id)));
+        const names = new Map(connectors.map(({id, name}) => [id, name]));
+        const results = [
+            ...connectors.map((connector) =>
+                syncConnector({
+                    connector,
+                    position: positions.get(connector.id),
+                    names,
+                    previous: state.get(connector.id),
+                    target: path.join(pagesDir, connector.id),
+                    staged: path.join(staging, connector.id),
+                    env,
+                }),
+            ),
+            ...hidden.filter(({id}) => state.has(id)).map(({id}) => removal(id)),
+            ...failures.map(({id, reason}) => failure(id, reason)),
+        ].sort(byId);
+
+        const texts = new Map([
+            ...listTexts(root, state, hidden, results),
+            [STATE_FILE, stateText(state, results)],
+        ]);
+        applyChanges(
+            [...directoryChanges(pagesDir, results), ...textChanges(root, staging, texts)],
+            mkdtempSync(path.join(staging, '.previous-')),
+        );
+        results.forEach(({line}) => log(printable(line, env)));
+        return !results.some(({failed}) => failed);
+    } finally {
+        rmSync(staging, {recursive: true, force: true});
+    }
+}
+
+/**
+ * Replace or remove files and directories. When one change fails, all of them are undone.
+ * @param {Array<{target: string, staged: string | null}>} changes
+ * @param {string} backup empty directory on the same file system
+ */
+export function applyChanges(changes, backup) {
+    const undo = [];
+    try {
+        changes.forEach(({target, staged}, i) => {
+            if (existsSync(target)) {
+                const previous = path.join(backup, `${i}`);
+                renameSync(target, previous);
+                undo.push(() => renameSync(previous, target));
+            }
+            if (staged) {
+                renameSync(staged, target);
+                undo.push(() => rmSync(target, {recursive: true}));
+            }
+        });
+    } catch (error) {
+        undo.reverse().forEach((restore) => restore());
+        throw error;
+    }
+}
+
+/**
+ * Options that make git use the token for the organization, and no other credential.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {string[]}
+ */
+export function gitConfig(env) {
+    const noHelper = ['-c', 'credential.helper='];
+    if (!env[TOKEN_VARIABLE]) return noHelper;
+    // The shell that git starts reads the token, so that no argument holds it.
+    const answer = `printf 'username=x-access-token\\npassword=%s\\n' "$${TOKEN_VARIABLE}"`;
+    const helper = `!f() { if [ "$1" = get ]; then ${answer}; fi; }; f`;
+    return [...noHelper, '-c', `credential.${TOKEN_SCOPE}.helper=${helper}`];
+}
+
+/**
+ * The environment without the git variables of the caller, such as GIT_DIR, and without prompts.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {NodeJS.ProcessEnv}
+ */
+export function gitEnvironment(env) {
+    const kept = Object.entries(env).filter(
+        ([name]) => !name.startsWith('GIT_') || /^GIT_CONFIG_(GLOBAL|SYSTEM|NOSYSTEM)$/.test(name),
+    );
+    return {...Object.fromEntries(kept), GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: ''};
+}
+
+/**
+ * Run the command line.
+ * @param {object} options
+ * @param {string[]} options.argv
+ * @param {string} options.root
+ * @param {NodeJS.ProcessEnv} options.env
+ * @param {(line: string) => void} options.log
+ * @param {(line: string) => void} options.error
+ * @returns {0 | 1 | 2} the exit code
+ */
+export function main({argv, root, env, log, error}) {
+    try {
+        const {values} = parseArgs({args: argv, options: {catalog: {type: 'string', multiple: true}}});
+        if (!values.catalog) throw new Error('name at least one catalog with --catalog <dir>');
+        return syncConnectorDocs({root, catalogs: values.catalog, env, log}) ? 0 : 2;
+    } catch (cause) {
+        error(`connector docs sync stopped: ${printable(cause.message, env)}`);
+        return 1;
+    }
+}
+
+/** @returns {Map<string, StateEntry>} by connector id */
+function readState(root) {
+    const entries = JSON.parse(readFileSync(path.join(root, STATE_FILE), 'utf8'));
+    if (!Array.isArray(entries) || entries.some((entry) => typeof entry?.id !== 'string')) {
+        throw new Error(`${STATE_FILE} is not a list of connectors`);
+    }
+    return new Map(entries.map((entry) => [entry.id, entry]));
+}
+
+/** Catalogs never drop a product, so a missing one means that a catalog is missing or wrong. */
+function checkListed(state, listed) {
+    const ids = new Set(listed.map(({id}) => id));
+    const missing = [...state.keys()].filter((id) => !ids.has(id));
+    if (missing.length > 0) {
+        throw new Error(`${missing.join(', ')} of ${STATE_FILE} is in no catalog`);
+    }
+}
+
+/** Rank by name. A connector without a record takes part with the label of its existing pages. */
+function sidebarPositions(pagesDir, connectors, withoutRecord) {
+    const existing = withoutRecord
+        .map(({id}) => ({id, file: path.join(pagesDir, id, '_category_.json')}))
+        .filter(({file}) => existsSync(file))
+        .map(({id, file}) => ({id, name: JSON.parse(readFileSync(file, 'utf8')).label}));
+    const ranked = [...connectors, ...existing].sort(
+        (a, b) => a.name.localeCompare(b.name, 'en') || byId(a, b),
+    );
+    return new Map(ranked.map(({id}, i) => [id, i + 1]));
+}
+
+/** Any problem here belongs to the one connector, so that the others are still updated. */
+function syncConnector({connector, position, names, previous, target, staged, env}) {
+    try {
+        if (!previous && existsSync(target)) {
+            throw new Error('its directory exists and was not written by this script');
+        }
+        const files = renderPages(connector, parsePages(readDocs(connector, env)), position, names);
+        const entry = {
+            id: connector.id,
+            publisher: connector.publisher,
+            catalog: connector.catalog,
+            version: connector.version,
+            commit: connector.manifest.docs.commit,
+        };
+        const published = {connector, overview: pagePath('overview', files)};
+        if (isDeepStrictEqual(entry, previous) && isDeepStrictEqual(files, readDirectory(target))) {
+            return {id: entry.id, line: `unchanged ${entry.id} ${entry.version}`, entry, published};
+        }
+        writeDirectory(staged, files);
+        const line = previous
+            ? `updated ${entry.id} ${previous.version} -> ${entry.version}`
+            : `added ${entry.id} ${entry.version}`;
+        return {id: entry.id, line, entry, published, staged};
+    } catch (error) {
+        return failure(connector.id, failureReason(error, connector, env));
+    }
+}
+
+/** @returns {Result} */
+function removal(id) {
+    return {id, line: `removed ${id}`, entry: null, staged: null};
+}
+
+/** @returns {Result} */
+function failure(id, reason) {
+    return {id, line: `failed ${id}: ${reason}`, failed: true};
+}
+
+/** The output is public, so it must not name a repository that the site does not show. */
+function failureReason(error, {repository, manifest}, env) {
+    const reason = printable(error.message, env);
+    if (repository !== null) return reason;
+    const name = repositoryName(manifest.source.repository);
+    return reason
+        .replace(/https?:\/\/[^\s'"]+/gi, '<url>')
+        .replace(new RegExp(RegExp.escape(name), 'gi'), '<repository>');
+}
+
+/** One line without the token. GitHub Actions reads `##[` as a command anywhere in a line. */
+function printable(message, env) {
+    const token = env[TOKEN_VARIABLE];
+    const text = token ? message.replaceAll(token, '<token>') : message;
+    return text.trim().replace(/\p{Cc}+/gu, ' ').replaceAll('##[', '## [').slice(0, MAX_LINE_LENGTH);
+}
+
+/**
+ * Read the files below the docs path from the docs commit, without a checkout.
+ * @returns {Map<string, Buffer>} by path relative to the docs path
+ */
+function readDocs({manifest}, env) {
+    const {path: docsPath, commit} = manifest.docs;
+    checkDocsPath(docsPath);
+    const cwd = mkdtempSync(path.join(tmpdir(), 'connector-docs-'));
+    const git = (...args) => runGit(args, cwd, env);
+    try {
+        git('init', '--quiet', '--bare', '--template=');
+        git(
+            ...['fetch', '--quiet', '--depth=1', '--no-tags', '--no-write-fetch-head'],
+            ...['--no-auto-maintenance', '--', manifest.source.repository, commit],
+        );
+        const tree = git('ls-tree', '-r', '-z', '-l', '--full-tree', commit, '--', docsPath);
+        const files = docsFiles(parseTree(tree.toString('utf8')), docsPath);
+        return new Map(files.map((file) => [file.path, git('cat-file', 'blob', file.object)]));
+    } finally {
+        rmSync(cwd, {recursive: true, force: true});
+    }
+}
+
+function runGit(args, cwd, env) {
+    try {
+        return execFileSync('git', [...gitConfig(env), ...args], {
+            cwd,
+            env: gitEnvironment(env),
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: GIT_TIMEOUT_MS,
+            maxBuffer: MAX_GIT_OUTPUT_BYTES,
+        });
+    } catch (error) {
+        const detail = [error.code, error.stderr?.toString('utf8')].filter(Boolean).join(': ');
+        throw new Error(`git ${args[0]} failed: ${detail}`, {cause: error});
+    }
+}
+
+/** Each entry is `<mode> <type> <object> <size>\t<path>`; a submodule has the size `-`. */
+function parseTree(text) {
+    return text
+        .split('\0')
+        .filter(Boolean)
+        .map((line) => {
+            const tab = line.indexOf('\t');
+            const [mode, , object, size] = line.slice(0, tab).split(/ +/);
+            return {path: line.slice(tab + 1), mode, object, size: Number(size)};
+        });
+}
+
+/** @returns {Map<string, Buffer>} empty when the directory does not exist */
+function readDirectory(dir) {
+    if (!existsSync(dir)) return new Map();
+    const files = readdirSync(dir, {recursive: true, withFileTypes: true})
+        .filter((item) => !item.isDirectory())
+        .map((item) => path.join(item.parentPath, item.name));
+    return new Map(files.map((file) => [path.relative(dir, file), readFileSync(file)]));
+}
+
+function writeDirectory(dir, files) {
+    for (const [file, content] of files) {
+        const target = path.join(dir, file);
+        mkdirSync(path.dirname(target), {recursive: true});
+        writeFileSync(target, content);
+    }
+}
+
+/** The two authored pages that show all connectors. @returns {Array<[string, string]>} by file */
+function listTexts(root, state, hidden, results) {
+    const read = (file) => readFileSync(path.join(root, file), 'utf8');
+    const published = results.flatMap((result) => result.published ?? []);
+    const keptIds = results.filter(({id, failed}) => failed && state.has(id)).map(({id}) => id);
+    const hiddenIds = hidden.map(({id}) => id);
+    return [
+        [LIST_FILE, connectorListPage(read(LIST_FILE), {published, keptIds})],
+        [VERSIONS_FILE, currentVersionsPage(read(VERSIONS_FILE), {published, hiddenIds})],
+    ];
+}
+
+function stateText(state, results) {
+    const next = new Map(state);
+    for (const {id, entry} of results) {
+        if (entry) next.set(id, entry);
+        if (entry === null) next.delete(id);
+    }
+    return `${JSON.stringify([...next.values()].sort(byId), null, 2)}\n`;
+}
+
+function directoryChanges(pagesDir, results) {
+    return results
+        .filter(({staged}) => staged !== undefined)
+        .map(({id, staged}) => ({target: path.join(pagesDir, id), staged}));
+}
+
+/** Stage the texts that differ from the files of the site. */
+function textChanges(root, staging, texts) {
+    const dir = mkdtempSync(path.join(staging, '.texts-'));
+    return [...texts]
+        .map(([file, text], i) => ({target: path.join(root, file), staged: path.join(dir, `${i}`), text}))
+        .filter(({target, text}) => readFileSync(target, 'utf8') !== text)
+        .map(({target, staged, text}) => {
+            writeFileSync(staged, text);
+            return {target, staged};
+        });
+}
+
+function byId(a, b) {
+    if (a.id === b.id) return 0;
+    return a.id < b.id ? -1 : 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    process.exitCode = main({
+        argv: process.argv.slice(2),
+        root: ROOT,
+        env: process.env,
+        log: console.log,
+        error: console.error,
+    });
+}

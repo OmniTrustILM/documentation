@@ -1,0 +1,458 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {appendFileSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {
+    advisoryPath,
+    copyCatalog,
+    editIndex,
+    editRecord,
+    fixtureCatalog,
+    refreshHashes,
+    releasePath,
+    setSource,
+} from '../../test/support/connectorCatalogs.mjs';
+import {CatalogError, publicRepository, readCatalogs, repositoryName} from './connectorCatalog.mjs';
+
+const AUTHORITY = 'example-authority-connector';
+const DISCOVERY = 'example-discovery-connector';
+const LEGACY = 'example-legacy-connector';
+const PRIVATE = 'example-private-connector';
+const COMMIT = 'a'.repeat(40);
+
+const fixtures = readCatalogs([fixtureCatalog('public'), fixtureCatalog('private')]);
+
+function connector(id, result = fixtures) {
+    const found = result.connectors.find((c) => c.id === id);
+    assert.ok(found, `${id} is not among the connectors`);
+    return found;
+}
+
+function product(index, id) {
+    return index.products.find((p) => p.id === id);
+}
+
+function assertStops(dirs, message) {
+    assert.throws(() => readCatalogs([dirs].flat()), (error) => {
+        assert.ok(error instanceof CatalogError, `${error}`);
+        assert.match(error.message, message);
+        return true;
+    });
+}
+
+test('lists the connectors of both catalogs by id and leaves out the hidden one', () => {
+    assert.deepEqual(fixtures.connectors.map((c) => c.id), [
+        AUTHORITY,
+        DISCOVERY,
+        'example-dual-connector',
+        'example-external-connector',
+        LEGACY,
+        PRIVATE,
+        'example-retired-connector',
+    ]);
+    assert.deepEqual(fixtures.hidden, [{id: 'example-hidden-connector'}]);
+    assert.deepEqual(fixtures.failures, []);
+});
+
+test('shows the newest release that is not yanked and keeps the yanked one in the history', () => {
+    const {version, manifest, releases} = connector(AUTHORITY);
+    assert.equal(version, '1.1.0');
+    assert.equal(manifest.version, '1.1.0');
+    assert.deepEqual(releases.map((r) => [r.version, r.yanked]), [
+        ['1.2.0', true],
+        ['1.1.0', false],
+        ['1.0.0', false],
+    ]);
+});
+
+test('describes each release for a changelog', () => {
+    const [, shown, first] = connector(AUTHORITY).releases;
+    const repository = 'https://github.com/example/example-authority-connector';
+    assert.deepEqual(shown, {
+        version: '1.1.0',
+        date: '2026-04-01T10:00:00Z',
+        tag: 'v1.1.0',
+        changes: [
+            {
+                type: 'migration',
+                summary: 'The configuration key for the CA URL was renamed.',
+                reference: `${repository}/issues/12`,
+            },
+            {type: 'security', summary: 'Updates a vulnerable library.'},
+        ],
+        yanked: false,
+        repository,
+    });
+    assert.deepEqual(first.changes, []);
+});
+
+test('sorts releases by version, not by text', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const file = releasePath(DISCOVERY, '1.1.0-rc.1');
+    editIndex(dir, (index) => {
+        product(index, DISCOVERY).releases[1].version = '10.0.0';
+    });
+    editRecord(dir, file, (manifest) => {
+        manifest.version = '10.0.0';
+    });
+    const {version, releases} = connector(DISCOVERY, readCatalogs([dir]));
+    assert.equal(version, '10.0.0');
+    assert.deepEqual(releases.map((r) => r.version), ['10.0.0', '1.0.0']);
+});
+
+test('applies compatibility and tested-with advisories without changing the manifest', () => {
+    const {compatibility, manifest} = connector(AUTHORITY);
+    assert.equal(compatibility.platform, '^2.20.0 <2.24.0');
+    assert.equal(compatibility.kubernetes, '>=1.29.0');
+    assert.deepEqual(compatibility.targets[0].testedWith, ['1.2.0', '2.1.0', '2.2.0']);
+
+    const original = manifest.descriptor.spec.compatibility;
+    assert.equal(original.platform, '^2.20.0');
+    assert.deepEqual(original.targets[0].testedWith, ['1.2.0', '2.1.0']);
+});
+
+test('applies tested versions to the targets of a later compatibility advisory', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editIndex(dir, (index) => {
+        const advisories = product(index, AUTHORITY).advisories;
+        advisories[1].number = 3;
+        advisories[2].number = 2;
+        advisories.reverse();
+    });
+    editRecord(dir, advisoryPath(AUTHORITY, 2), (advisory) => {
+        advisory.number = 3;
+        advisory.action.compatibility.targets = [{name: 'Example CA', versions: '2.x'}];
+    });
+    editRecord(dir, advisoryPath(AUTHORITY, 3), (advisory) => {
+        advisory.number = 2;
+    });
+    const {compatibility} = connector(AUTHORITY, readCatalogs([dir]));
+    assert.deepEqual(compatibility.targets, [
+        {name: 'Example CA', versions: '2.x', testedWith: ['2.1.0', '2.2.0']},
+    ]);
+});
+
+test('ignores advisories for other releases, unknown targets and unknown actions', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {
+        advisory.action = {type: 'somethingNew'};
+    });
+    editRecord(dir, advisoryPath(AUTHORITY, 3), (advisory) => {
+        advisory.action.target = 'Another CA';
+    });
+    const {version, compatibility} = connector(AUTHORITY, readCatalogs([dir]));
+    assert.equal(version, '1.2.0');
+    assert.deepEqual(compatibility, {platform: '^2.21.0'});
+});
+
+test('shows a pre-release only when there is no other release', () => {
+    assert.equal(connector(DISCOVERY).version, '1.0.0');
+    assert.equal(connector('example-dual-connector').version, '0.9.0-rc.1');
+});
+
+test('takes name, lifecycle, successor and tombstone from the index', () => {
+    const legacy = connector(LEGACY);
+    assert.equal(legacy.lifecycle, 'deprecated');
+    assert.equal(legacy.manifest.descriptor.metadata.lifecycle, 'active');
+    assert.equal(legacy.replacedBy, AUTHORITY);
+    assert.equal(legacy.tombstone, false);
+
+    const retired = connector('example-retired-connector');
+    assert.equal(retired.lifecycle, 'retired');
+    assert.equal(retired.replacedBy, null);
+    assert.equal(retired.tombstone, true);
+    assert.equal(retired.name, 'Example Retired Connector');
+    assert.equal(retired.support, 'official');
+});
+
+test('keeps the capabilities and the deployment of the descriptor', () => {
+    const capabilities = (id) => connector(id).manifest.descriptor.spec.capabilities;
+    assert.deepEqual(Object.keys(capabilities(DISCOVERY)), ['v1']);
+    assert.deepEqual(Object.keys(capabilities(AUTHORITY)), ['v2']);
+    assert.deepEqual(Object.keys(capabilities('example-dual-connector')), ['v1', 'v2']);
+    assert.equal(capabilities(AUTHORITY).v2.interfaces[1].code, 'quantumOracle');
+
+    const {deployment, sizing} = connector('example-external-connector').manifest.descriptor.spec;
+    assert.deepEqual(Object.keys(deployment), ['external']);
+    assert.equal(sizing.host.os, 'windows');
+});
+
+test('marks a connector of the private catalog and gives it no repository', () => {
+    const found = connector(PRIVATE);
+    assert.equal(found.publisher, 'example');
+    assert.equal(found.catalog, 'example-catalog-private');
+    assert.equal(found.onRequest, true);
+    assert.equal(found.repository, null);
+    assert.equal(found.releases[0].repository, null);
+
+    const shown = connector(AUTHORITY);
+    assert.equal(shown.catalog, 'example-catalog');
+    assert.equal(shown.onRequest, false);
+    assert.equal(shown.repository, 'https://github.com/example/example-authority-connector');
+});
+
+test('gives a repository only for a public source in a public catalog', () => {
+    const repository = 'https://git.example.com/example/a';
+    const decide = (onRequest, visibility) =>
+        publicRepository({onRequest, source: {repository, visibility}});
+    assert.equal(decide(false, 'public'), repository);
+    assert.equal(decide(true, 'public'), null);
+    assert.equal(decide(false, 'internal'), null);
+    assert.equal(decide(false, undefined), null);
+    assert.equal(decide(undefined, 'public'), null);
+});
+
+test('decides the repository of each release on its own', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+        manifest.source.visibility = 'private';
+    });
+    const {releases} = connector(AUTHORITY, readCatalogs([dir]));
+    assert.deepEqual(releases.map((r) => r.repository === null), [false, false, true]);
+});
+
+test('hides a connector whose documentation visibility is not clearly public', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const set = (docs) => {
+        editRecord(dir, releasePath(LEGACY, '1.0.0'), (manifest) => {
+            manifest.descriptor.spec.docs = docs;
+        });
+        return readCatalogs([dir]).hidden.length;
+    };
+    assert.equal(set({path: 'docs/site', visibility: 'public'}), 0);
+    assert.equal(set({path: 'docs/site', visibility: 'Public'}), 1);
+    assert.equal(set({path: 'docs/site', visibility: null}), 1);
+    assert.equal(set(undefined), 1);
+});
+
+test('reads an index without products', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editIndex(dir, (index) => {
+        delete index.products;
+    });
+    assert.deepEqual(readCatalogs([dir]), {connectors: [], hidden: [], failures: []});
+    assert.deepEqual(readCatalogs([]), {connectors: [], hidden: [], failures: []});
+});
+
+test('fails an id that two catalogs or two publishers use, once', (t) => {
+    const dir = copyCatalog(t, 'private');
+    const changes = [
+        [PRIVATE, {id: AUTHORITY}],
+        ['example-hidden-connector', {id: AUTHORITY, publisher: 'another'}],
+    ];
+    for (const [id, change] of changes) {
+        editIndex(dir, (index) => Object.assign(product(index, id), change));
+        editRecord(dir, releasePath(id, '1.0.0'), (manifest) => Object.assign(manifest, change));
+    }
+    const result = readCatalogs([fixtureCatalog('public'), dir]);
+    assert.deepEqual(result.failures.map((f) => f.id), [AUTHORITY]);
+    assert.match(result.failures[0].reason, /more than one/);
+    assert.ok(!result.connectors.some((c) => c.id === AUTHORITY));
+    assert.deepEqual(result.hidden, []);
+});
+
+test('fails only the connector with an advisory range that cannot be read', (t) => {
+    for (const affects of ['not a range', '', ' , ', 1.1]) {
+        const dir = copyCatalog(t, 'public');
+        editRecord(dir, advisoryPath(LEGACY, 1), (advisory) => {
+            advisory.affects = affects;
+        });
+        const result = readCatalogs([dir]);
+        assert.deepEqual(result.failures.map((f) => f.id), [LEGACY]);
+        assert.match(result.failures[0].reason, /advisory 1/);
+        assert.equal(result.connectors.length, 5);
+    }
+});
+
+test('fails a connector whose releases are all yanked', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {
+        advisory.affects = '*';
+    });
+    const {failures} = readCatalogs([dir]);
+    assert.deepEqual(failures, [{id: AUTHORITY, reason: 'every release is yanked'}]);
+});
+
+test('fails a connector with a version that is not semantic', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editIndex(dir, (index) => {
+        product(index, LEGACY).releases[0].version = 'latest';
+    });
+    editRecord(dir, releasePath(LEGACY, '1.0.0'), (manifest) => {
+        manifest.version = 'latest';
+    });
+    const {failures} = readCatalogs([dir]);
+    assert.deepEqual(failures.map((f) => f.id), [LEGACY]);
+    assert.match(failures[0].reason, /latest/);
+});
+
+test('agrees with the shared version range vectors', (t) => {
+    const vectors = JSON.parse(
+        readFileSync(path.join(fixtureCatalog('public'), '../compat-vectors.json'), 'utf8'),
+    );
+    const dir = copyCatalog(t, 'public');
+    const releaseFile = releasePath(LEGACY, '1.0.0');
+    for (const {range, version, satisfies} of vectors) {
+        editIndex(dir, (index) => {
+            product(index, LEGACY).releases[0].version = version;
+        });
+        editRecord(dir, releaseFile, (manifest) => {
+            manifest.version = version;
+        });
+        editRecord(dir, advisoryPath(LEGACY, 1), (advisory) => {
+            advisory.affects = range;
+            advisory.action = {type: 'yank'};
+        });
+        const yanked = readCatalogs([dir]).failures.some((f) => f.id === LEGACY);
+        assert.equal(yanked, satisfies, `${version} in ${range}`);
+    }
+});
+
+test('reads the source a test sets', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const repository = 'https://git.example.com/example/other';
+    setSource(dir, LEGACY, '1.0.0', {repository, commit: COMMIT});
+    const {manifest} = connector(LEGACY, readCatalogs([dir]));
+    assert.equal(manifest.source.repository, repository);
+    assert.equal(manifest.docs.commit, COMMIT);
+});
+
+test('stops on an index it cannot read', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const file = path.join(dir, 'index.json');
+    writeFileSync(file, '{');
+    assertStops(dir, /index\.json/);
+    writeFileSync(file, 'null');
+    assertStops(dir, /apiVersion/);
+    rmSync(file);
+    assertStops(dir, /index\.json/);
+});
+
+test('stops on an index with an unexpected value', (t) => {
+    const cases = [
+        [(index) => {index.apiVersion = 'catalog.otilm.com/v2';}, /apiVersion/],
+        [(index) => {index.kind = 'Catalog';}, /kind/],
+        [(index) => {index.visibility = 'internal';}, /visibility/],
+        [(index) => {index.products = {};}, /products/],
+        [(index) => {index.products[0].id = '../escape';}, /id/],
+        [(index) => {index.products[0].id = 'another-connector';}, /does not match/],
+        [(index) => {index.products[0].publisher = 'another';}, /does not match/],
+        [(index) => {index.products[0].releases[0].version = '1.0.1';}, /does not match/],
+        [(index) => {index.products[0].advisories[0].number = 9;}, /does not match/],
+    ];
+    for (const [edit, message] of cases) {
+        const dir = copyCatalog(t, 'public');
+        editIndex(dir, edit);
+        assertStops(dir, message);
+    }
+});
+
+test('stops when a listed file was changed, or is missing', (t) => {
+    const files = [
+        'keys/catalog-2026.pub',
+        'publishers/example.yaml',
+        releasePath(AUTHORITY, '1.0.0'),
+        advisoryPath(AUTHORITY, 1),
+    ];
+    for (const file of files) {
+        const dir = copyCatalog(t, 'public');
+        appendFileSync(path.join(dir, file), '\n');
+        assertStops(dir, /sha256/);
+        rmSync(path.join(dir, file));
+        assertStops(dir, /cannot be read/);
+    }
+});
+
+test('does not name the product of a private catalog that stops the run', (t) => {
+    const hidden = 'example-hidden-connector';
+    const dir = copyCatalog(t, 'private');
+    rmSync(path.join(dir, releasePath(hidden, '1.0.0')));
+    assertStops(dir, /^(?!.*example-hidden).*a product of this private catalog has an invalid record$/);
+});
+
+test('names a repository by its owner and name', () => {
+    for (const end of ['', '/', '.git', '.git//']) {
+        assert.equal(repositoryName(`https://github.com/example/connector${end}`), 'example/connector');
+    }
+});
+
+test('stops on a file outside the catalog', (t) => {
+    const other = copyCatalog(t, 'private');
+    const outside = path.join(other, 'catalog.yaml');
+
+    const dir = copyCatalog(t, 'public');
+    for (const file of [path.relative(dir, outside), outside, 'keys/link.pub', undefined]) {
+        if (file === 'keys/link.pub') symlinkSync(outside, path.join(dir, file));
+        editIndex(dir, (index) => {
+            index.keys[0].path = file;
+        });
+        assertStops(dir, file ? /outside the catalog/ : /path/);
+    }
+});
+
+test('stops on a manifest or an advisory with an unexpected value', (t) => {
+    const release = releasePath(AUTHORITY, '1.1.0');
+    const advisory = advisoryPath(AUTHORITY, 1);
+    const repository = (value) => [release, (m) => {m.source.repository = value;}, /repository/];
+    const cases = [
+        [release, (m) => {m.apiVersion = 'catalog.otilm.com/v2';}, /apiVersion/],
+        [release, (m) => {m.kind = 'Advisory';}, /kind/],
+        [advisory, (a) => {a.apiVersion = 'catalog.otilm.com/v2';}, /apiVersion/],
+        [advisory, (a) => {a.kind = 'ReleaseManifest';}, /kind/],
+        [release, (m) => {delete m.descriptor.spec.compatibility;}, /compatibility/],
+        [release, (m) => {m.source.commit = 'main';}, /commit/],
+        [release, (m) => {m.docs.commit = '--upload-pack=x';}, /commit/],
+        [release, (m) => {delete m.docs;}, /commit/],
+        repository('http://git.example.com/example/a'),
+        repository('https://user:secret@git.example.com/example/a'),
+        repository('git@git.example.com:example/a'),
+        repository('file:///tmp/a'),
+        repository(undefined),
+    ];
+    for (const [file, edit, message] of cases) {
+        const dir = copyCatalog(t, 'public');
+        editRecord(dir, file, edit);
+        assertStops(dir, message);
+    }
+});
+
+test('does not repeat the credentials of a refused repository URL', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const repository = 'https://user:hunter2@git.example.com/example/a';
+    setSource(dir, LEGACY, '1.0.0', {repository, commit: COMMIT});
+    assert.throws(() => readCatalogs([dir]), (error) => !error.message.includes('hunter2'));
+});
+
+test('stops on a manifest that is not YAML', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const file = releasePath(AUTHORITY, '1.0.0');
+    writeFileSync(path.join(dir, file), 'a: [');
+    refreshHashes(dir);
+    assertStops(dir, /cannot be read/);
+});
+
+test('stops when the same catalog is given twice', (t) => {
+    assertStops([fixtureCatalog('public'), copyCatalog(t, 'public')], /example-catalog.*twice/);
+});
+
+test('a hidden connector never appears as a failure', (t) => {
+    const dir = copyCatalog(t, 'private');
+    editRecord(dir, releasePath('example-hidden-connector', '1.0.0'), (manifest) => {
+        manifest.version = 'one';
+    });
+    editIndex(dir, (index) => {
+        product(index, 'example-hidden-connector').releases[0].version = 'one';
+    });
+    const {hidden, failures} = readCatalogs([dir]);
+    assert.deepEqual(hidden, [{id: 'example-hidden-connector'}]);
+    assert.deepEqual(failures, []);
+});
+
+test('does not name a hidden connector as a successor', (t) => {
+    const dir = copyCatalog(t, 'public');
+    editIndex(dir, (index) => {
+        product(index, LEGACY).replacedBy = 'example-hidden-connector';
+    });
+    const result = readCatalogs([dir, fixtureCatalog('private')]);
+    assert.equal(connector(LEGACY, result).replacedBy, null);
+});

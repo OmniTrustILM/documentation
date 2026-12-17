@@ -1,0 +1,177 @@
+name: Connector documentation
+
+# Copies the documentation of the connectors in the catalogs into the site
+# and proposes the result in one pull request.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: connector-docs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Synchronize
+    if: github.ref == 'refs/heads/documentation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: connector-docs
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.x
+      # Runs before any token exists, so that no package can read one.
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts
+
+      - name: Create the reader token
+        id: reader
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.DOCS_READER_APP_ID }}
+          private-key: ${{ secrets.DOCS_READER_APP_PRIVATE_KEY }}
+          owner: OmniTrustILM
+          permission-contents: read
+      - name: Check out the public catalog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OmniTrustILM/connector-catalog
+          ref: main
+          path: catalogs/public
+          persist-credentials: false
+      - name: Check out the private catalog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OmniTrustILM/connector-catalog-private
+          ref: main
+          path: catalogs/private
+          token: ${{ steps.reader.outputs.token }}
+          persist-credentials: false
+
+      - name: Synchronize the pages
+        id: sync
+        env:
+          CONNECTOR_DOCS_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          code=0
+          node scripts/sync-connector-docs.mjs --catalog catalogs/public --catalog catalogs/private \
+            > "$RUNNER_TEMP/sync.txt" || code=$?
+          cat "$RUNNER_TEMP/sync.txt"
+          # With exit code 2 a connector failed, and the others are still updated.
+          if [ "$code" != 0 ] && [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          git add -- docs/certificate-key/connectors/available-connectors \
+            docs/certificate-key/current-versions.md src/data/connectorDocs.json
+
+      - name: Create the writer token
+        id: writer
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ secrets.ILM_PROJECT_BOT_APP_ID }}
+          private-key: ${{ secrets.ILM_PROJECT_BOT_PRIVATE_KEY }}
+          owner: OmniTrustILM
+          repositories: documentation
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open, update or close the pull request
+        env:
+          APP_SLUG: ${{ steps.writer.outputs.app-slug }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.writer.outputs.token }}
+        run: |
+          branch=sync/connector-docs
+          title="Update connector documentation"
+          number="$(gh api "repos/$GH_REPO/pulls?state=open&base=documentation&head=${GH_REPO%%/*}:$branch" \
+            --jq '.[0].number // empty')"
+          if git diff --cached --quiet; then
+            echo "No page changed."
+            # An open pull request could still publish what the catalogs withdrew since.
+            if [ -n "$number" ]; then
+              gh api --silent --method PATCH "repos/$GH_REPO/pulls/$number" -f state=closed
+              echo "Closed pull request $number."
+            fi
+            exit 0
+          fi
+
+          bot="${APP_SLUG}[bot]"
+          bot_id="$(gh api "/users/$bot" --jq .id)"
+          git -c user.name="$bot" -c user.email="$bot_id+$bot@users.noreply.github.com" \
+            commit --quiet --signoff -m "$title"
+
+          # An unchanged branch is not pushed again, so that its checks and reviews stay valid.
+          remote_sha="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+          if [ -n "$remote_sha" ]; then
+            git fetch --quiet --depth=1 origin "$remote_sha"
+          fi
+          if [ -n "$remote_sha" ] && git diff --quiet "$remote_sha" HEAD; then
+            echo "$branch already holds these pages."
+          else
+            # git asks for the token, so that it is in no argument and no file.
+            # shellcheck disable=SC2016
+            helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+            git -c credential.helper= -c "credential.helper=$helper" \
+              push --quiet --force-with-lease="refs/heads/$branch:$remote_sha" origin "HEAD:refs/heads/$branch"
+          fi
+
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "Updates the connector pages from the connector catalogs."
+            echo
+            echo '```text'
+            grep -v '^unchanged ' "$RUNNER_TEMP/sync.txt" || echo "The versions did not change."
+            echo '```'
+          } > "$body"
+          if [ -n "$number" ]; then
+            gh api --silent --method PATCH "repos/$GH_REPO/pulls/$number" -F "body=@$body"
+            echo "Updated pull request $number."
+          else
+            gh pr create --base documentation --head "$branch" --title "$title" \
+              --label documentation --body-file "$body"
+          fi
+
+      - name: Fail when a connector failed
+        if: steps.sync.outputs.code == '2'
+        run: |
+          echo "::error::At least one connector failed; see the output of the synchronization."
+          exit 1
+
+  report:
+    name: Report failure
+    needs: sync
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Connector documentation synchronization failed"
+          body="The connector documentation synchronization failed: $RUN_URL"
+          numbers="$(gh api --paginate "repos/$GH_REPO/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number")"
+          number="${numbers%%$'\n'*}"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

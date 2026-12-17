@@ -1,0 +1,65 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-dual-connector
+version: 0.9.0-rc.1
+source:
+  repository: https://git.example.com/example/example-dual-connector
+  commit: 7f95815df0b89a9906157c96a9c9ff4ae855c4d8
+  tag: v0.9.0-rc.1
+  date: "2026-03-03T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-dual-connector
+    name: Example Dual Connector
+    description: Example Dual Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: preview
+  spec:
+    capabilities:
+      v1:
+        functionGroups:
+          - code: authorityProvider
+            kinds: [EXAMPLE_CA]
+      v2:
+        interfaces:
+          - { code: authority, version: v3, features: [] }
+          - { code: discovery, version: v2, features: [] }
+    compatibility:
+      platform: "^2.20.0"
+    docs:
+      path: docs/site
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-dual-connector
+        port: 8080
+        parameters:
+          - name: LOG_LEVEL
+            type: enum
+            default: INFO
+            bind: { env: LOG_LEVEL }
+      external:
+        port: 8443
+        parameters:
+          - name: LogLevel
+            type: enum
+            default: INFO
+            bind: { env: EXAMPLE_LOG_LEVEL }
+artifacts:
+  image:
+    ref: registry.example.com/example/example-dual-connector
+    tag: 0.9.0-rc.1
+    digest: "sha256:c616b1a4c465bab17c2982a19d6c49973262c57f2f1ae1ca2e98c2b86f700834"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:f9903ce6f8c10648a6006f54b802b2066ce06fe553142624daf74aba0392d4cc" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: 7f95815df0b89a9906157c96a9c9ff4ae855c4d8
+  path: docs/site
+createdBy: connector-check 1.1.0

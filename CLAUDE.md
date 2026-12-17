@@ -79,6 +79,22 @@ The synced pages follow two rules: every page carries `sidebar_position` front m
 
 > **The operator and cli pins are release tags; the devenv pin is a commit.** `operatorDocsRef` and `cliDocsRef` name the release tags (`v` + `operatorVersion` / `v` + `cliVersion`), which the operator and cli release runbooks move. The development environment publishes no releases, so `devenvDocsRef` names the commit that last changed its `docs/site/`. `cli/commands.md` is generated upstream by `make docs` — never edit it here.
 
+### Connector docs
+
+`scripts/sync-connector-docs.mjs` copies the documentation of each connector in the two catalogs (`connector-catalog`, `connector-catalog-private`) at the docs commit of the release it shows. `.github/workflows/connector-docs.yml` runs it every night and on demand, and opens, updates or closes one pull request from `sync/connector-docs`. Do not push to that branch; the next run overwrites it.
+
+The sync owns the following, so fix errors in the connector repository and never edit them here:
+
+- the directories in `docs/certificate-key/connectors/available-connectors/` that `src/data/connectorDocs.json` lists, and that file itself
+- the region between the `ilm:connectors` comments in `available-connectors/index.md`; hand-written rows of these connectors elsewhere on that page are removed
+- the rows of these connectors in the "Connectors" table of `docs/certificate-key/current-versions.md`
+
+To run it locally: `node scripts/sync-connector-docs.mjs --catalog <dir> --catalog <dir>`, with a checkout of each catalog. `CONNECTOR_DOCS_TOKEN` gives access to private repositories. Name both catalogs: a listed connector that is in no catalog stops the run.
+
+In a connector page, `<!-- ilm:parameters -->`, `ilm:compatibility`, `ilm:sizing` and `ilm:changelog` mark generated tables. A pair `<!-- ilm:<name> -->` … `<!-- /ilm:<name> -->` with content keeps that content. The rules for connector authors are in the [connector standard](https://github.com/OmniTrustILM/connector-standard/blob/main/docs/standard.md#documentation); a change to what the import accepts needs a change there.
+
+The GitHub App `ilm-docs-reader` reads the private catalog and the private connector repositories. Install it on each new private connector repository before its first catalog release; otherwise that connector fails.
+
 ## Architecture
 
 ### Documentation Structure
@@ -216,7 +232,7 @@ Local analysis reports belong in ignored directories. Commits require DCO sign-o
 - `src/data/versions.mjs` — component versions and the remote-content sync pins
 - `sidebars.js` — Auto-generated sidebar config
 - Syntax highlighting includes: PowerShell, Java, HCL, Scala, Bash (via Prism)
-- `onBrokenLinks: 'throw'` — Build fails on broken internal links
+- `onBrokenLinks: 'throw'`, `onBrokenAnchors: 'throw'` — Build fails on broken internal links and anchors
 
 ## Writing Documentation
 
