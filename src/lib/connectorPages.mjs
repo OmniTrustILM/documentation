@@ -545,10 +545,17 @@ function frontMatterBlock(connector, page) {
     return `---\n${yaml}---\n`;
 }
 
+/** Where a host shows a file of the default branch, when it is not `blob/HEAD` as on GitHub. */
+const FILE_PATHS = new Map([
+    ['gitlab.com', '-/blob/HEAD'],
+    ['bitbucket.org', 'src/HEAD'],
+]);
+
 function editUrl({repository, manifest}, page) {
     if (repository === null) return null;
+    const filePath = FILE_PATHS.get(new URL(repository).hostname) ?? 'blob/HEAD';
     const file = `${manifest.docs.path}/${page.path}`;
-    return `${repository}/blob/HEAD/${file.split('/').map(encodeURIComponent).join('/')}`;
+    return `${repository}/${filePath}/${file.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 function connectorCategory({id, name}, pages, position) {

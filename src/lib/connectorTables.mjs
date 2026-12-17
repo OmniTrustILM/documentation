@@ -27,7 +27,10 @@ export function text(value) {
  */
 export function code(value) {
     const line = oneLine(value);
-    return NOT_IN_CODE.test(line) ? text(line) : `\`${line.replaceAll('|', '\\|')}\``;
+    if (NOT_IN_CODE.test(line)) return text(line);
+    // A code span drops one space at each end when it has both, so add one to keep them.
+    const padded = /^ .*[^ ].* $/.test(line) ? ` ${line} ` : line;
+    return `\`${padded.replaceAll('|', '\\|')}\``;
 }
 
 /** @param {Connector} connector @returns {string} */

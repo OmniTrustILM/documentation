@@ -163,6 +163,9 @@ test('shows a code value as code whenever code can hold it', () => {
     assert.equal(code({a: [true]}), '`{"a":[true]}`');
     assert.equal(code('a`b'), 'a\\`b');
     assert.equal(code(''), '');
+    assert.equal(code(' x '), '`  x  `');
+    assert.equal(code('  '), '`  `');
+    assert.equal(code(' x'), '` x`');
 });
 
 test('hostile values stay in their cells in every table', () => {

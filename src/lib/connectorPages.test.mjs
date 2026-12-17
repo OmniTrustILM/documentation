@@ -339,6 +339,23 @@ test('encodes the edit URL and leaves it out for a repository that must not be s
     assert.doesNotMatch(page, /github\.com/);
 });
 
+test('writes the edit URL in the form of the repository host', () => {
+    const editUrl = (repository) => {
+        const page = render({}, {...CONNECTOR, repository}).get('overview.md');
+        return /\ncustom_edit_url: "(.*)"\n/.exec(page)[1];
+    };
+    const file = 'docs/site/overview.md';
+    assert.equal(editUrl('https://gitlab.com/o/n'), `https://gitlab.com/o/n/-/blob/HEAD/${file}`);
+    assert.equal(
+        editUrl('https://bitbucket.org/o/n'),
+        `https://bitbucket.org/o/n/src/HEAD/${file}`,
+    );
+    assert.equal(
+        editUrl('https://git.example.com/o/n'),
+        `https://git.example.com/o/n/blob/HEAD/${file}`,
+    );
+});
+
 test('copies images unchanged', () => {
     const image = Buffer.from([0x89, 0x50, 0xff, 0x00]);
     const rendered = renderPages(CONNECTOR, parsePages(pageSet({'img/a.png': image})), 1, NAMES);
