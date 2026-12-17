@@ -268,7 +268,7 @@ test('encodes the edit URL and leaves it out for a repository that must not be s
 
     const page = render({}, {...CONNECTOR, repository: null}).get('overview.md');
     assert.match(page, /\ncustom_edit_url: null\n/);
-    assert.ok(!page.includes('github.com'));
+    assert.doesNotMatch(page, /github\.com/);
 });
 
 test('copies images unchanged', () => {

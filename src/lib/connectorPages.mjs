@@ -50,7 +50,7 @@ const SUBMODULE = '160000';
 const FRONT_MATTER = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 const FRONT_MATTER_START = /^---[ \t]*\r?\n/;
 // A browser ends a comment at `<!-->`, `<!--->` and `--!>` as well, so these do not count as one.
-const COMMENT_OR_BREAK = /<!--(?!-?>)(?:(?!--!?>)[\s\S])*-->|<br\s*\/?>/gi;
+const ONLY_COMMENTS_AND_BREAKS = /^(?:\s|<!--(?!-?>)(?:(?!--!?>)[\s\S])*-->|<br\s*\/?>)*$/i;
 const COMMENT = /<!--([\s\S]*?)-->/g;
 const MARKER = /^(\/?)\s*ilm:(.*)$/is;
 // Docusaurus unwraps these code blocks before it parses a page, also inside another code block.
@@ -299,8 +299,9 @@ function checkHtml({path: file, body, tree}) {
     }
     if (DIAGRAM.test(body)) throw new PageError(`${file}: a plantuml diagram is not allowed`);
     visit(tree, 'html', ({value}) => {
-        const html = value.replace(COMMENT_OR_BREAK, '').trim();
-        if (html) throw new PageError(`${file}: raw HTML outside code: ${html.split('\n')[0]}`);
+        if (!ONLY_COMMENTS_AND_BREAKS.test(value)) {
+            throw new PageError(`${file}: raw HTML outside code: ${value.trim().split('\n')[0]}`);
+        }
     });
 }
 
