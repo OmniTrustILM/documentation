@@ -13,7 +13,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual, parseArgs} from 'node:util';
-import {readCatalogs, repositoryAddress, repositoryName} from '../src/lib/connectorCatalog.mjs';
+import {namesRepository, readCatalogs, repositoryName} from '../src/lib/connectorCatalog.mjs';
 import {connectorListPage, currentVersionsPage} from '../src/lib/connectorLists.mjs';
 import {
     CONNECTOR_PAGES,
@@ -79,7 +79,10 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
         // Another connector shows a successor by its name, so a name must not give away a private repository.
         const names = new Map(
             connectors
-                .filter((connector) => !notPublic.includes(connector) || !namesRepository(connector.name, connector))
+                .filter(
+                    ({name, repository, manifest}) =>
+                        repository !== null || !namesRepository(name, manifest.source.repository),
+                )
                 .map(({id, name}) => [id, name]),
         );
         const results = [
@@ -114,15 +117,13 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
     }
 }
 
-function namesRepository(text, {manifest}) {
-    return text.toLowerCase().includes(repositoryAddress(manifest.source.repository));
-}
-
 /** The lists show values of every connector, so they are checked for each private repository. */
 function checkLists(texts, privateConnectors) {
     for (const [file, text] of texts) {
         const published = publishedText(text);
-        const named = privateConnectors.find((connector) => namesRepository(published, connector));
+        const named = privateConnectors.find(({manifest}) =>
+            namesRepository(published, manifest.source.repository),
+        );
         if (named) throw new Error(`${file}: would name the source repository of ${named.id}, which is not public`);
     }
 }

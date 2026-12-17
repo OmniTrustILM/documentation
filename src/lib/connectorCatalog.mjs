@@ -99,12 +99,25 @@ export function publicRepository({onRequest, source}) {
 }
 
 /**
- * Host, owner and name of a repository, as a page would name it, in lower case.
+ * Where a text names a repository by its host, owner and name, as a URL or as an SSH address
+ * (`host:owner/name`), in any case.
  * @param {string} repository URL
- * @returns {string}
+ * @returns {RegExp}
  */
 export function repositoryAddress(repository) {
-    return `${new URL(repository).host}/${repositoryName(repository)}`.toLowerCase();
+    const {host} = new URL(repository);
+    const name = repositoryName(repository);
+    return new RegExp(`${RegExp.escape(host)}[/:]${RegExp.escape(name)}`, 'gi');
+}
+
+/**
+ * Whether a text names a repository.
+ * @param {string} text
+ * @param {string} repository URL
+ * @returns {boolean}
+ */
+export function namesRepository(text, repository) {
+    return repositoryAddress(repository).test(text);
 }
 
 /**
@@ -277,7 +290,7 @@ function withoutPrivateRepositories(reason, products) {
             .map(({source}) => repositoryAddress(source.repository)),
     );
     return addresses.reduce(
-        (text, address) => text.replaceAll(new RegExp(RegExp.escape(address), 'gi'), 'the source repository'),
+        (text, address) => text.replaceAll(address, 'the source repository'),
         reason,
     );
 }

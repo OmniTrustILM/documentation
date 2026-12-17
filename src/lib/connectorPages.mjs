@@ -9,7 +9,7 @@ import {directive} from 'micromark-extension-directive';
 import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
-import {repositoryAddress} from './connectorCatalog.mjs';
+import {namesRepository} from './connectorCatalog.mjs';
 import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
@@ -429,7 +429,7 @@ function renderPage(connector, page, names) {
  */
 function checkRepositoryLinks({repository, manifest}, file, text) {
     if (repository !== null) return;
-    if (text.toLowerCase().includes(repositoryAddress(manifest.source.repository))) {
+    if (namesRepository(text, manifest.source.repository)) {
         throw new PageError(`${file}: names the source repository, which is not public`);
     }
 }
