@@ -89,7 +89,8 @@ function checkAttribute({name, local, uri, value}) {
 }
 
 function checkCss(text) {
-    const css = text.replace(CSS_ESCAPE, (_, code, character) =>
+    // CSS reads CR LF, CR and form feed as a newline before it reads escapes.
+    const css = text.replaceAll(/\r\n?|\f/g, '\n').replace(CSS_ESCAPE, (_, code, character) =>
         code ? String.fromCodePoint(Math.min(Number.parseInt(code, 16), 0x10ffff)) : character,
     );
     if (CSS_LOADS.test(css)) refuse('has a style that loads another file');

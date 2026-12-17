@@ -47,6 +47,9 @@ test('refuses external references', () => {
     refuses(svg('<style>@import "a.css";</style>'), 'loads another file');
     refuses(svg('<style>@im<!-- -->po<![CDATA[rt]]> "a.css";</style>'), 'loads another file');
     refuses(svg('<style>@\\69mport "a.css";</style>'), 'loads another file');
+    for (const end of ['&#13;&#10;', '&#13;']) {
+        refuses(svg(`<style>@\\69${end}mport "a.css";</style>`), 'loads another file');
+    }
     refuses(svg('<style>a { background: image-set("a.png" 1x) }</style>'), 'loads another file');
     refuses(svg('<style>@im<g/>port "a.css";</style>'), 'an element inside a style element');
 });
