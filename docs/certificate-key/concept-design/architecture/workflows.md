@@ -22,7 +22,7 @@ A workflow consists of the following components:
 | **[Rules](../core-components/workflow/rule.md)**           | Collections of conditions that are assessed to decide if an action should be initiated. Rules can include multiple conditions with various types and operators.                            |
 | **[Executions](../core-components/workflow/execution.md)** | Operations performed when a rule is triggered. Executions are typically processed in a specified order to ensure the correct sequence of actions.                                          |
 | **[Actions](../core-components/workflow/action.md)**       | Groups of executions triggered when a rule's conditions are met. Actions may consist of multiple executions, each processed in a defined order for objects that match the rules.           |
-| **[Triggers](../core-components/workflow/trigger.md#trigger-types)** | Triggers evaluate rules when an event occurs. An ignore trigger filters out matching objects. An action trigger runs its actions on matching objects that pass the filter. |
+| **[Triggers](../core-components/workflow/trigger.md)**     | Triggers evaluate rules when an event occurs. An ignore trigger filters out matching objects. An action trigger runs its actions on matching objects that pass the filter. |
 
 ## Components relations
 

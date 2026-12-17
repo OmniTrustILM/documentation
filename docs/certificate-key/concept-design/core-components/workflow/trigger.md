@@ -45,8 +45,8 @@ For events that support Groups or RA profiles, the platform evaluates each Group
 
 Two events check ignore triggers **before adding a certificate to the inventory**.
 
-- [Certificate uploaded](./event.md#certificate-uploaded-event) uses only the platform list. An ignore match rejects the upload.
-- [Certificate discovered](../../modules/discovery.md#triggers) combines the discovery and platform lists. In each stage, discovery triggers come first. The first ignore match stops processing for that certificate, so it stays out of inventory and neither list's actions run.
+- [Certificate uploaded](./event.md#certificate-uploaded-event) uses only the platform list. An ignore match prevents the upload from adding the certificate to the inventory, even if the platform has already accepted the request for asynchronous processing.
+- [Certificate discovered](../../modules/discovery.md#triggers) combines the discovery and platform lists. In each stage, discovery triggers come first. At the first ignore match, this discovery skips the import and neither list's actions run for that certificate. If another run has already imported it, the existing inventory record remains.
 
 ## Examples
 
@@ -57,5 +57,7 @@ Use two RSA certificates that are not already in the inventory. Associate both t
 | Exclude lab certificates | Yes | Common name contains `.lab.example.com` | None |
 | Assign an owner to RSA certificates | No | [Common name contains `example.com` and public key algorithm is RSA](./rule.md#examples) | [Update owner and category](./action.md#examples) |
 
-- **Common name `api.lab.example.com`** matches both rules. The ignore trigger keeps the certificate out of the inventory before the owner assignment rule runs. In the discovery results, open **Discovered Certificates → New** and check for **Ignored** in the **Triggers** column.
-- **Common name `api.example.com`** passes the filter. The platform imports the certificate and assigns its owner and category. Open the certificate's [Event History](./event-viewer.md) to verify the owner assignment.
+- **Common name `api.lab.example.com`** matches both rules. This discovery skips the import before the owner assignment rule runs. In the discovery results, open **Discovered Certificates → New**. The **Triggers** column shows a crossed-circle icon with the tooltip **Ignored**.
+- **Common name `api.example.com`** passes the filter. The discovery imports the certificate and runs the owner assignment trigger. In the certificate's [Event History](./event-viewer.md), look for a check mark in the **Actions** column for that trigger.
+
+Platform triggers can change the values set by the discovery. To verify the final values, check **Owner** under **Details → Other Properties** and the **Category** custom attribute under **Attributes**.
