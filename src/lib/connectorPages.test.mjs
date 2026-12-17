@@ -356,6 +356,9 @@ test('refuses an SVG image that names a repository that is not public', () => {
         'github.com/example/<tspan>example-<![CDATA[authority]]></tspan><!-- x -->-connector',
         'git clone https://github.com:443/example/example-authority-connector',
         'Source</text><text>github.com/example/example-authority-connector',
+        'github.com/example/<desc/>example-authority-connector',
+        'github.com/example/<s:tspan xmlns:s="http://www.w3.org/2000/svg">example-</s:tspan>' +
+            'authority-connector',
     ]) {
         assertRefused(() => render({'img/a.svg': svg(text)}, connector), 'img/a.svg: ', 'not public');
     }

@@ -27,29 +27,25 @@ export function svgProblem(content) {
     }
 }
 
-/** Elements whose text continues the line of the element around them. */
-const INLINE_TEXT = new Set(['tspan', 'textPath', 'a']);
-
 /**
  * Read the text and attribute values of a valid SVG, with references decoded.
- * Text split across elements, such as `<tspan>`, is joined as it reads in the image.
+ * The text comes twice: joined across elements, as `<tspan>` reads in the image, and split at
+ * every element, as separate `<text>` elements read. An address that either reading holds is found.
  * @param {Buffer} content
  * @returns {string}
  */
 export function svgText(content) {
     const parser = sax.parser(true);
-    let text = '';
+    const parts = [];
     const values = [];
-    parser.ontext = parser.oncdata = (part) => {
-        text += part;
-    };
-    parser.onopentag = ({name, attributes}) => {
-        // Text in another element is drawn apart, so it cannot run into an address.
-        if (!INLINE_TEXT.has(name)) text += '\n';
+    parser.ontext = parser.oncdata = (part) => parts.push(part);
+    parser.onopentag = ({attributes}) => {
+        parts.push('\n');
         values.push(...Object.values(attributes));
     };
     parser.write(content.toString('utf8')).close();
-    return [text, ...values].join('\n');
+    const split = parts.join('');
+    return [split.replaceAll('\n', ''), split, ...values].join('\n');
 }
 
 function checkSvg(text) {
