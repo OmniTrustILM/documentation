@@ -271,13 +271,7 @@ function toConnector(products) {
         tombstone: entry.tombstone === true,
         version: manifest.version,
         repository: publicRepository({onRequest, source: manifest.source}),
-        hiddenRepositories: [
-            ...new Set(
-                manifests
-                    .filter(({source}) => publicRepository({onRequest, source}) === null)
-                    .map(({source}) => source.repository),
-            ),
-        ],
+        hiddenRepositories: hiddenRepositories(onRequest, manifests),
         manifest,
         compatibility: correctedCompatibility(manifest, advisories),
         releases: newestFirst.map((release) => ({
@@ -302,6 +296,18 @@ function withoutPrivateRepositories(reason, products) {
         (text, address) => text.replaceAll(address, 'the source repository'),
         reason,
     );
+}
+
+/** A repository that a release publishes is public, also where another release kept it private. */
+function hiddenRepositories(onRequest, manifests) {
+    const key = (repository) =>
+        `${new URL(repository).host}/${repositoryName(repository)}`.toLowerCase();
+    const isPublic = ({source}) => publicRepository({onRequest, source}) !== null;
+    const published = new Set(manifests.filter(isPublic).map(({source}) => key(source.repository)));
+    const hidden = manifests
+        .filter((manifest) => !isPublic(manifest))
+        .map(({source}) => source.repository);
+    return [...new Set(hidden.filter((repository) => !published.has(key(repository))))];
 }
 
 function checkVersions(manifests, advisories) {

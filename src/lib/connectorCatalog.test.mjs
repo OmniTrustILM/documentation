@@ -281,6 +281,21 @@ test('does not quote the repository of a private connector in a failure', (t) =>
     assert.equal(failure.reason, 'the source repository is not a semantic version');
 });
 
+test('does not hide a repository that a newer release publishes', (t) => {
+    const dir = copyCatalog(t, 'public');
+    let older;
+    editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+        manifest.source.visibility = 'private';
+        const shown = manifest.source.repository;
+        manifest.source.repository = `${shown.replace('github.com', 'GitHub.com')}.git`;
+        older = manifest.source.repository;
+    });
+    const {repository, hiddenRepositories} = connector(AUTHORITY, readCatalogs([dir]));
+    assert.notEqual(repository, null);
+    assert.notEqual(older, repository);
+    assert.deepEqual(hiddenRepositories, []);
+});
+
 test('fails a connector whose releases are all yanked', (t) => {
     const dir = copyCatalog(t, 'public');
     editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {
