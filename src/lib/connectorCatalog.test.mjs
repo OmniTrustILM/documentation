@@ -12,7 +12,13 @@ import {
     releasePath,
     setSource,
 } from '../../test/support/connectorCatalogs.mjs';
-import {CatalogError, publicRepository, readCatalogs, repositoryName} from './connectorCatalog.mjs';
+import {
+    CatalogError,
+    publicRepository,
+    readCatalogs,
+    repositoryName,
+    withoutHiddenRepositories,
+} from './connectorCatalog.mjs';
 
 const AUTHORITY = 'example-authority-connector';
 const DISCOVERY = 'example-discovery-connector';
@@ -278,7 +284,31 @@ test('does not quote the repository of a private connector in a failure', (t) =>
         product(index, PRIVATE).releases[0].version = 'git.example.com/Example/example-private-connector';
     });
     const [failure] = readCatalogs([dir]).failures;
-    assert.equal(failure.reason, 'the source repository is not a semantic version');
+    assert.equal(failure.reason, 'git.example.com/<repository> is not a semantic version');
+});
+
+test('hides the repositories that are not public from the pages of every connector', () => {
+    const repository = 'https://git.example.com/example/example-private-connector';
+    assert.ok(connector(AUTHORITY).hiddenRepositories.includes(repository));
+    const {hiddenRepositories} = connector(PRIVATE);
+    assert.deepEqual(connector(AUTHORITY).hiddenRepositories, hiddenRepositories);
+});
+
+test('removes a hidden repository from a message, also when it is encoded', () => {
+    const hidden = ['https://git.example.com/Secret-Owner/secret-name.git'];
+    const redact = (message) => withoutHiddenRepositories(message, hidden);
+    assert.equal(
+        redact('see git.example.com:secret-owner/Secret-Name'),
+        'see git.example.com:<repository>',
+    );
+    for (const encoded of [
+        'secret-owner/secret%2Dname',
+        '&#115;ecret-owner/secret-name',
+        'secret&hyphen;owner/secretname',
+    ]) {
+        assert.equal(redact(`see ${encoded}`), 'the reason names a repository that is not public');
+    }
+    assert.equal(redact('see other-owner/secret'), 'see other-owner/secret');
 });
 
 test('does not hide a repository that a newer release publishes', (t) => {

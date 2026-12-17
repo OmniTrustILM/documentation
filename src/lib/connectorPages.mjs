@@ -9,7 +9,7 @@ import {directive} from 'micromark-extension-directive';
 import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
-import {namesHiddenRepository} from './connectorCatalog.mjs';
+import {namesHiddenRepository, percentDecoded} from './connectorCatalog.mjs';
 import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
@@ -429,13 +429,8 @@ function renderPage(connector, page, names) {
  */
 function checkRepositoryLinks(connector, file, text) {
     if (namesHiddenRepository(text, connector)) {
-        throw new PageError(`${file}: names the source repository, which is not public`);
+        throw new PageError(`${file}: names a repository that is not public`);
     }
-}
-
-/** Each ASCII percent escape decoded, which no malformed escape elsewhere can stop as `decodeURIComponent` would. */
-function percentDecoded(value) {
-    return value.replaceAll(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
 }
 
 /** An SVG as it is and as the parser reads it, with percent escapes decoded too. */

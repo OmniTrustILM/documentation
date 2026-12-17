@@ -13,7 +13,11 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual, parseArgs} from 'node:util';
-import {namesHiddenRepository, readCatalogs, repositoryName} from '../src/lib/connectorCatalog.mjs';
+import {
+    namesHiddenRepository,
+    readCatalogs,
+    withoutHiddenRepositories,
+} from '../src/lib/connectorCatalog.mjs';
 import {connectorListPage, currentVersionsPage} from '../src/lib/connectorLists.mjs';
 import {
     CONNECTOR_PAGES,
@@ -117,8 +121,9 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
 function checkLists(texts, connectors) {
     for (const [file, text] of texts) {
         const published = publishedText(text);
-        const named = connectors.find((connector) => namesHiddenRepository(published, connector));
-        if (named) throw new Error(`${file}: would name the source repository of ${named.id}, which is not public`);
+        if (connectors.some((connector) => namesHiddenRepository(published, connector))) {
+            throw new Error(`${file}: would name a repository that is not public`);
+        }
     }
 }
 
@@ -264,13 +269,10 @@ function failure(id, reason) {
 
 /** The output is public, so it must not name a repository that the site does not show. */
 function failureReason(error, {repository, hiddenRepositories}, env) {
-    const reason = printable(error.message, env);
-    const withoutUrls =
-        repository === null ? reason.replace(/https?:\/\/[^\s'"]+/gi, '<url>') : reason;
-    return hiddenRepositories.reduce((text, hidden) => {
-        const name = new RegExp(RegExp.escape(repositoryName(hidden)), 'gi');
-        return text.replace(name, '<repository>');
-    }, withoutUrls);
+    const {message} = error;
+    const reason =
+        repository === null ? message.replace(/https?:\/\/[^\s'"]+/gi, '<url>') : message;
+    return printable(withoutHiddenRepositories(reason, hiddenRepositories), env);
 }
 
 /** One line without the token. GitHub Actions reads `##[` as a command anywhere in a line. */

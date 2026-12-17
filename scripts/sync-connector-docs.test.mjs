@@ -428,6 +428,15 @@ test('does not name a private connector by a name that gives its repository away
     assert.match(site.page(LEGACY, 'deployment.md'), new RegExp(`use ${PRIVATE} instead\\.`));
 });
 
+test('refuses a page that names the private repository of another connector', (t) => {
+    const site = setUp(t, [AUTHORITY, PRIVATE]);
+    site.publish(AUTHORITY, {'docs/site/guide.md': `Built like ${sourceAddress(site)}.\n`});
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 2);
+    const failure = `failed ${AUTHORITY}: guide.md: names a repository that is not public`;
+    assert.ok(output.includes(failure), output.join('\n'));
+});
+
 test('stops when a list would name the repository of a private connector', (t) => {
     const site = setUp(t, [PRIVATE]);
     const address = sourceAddress(site);
@@ -436,7 +445,7 @@ test('stops when a list would name the repository of a private connector', (t) =
     });
     const {exitCode, output} = site.run();
     assert.equal(exitCode, 1);
-    assert.match(output.join('\n'), /would name the source repository of example-private-connector/);
+    assert.match(output.join('\n'), /would name a repository that is not public/);
     assert.deepEqual(site.state(), []);
 });
 

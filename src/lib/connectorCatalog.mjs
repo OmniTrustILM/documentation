@@ -43,8 +43,8 @@ class ConnectorError extends Error {}
  * @property {string} version version of the shown release
  * @property {string | null} repository source repository URL of the shown release, null when it
  *     must not be shown
- * @property {string[]} hiddenRepositories source repository URLs of the releases that must not be
- *     shown, which the site must not name either
+ * @property {string[]} hiddenRepositories source repository URLs of every catalog that the site
+ *     must not show or name, on any page
  * @property {any} manifest manifest of the shown release, as published
  * @property {any} compatibility compatibility of the shown release with the advisories applied
  * @property {Release[]} releases every release, newest first
@@ -67,6 +67,7 @@ export function readCatalogs(dirs) {
     if (repeated !== undefined) throw new CatalogError(`catalog ${repeated} is given twice`);
 
     const products = Map.groupBy(catalogs.flatMap((c) => c.products), (p) => p.entry.id);
+    const hiddenSources = hiddenRepositories(catalogs.flatMap((c) => c.products));
     const result = {connectors: [], hidden: [], failures: []};
     for (const id of [...products.keys()].sort((a, b) => (a < b ? -1 : 1))) {
         // Checked before anything can fail, so that a failure never names such a connector.
@@ -76,12 +77,13 @@ export function readCatalogs(dirs) {
             continue;
         }
         try {
-            const connector = toConnector(products.get(id));
+            const connector = {...toConnector(products.get(id)), hiddenRepositories: hiddenSources};
             if (isDocumented(connector.manifest)) result.connectors.push(connector);
             else result.hidden.push({id});
         } catch (error) {
             if (!(error instanceof ConnectorError)) throw error;
-            result.failures.push({id, reason: withoutPrivateRepositories(error.message, products.get(id))});
+            const reason = withoutHiddenRepositories(error.message, hiddenSources);
+            result.failures.push({id, reason});
         }
     }
     // The pages of other connectors must not name a hidden one either.
@@ -271,7 +273,6 @@ function toConnector(products) {
         tombstone: entry.tombstone === true,
         version: manifest.version,
         repository: publicRepository({onRequest, source: manifest.source}),
-        hiddenRepositories: hiddenRepositories(onRequest, manifests),
         manifest,
         compatibility: correctedCompatibility(manifest, advisories),
         releases: newestFirst.map((release) => ({
@@ -285,29 +286,64 @@ function toConnector(products) {
     };
 }
 
-/** A failure is printed in public logs and pull requests, so it must not quote a repository that is not public. */
-function withoutPrivateRepositories(reason, products) {
-    const addresses = products.flatMap(({onRequest, manifests}) =>
-        manifests
-            .filter(({source}) => publicRepository({onRequest, source}) === null)
-            .map(({source}) => repositoryAddress(source.repository)),
-    );
-    return addresses.reduce(
-        (text, address) => text.replaceAll(address, 'the source repository'),
-        reason,
-    );
-}
-
-/** A repository that a release publishes is public, also where another release kept it private. */
-function hiddenRepositories(onRequest, manifests) {
+/**
+ * A repository that a release publishes is public, also where another release kept it private.
+ * @param {Array<{onRequest: boolean, manifests: any[]}>} products
+ * @returns {string[]}
+ */
+function hiddenRepositories(products) {
     const key = (repository) =>
         `${new URL(repository).host}/${repositoryName(repository)}`.toLowerCase();
-    const isPublic = ({source}) => publicRepository({onRequest, source}) !== null;
-    const published = new Set(manifests.filter(isPublic).map(({source}) => key(source.repository)));
-    const hidden = manifests
-        .filter((manifest) => !isPublic(manifest))
-        .map(({source}) => source.repository);
+    const sources = products.flatMap(({onRequest, manifests}) =>
+        manifests.map(({source}) => ({
+            repository: source.repository,
+            isPublic: publicRepository({onRequest, source}) !== null,
+        })),
+    );
+    const published = new Set(sources.filter((s) => s.isPublic).map((s) => key(s.repository)));
+    const hidden = sources.filter((s) => !s.isPublic).map((s) => s.repository);
     return [...new Set(hidden.filter((repository) => !published.has(key(repository))))];
+}
+
+/**
+ * A message for public logs and pull requests: without the owner and name of a hidden repository,
+ * or, when it still names one in an encoded form, only a note that it does.
+ * @param {string} message
+ * @param {string[]} repositories hidden repository URLs
+ * @returns {string}
+ */
+export function withoutHiddenRepositories(message, repositories) {
+    const names = repositories.map(repositoryName);
+    const redacted = names.reduce(
+        (text, name) => text.replace(new RegExp(RegExp.escape(name), 'gi'), '<repository>'),
+        message,
+    );
+    const remaining = lettersAndDigits(redacted);
+    const encoded = names.some((name) => remaining.includes(lettersAndDigits(name)));
+    return encoded ? 'the reason names a repository that is not public' : redacted;
+}
+
+/** The letters and digits of a text, with percent escapes and character references decoded. */
+function lettersAndDigits(text) {
+    return percentDecoded(text)
+        .replaceAll(/&#(x?)([0-9a-f]+);?/gi, (reference, hex, code) =>
+            String.fromCodePoint(Math.min(Number.parseInt(code, hex ? 16 : 10), 0x10ffff)),
+        )
+        .replaceAll(/&[a-z]+;/gi, '')
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Each ASCII percent escape decoded, which no malformed escape elsewhere can stop as
+ * `decodeURIComponent` would.
+ * @param {string} value
+ * @returns {string}
+ */
+export function percentDecoded(value) {
+    return value.replaceAll(/%([0-7][0-9a-f])/gi, (_, code) =>
+        String.fromCodePoint(Number.parseInt(code, 16)),
+    );
 }
 
 function checkVersions(manifests, advisories) {
