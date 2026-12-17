@@ -65,6 +65,9 @@ const FILE_SEGMENT = /^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u;
 // Coding agents read these as instructions for the directory they are in.
 const AGENT_FILE = /^(?:claude(?:\.local)?|agents?|gemini|copilot-instructions)\.md$/i;
 const EXTERNAL_TARGET = /^(?:https?:\/\/|mailto:)/i;
+// An SVG has no document type declaration, so only these entities exist.
+const XML_ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'"};
+const XML_REFERENCE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
 const HEADING_COMMENT_ID = /^<!--\s*#(\S+)[\s\S]*-->$/;
 const SCHEME_OR_ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:|\/)/i;
 
@@ -195,6 +198,9 @@ export function renderPages(connector, {pages, images}, position, names) {
         ...folderCategories(pages),
         ...pages.map((page) => [page.path, renderPage(connector, page, names)]),
     ];
+    for (const [file, content] of images) {
+        if (path.posix.extname(file) === '.svg') checkRepositoryLinks(connector, file, svgText(content));
+    }
     return new Map([...texts.map(([file, text]) => [file, Buffer.from(text)]), ...images]);
 }
 
@@ -411,7 +417,7 @@ function plainText(node) {
 function renderPage(connector, page, names) {
     const edits = [...headingEdits(connector, page, names), ...markerEdits(connector, page)];
     const rendered = frontMatterBlock(connector, page) + applyEdits(page.body, edits);
-    checkRepositoryLinks(connector, page.path, rendered);
+    checkRepositoryLinks(connector, page.path, publishedText(rendered));
     return rendered;
 }
 
@@ -419,11 +425,11 @@ function renderPage(connector, page, names) {
  * Readers cannot open the repository of a connector on request, and its URL must stay private.
  * The whole page is checked, generated tables included, without the escapes of Markdown.
  */
-function checkRepositoryLinks({repository, manifest}, file, rendered) {
+function checkRepositoryLinks({repository, manifest}, file, text) {
     if (repository !== null) return;
     const url = new URL(manifest.source.repository);
     const address = `${url.host}/${repositoryName(url.href)}`.toLowerCase();
-    if (publishedText(rendered).toLowerCase().includes(address)) {
+    if (text.toLowerCase().includes(address)) {
         throw new PageError(`${file}: names the source repository, which is not public`);
     }
 }
@@ -431,6 +437,16 @@ function checkRepositoryLinks({repository, manifest}, file, rendered) {
 /** Each ASCII percent escape decoded, which no malformed escape elsewhere can stop as `decodeURIComponent` would. */
 function percentDecoded(value) {
     return value.replaceAll(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
+}
+
+/** An SVG as it is, with its character references decoded, and with percent escapes decoded too. */
+function svgText(content) {
+    const source = content.toString('utf8');
+    const decoded = source.replaceAll(XML_REFERENCE, (reference, decimal, hex, name) => {
+        if (name) return XML_ENTITIES[name];
+        return String.fromCodePoint(Math.min(Number.parseInt(decimal ?? hex, decimal ? 10 : 16), 0x10ffff));
+    });
+    return [source, decoded, percentDecoded(decoded)].join('\n');
 }
 
 /** The source without escapes, and the text and targets as Markdown decodes them. */

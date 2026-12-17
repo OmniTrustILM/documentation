@@ -321,6 +321,20 @@ test('copies images unchanged', () => {
     assert.ok(!rendered.has('img/_category_.json'));
 });
 
+test('refuses an SVG image that names a repository that is not public', () => {
+    const connector = {...CONNECTOR, repository: null};
+    const svg = (text) => `<svg xmlns="http://www.w3.org/2000/svg"><text>${text}</text></svg>`;
+    for (const text of [
+        'github.com/example/example-authority-connector',
+        'github&#46;com/example/example&#x2D;authority-connector',
+        'github.com&#x2f;example/example%2Dauthority-connector',
+    ]) {
+        assertRefused(() => render({'img/a.svg': svg(text)}, connector), 'img/a.svg: ', 'not public');
+    }
+    assert.doesNotThrow(() => render({'img/a.svg': svg('github.com/example/example-authority-connector')}));
+    assert.doesNotThrow(() => render({'img/a.svg': svg('&amp;&lt;&#65;')}, connector));
+});
+
 test('refuses an SVG image with a script and names the file', () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>';
     assertRefused(() => parsePages(pageSet({'img/a.svg': svg})), 'img/a.svg: ', 'the element script');
