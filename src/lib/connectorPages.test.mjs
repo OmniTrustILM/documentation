@@ -13,6 +13,7 @@ const CONNECTOR = {
     onRequest: false,
     version: '1.0.0',
     repository: 'https://github.com/example/example-authority-connector',
+    hiddenRepositories: [],
     manifest: {
         source: {repository: 'https://github.com/example/example-authority-connector'},
         docs: {path: 'docs/site'},
@@ -20,6 +21,11 @@ const CONNECTOR = {
     },
     compatibility: {platform: '^2.20.0'},
     releases: [],
+};
+const HIDDEN = {
+    ...CONNECTOR,
+    repository: null,
+    hiddenRepositories: [CONNECTOR.manifest.source.repository],
 };
 const NAMES = new Map([['example-new-connector', 'Example New Connector']]);
 const REQUIRED = ['overview.md', 'deployment.md', 'integration-guide.md'];
@@ -192,7 +198,7 @@ test('refuses a diagram', () => {
 });
 
 test('refuses the address of a repository that is not public', () => {
-    const connector = {...CONNECTOR, repository: null};
+    const connector = HIDDEN;
     const page = {'guide.md': '[x](https://GitHub.com/example/Example-Authority-Connector/issues)\n'};
     assertRefused(() => render(page, connector), 'guide.md: ', 'not public');
     const description = {'guide.md': '---\ndescription: github.com/example/example-authority-connector\n---\nx\n'};
@@ -212,9 +218,10 @@ test('refuses the address of a repository that is not public', () => {
     }
     const changes = [{type: 'fixed', summary: 'see github.com/example/example_authority-connector'}];
     const release = {version: '1.0.0', date: '2026-01-01', changes, repository: null};
+    // An older release from a repository that is not public, under a connector that is public now.
     const withChangelog = {
-        ...connector,
-        manifest: {...connector.manifest, source: {repository: 'https://github.com/example/example_authority-connector'}},
+        ...CONNECTOR,
+        hiddenRepositories: ['https://github.com/example/example_authority-connector'],
         releases: [release],
     };
     assertRefused(() => render({'guide.md': '<!-- ilm:changelog -->\n'}, withChangelog), 'guide.md: ', 'not public');
@@ -327,7 +334,7 @@ test('copies images unchanged', () => {
 });
 
 test('refuses an SVG image that names a repository that is not public', () => {
-    const connector = {...CONNECTOR, repository: null};
+    const connector = HIDDEN;
     const svg = (text) => `<svg xmlns="http://www.w3.org/2000/svg"><text>${text}</text></svg>`;
     for (const text of [
         'github.com/example/example-authority-connector',

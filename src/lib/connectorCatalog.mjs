@@ -43,6 +43,8 @@ class ConnectorError extends Error {}
  * @property {string} version version of the shown release
  * @property {string | null} repository source repository URL of the shown release, null when it
  *     must not be shown
+ * @property {string[]} hiddenRepositories source repository URLs of the releases that must not be
+ *     shown, which the site must not name either
  * @property {any} manifest manifest of the shown release, as published
  * @property {any} compatibility compatibility of the shown release with the advisories applied
  * @property {Release[]} releases every release, newest first
@@ -111,13 +113,13 @@ export function repositoryAddress(repository) {
 }
 
 /**
- * Whether a text names a repository.
+ * Whether a text names a repository of a connector that must not be shown.
  * @param {string} text
- * @param {string} repository URL
+ * @param {{hiddenRepositories: string[]}} connector
  * @returns {boolean}
  */
-export function namesRepository(text, repository) {
-    return repositoryAddress(repository).test(text);
+export function namesHiddenRepository(text, {hiddenRepositories}) {
+    return hiddenRepositories.some((repository) => repositoryAddress(repository).test(text));
 }
 
 /**
@@ -269,6 +271,13 @@ function toConnector(products) {
         tombstone: entry.tombstone === true,
         version: manifest.version,
         repository: publicRepository({onRequest, source: manifest.source}),
+        hiddenRepositories: [
+            ...new Set(
+                manifests
+                    .filter(({source}) => publicRepository({onRequest, source}) === null)
+                    .map(({source}) => source.repository),
+            ),
+        ],
         manifest,
         compatibility: correctedCompatibility(manifest, advisories),
         releases: newestFirst.map((release) => ({

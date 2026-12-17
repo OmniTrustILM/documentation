@@ -9,7 +9,7 @@ import {directive} from 'micromark-extension-directive';
 import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
-import {namesRepository} from './connectorCatalog.mjs';
+import {namesHiddenRepository} from './connectorCatalog.mjs';
 import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
@@ -424,12 +424,11 @@ function renderPage(connector, page, names) {
 }
 
 /**
- * Readers cannot open the repository of a connector on request, and its URL must stay private.
+ * Readers cannot open a repository that is not public, of any release, and its URL must stay private.
  * The whole page is checked, generated tables included, without the escapes of Markdown.
  */
-function checkRepositoryLinks({repository, manifest}, file, text) {
-    if (repository !== null) return;
-    if (namesRepository(text, manifest.source.repository)) {
+function checkRepositoryLinks(connector, file, text) {
+    if (namesHiddenRepository(text, connector)) {
         throw new PageError(`${file}: names the source repository, which is not public`);
     }
 }

@@ -204,11 +204,16 @@ test('gives a repository only for a public source in a public catalog', () => {
 
 test('decides the repository of each release on its own', (t) => {
     const dir = copyCatalog(t, 'public');
+    let older;
     editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
         manifest.source.visibility = 'private';
+        manifest.source.repository = 'https://github.com/example/example-authority-connector-old';
+        older = manifest.source.repository;
     });
-    const {releases} = connector(AUTHORITY, readCatalogs([dir]));
+    const {releases, repository, hiddenRepositories} = connector(AUTHORITY, readCatalogs([dir]));
     assert.deepEqual(releases.map((r) => r.repository === null), [false, false, true]);
+    assert.notEqual(repository, null);
+    assert.deepEqual(hiddenRepositories, [older]);
 });
 
 test('hides a connector whose documentation visibility is not clearly public', (t) => {
