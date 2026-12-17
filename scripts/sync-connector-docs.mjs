@@ -263,13 +263,14 @@ function failure(id, reason) {
 }
 
 /** The output is public, so it must not name a repository that the site does not show. */
-function failureReason(error, {repository, manifest}, env) {
+function failureReason(error, {repository, hiddenRepositories}, env) {
     const reason = printable(error.message, env);
-    if (repository !== null) return reason;
-    const name = repositoryName(manifest.source.repository);
-    return reason
-        .replace(/https?:\/\/[^\s'"]+/gi, '<url>')
-        .replace(new RegExp(RegExp.escape(name), 'gi'), '<repository>');
+    const withoutUrls =
+        repository === null ? reason.replace(/https?:\/\/[^\s'"]+/gi, '<url>') : reason;
+    return hiddenRepositories.reduce((text, hidden) => {
+        const name = new RegExp(RegExp.escape(repositoryName(hidden)), 'gi');
+        return text.replace(name, '<repository>');
+    }, withoutUrls);
 }
 
 /** One line without the token. GitHub Actions reads `##[` as a command anywhere in a line. */

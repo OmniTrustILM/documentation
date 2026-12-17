@@ -440,6 +440,20 @@ test('stops when a list would name the repository of a private connector', (t) =
     assert.deepEqual(site.state(), []);
 });
 
+test('does not name the private repository of an older release in a failure', (t) => {
+    const site = setUp(t, [AUTHORITY]);
+    editRecord(site.catalogs.public, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+        manifest.source.visibility = 'private';
+        manifest.source.repository = 'https://github.com/secret-owner/secret-name';
+    });
+    const page = '[x](//github.com/Secret-Owner/secret-name/wiki)\n';
+    site.publish(AUTHORITY, {'docs/site/overview.md': page});
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 2);
+    assert.doesNotMatch(output.join('\n'), /secret-owner|secret-name/i);
+    assert.match(output[0], /"\/\/github\.com\/<repository>\/wiki" is not allowed$/);
+});
+
 test('names the repository of a public connector in a failure', (t) => {
     const site = setUp(t, [AUTHORITY]);
     site.point(AUTHORITY, {repository: 'https://127.0.0.1:1/example/name', commit: 'b'.repeat(40)});
