@@ -94,6 +94,7 @@ jobs:
           APP_SLUG: ${{ steps.writer.outputs.app-slug }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ steps.writer.outputs.token }}
+          SYNC_CODE: ${{ steps.sync.outputs.code }}
         run: |
           branch=sync/connector-docs
           title="Update connector documentation"
@@ -102,9 +103,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "No page changed."
             # An open pull request could still publish what the catalogs withdrew since.
-            if [ -n "$number" ]; then
+            # After a failed connector it is kept: its update may only be missing for this run.
+            if [ -n "$number" ] && [ "$SYNC_CODE" = 0 ]; then
               gh api --silent --method PATCH "repos/$GH_REPO/pulls/$number" -f state=closed
               echo "Closed pull request $number."
+            elif [ -n "$number" ]; then
+              echo "Kept pull request $number, because a connector failed."
             fi
             exit 0
           fi
