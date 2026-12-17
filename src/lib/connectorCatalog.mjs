@@ -110,7 +110,7 @@ export function publicRepository({onRequest, source}) {
  * @returns {RegExp}
  */
 export function repositoryAddress(repository) {
-    const {hostname, port} = new URL(repository);
+    const {hostname, port} = repositoryHost(repository);
     const name = readableName(repository);
     const address = port ? `:${port}/` : '(?::443|:22)?[/:]';
     // The host starts there or after a dot: `mygit.com` is another host, `www.git.com` is not.
@@ -149,6 +149,12 @@ export function resolvedUrl(value) {
     if (!URL.canParse(value)) return '';
     const {host, pathname} = new URL(value);
     return percentDecoded(`${host}${pathname}`);
+}
+
+/** Host name and port of a repository, without the dot of a fully qualified name. */
+function repositoryHost(repository) {
+    const {hostname, port} = new URL(repository);
+    return {hostname: hostname.replace(/\.$/, ''), port};
 }
 
 /** The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not. */
@@ -329,8 +335,10 @@ function toConnector(products) {
  * @returns {string[]}
  */
 function hiddenRepositories(products) {
-    const key = (repository) =>
-        `${new URL(repository).host}/${readableName(repository)}`.toLowerCase();
+    const key = (repository) => {
+        const {hostname, port} = repositoryHost(repository);
+        return `${hostname}:${port}/${readableName(repository)}`.toLowerCase();
+    };
     const sources = products.flatMap(({onRequest, manifests}) =>
         manifests.map(({source}) => ({
             repository: source.repository,

@@ -327,7 +327,7 @@ test('does not hide a repository that a newer release publishes', (t) => {
     editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
         manifest.source.visibility = 'private';
         const shown = manifest.source.repository;
-        manifest.source.repository = `${shown.replace('github.com', 'GitHub.com')}.git`;
+        manifest.source.repository = `${shown.replace('github.com', 'GitHub.com.')}.git`;
         older = manifest.source.repository;
     });
     const {repository, hiddenRepositories} = connector(AUTHORITY, readCatalogs([dir]));
