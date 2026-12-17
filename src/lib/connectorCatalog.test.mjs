@@ -516,6 +516,16 @@ test('stops on an index with an unexpected value', (t) => {
     }
 });
 
+test('does not print the value of a record that does not match the index', (t) => {
+    // The value is not checked yet, so it may name a repository that is not public.
+    const dir = copyCatalog(t, 'public');
+    editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+        manifest.version = 'https://git.example.com/secret-owner/secret-name';
+    });
+    assertStops(dir, /version does not match 1\.0\.0 in the index$/);
+    assert.throws(() => readCatalogs([dir]), (error) => !error.message.includes('secret'));
+});
+
 test('stops when a listed file was changed, or is missing', (t) => {
     const files = [
         'keys/catalog-2026.pub',

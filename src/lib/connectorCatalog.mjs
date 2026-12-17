@@ -281,7 +281,7 @@ function readProductRecord(dir, kind, entry, identity) {
     for (const [key, expected] of Object.entries(identity)) {
         if (record[key] !== expected) {
             throw new CatalogError(
-                `${entry.path}: ${key} ${record[key]} does not match ${expected} in the index`,
+                `${entry.path}: ${key} does not match ${expected} in the index`,
             );
         }
     }
