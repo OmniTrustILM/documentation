@@ -412,12 +412,19 @@ function checkRepositoryLinks({repository, manifest}, file, rendered) {
     }
 }
 
+/** Each ASCII percent escape decoded, which no malformed escape elsewhere can stop as `decodeURIComponent` would. */
+function percentDecoded(value) {
+    return value.replaceAll(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
+}
+
 /** The source without escapes, and the text and targets as Markdown decodes them. */
 function publishedText(rendered) {
     const tree = parseMarkdown(rendered);
     const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)];
     visit(tree, (node) => {
-        for (const key of ['url', 'title', 'alt']) if (typeof node[key] === 'string') parts.push(node[key]);
+        for (const key of ['url', 'title', 'alt']) {
+            if (typeof node[key] === 'string') parts.push(node[key], percentDecoded(node[key]));
+        }
     });
     return parts.join('\n');
 }
