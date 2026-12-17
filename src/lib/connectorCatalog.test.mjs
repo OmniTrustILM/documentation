@@ -606,9 +606,10 @@ test('does not repeat the credentials of a refused repository URL', (t) => {
 test('stops on a manifest that is not YAML', (t) => {
     const dir = copyCatalog(t, 'public');
     const file = releasePath(AUTHORITY, '1.0.0');
-    writeFileSync(path.join(dir, file), 'a: [');
+    // The message quotes nothing of the file, which may name a repository that is not public.
+    writeFileSync(path.join(dir, file), 'source: git.example.com/secret-owner/secret-name: [');
     refreshHashes(dir);
-    assertStops(dir, /cannot be read/);
+    assertStops(dir, /1\.0\.0\.yaml cannot be parsed at line 1, column \d+$/);
 });
 
 test('stops when the same catalog is given twice', (t) => {

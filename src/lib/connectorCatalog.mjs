@@ -288,12 +288,21 @@ function readProductRecord(dir, kind, entry, identity) {
     return record;
 }
 
+/** The messages name no value of the record: it may name a repository that is not public. */
 function parseRecord(file, kind, parser, read) {
-    const record = attempt(`${file} cannot be read`, () => parser(read()));
-    if (record?.apiVersion !== API_VERSION) {
-        throw new CatalogError(`${file}: unknown apiVersion ${record?.apiVersion}`);
+    const content = attempt(`${file} cannot be read`, read);
+    let record;
+    try {
+        record = parser(content);
+    } catch (error) {
+        const [position] = error.linePos ?? [];
+        const where = position ? ` at line ${position.line}, column ${position.col}` : '';
+        throw new CatalogError(`${file} cannot be parsed${where}`, {cause: error});
     }
-    if (record.kind !== kind) throw new CatalogError(`${file}: kind ${record.kind} is not ${kind}`);
+    if (record?.apiVersion !== API_VERSION) {
+        throw new CatalogError(`${file}: apiVersion is not ${API_VERSION}`);
+    }
+    if (record.kind !== kind) throw new CatalogError(`${file}: kind is not ${kind}`);
     return record;
 }
 
