@@ -336,6 +336,19 @@ test('does not hide a repository that a newer release publishes', (t) => {
     assert.deepEqual(hiddenRepositories, []);
 });
 
+test('keeps a repository hidden that only shares the host name of a public one', (t) => {
+    const dir = copyCatalog(t, 'public');
+    let older;
+    editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+        manifest.source.visibility = 'private';
+        const shown = manifest.source.repository;
+        manifest.source.repository = shown.replace('github.com', 'github.com:8443');
+        older = manifest.source.repository;
+    });
+    const {hiddenRepositories} = connector(AUTHORITY, readCatalogs([dir]));
+    assert.deepEqual(hiddenRepositories, [older]);
+});
+
 test('fails a connector whose releases are all yanked', (t) => {
     const dir = copyCatalog(t, 'public');
     editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {

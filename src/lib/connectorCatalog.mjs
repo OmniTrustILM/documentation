@@ -327,7 +327,7 @@ function toConnector(products) {
  */
 function hiddenRepositories(products) {
     const key = (repository) =>
-        `${new URL(repository).hostname}/${readableName(repository)}`.toLowerCase();
+        `${new URL(repository).host}/${readableName(repository)}`.toLowerCase();
     const sources = products.flatMap(({onRequest, manifests}) =>
         manifests.map(({source}) => ({
             repository: source.repository,
