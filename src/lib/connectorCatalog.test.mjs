@@ -203,7 +203,7 @@ test('takes the lifecycle of an older shown release from its own advisories', (t
     editRecord(dir, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
         delete manifest.descriptor.metadata.lifecycle;
     });
-    const failure = () => readCatalogs([dir]).failures;
+    const failure = () => readCatalogs([dir]).failures.map(({id, reason}) => ({id, reason}));
     assert.deepEqual(failure(), [
         {id: AUTHORITY, reason: 'release 1.1.0: the descriptor has no lifecycle'},
     ]);
@@ -429,6 +429,22 @@ test('exempts the image of a private catalog only on the pages of its connector'
     assert.ok(!connector(PRIVATE).hiddenPaths.includes(path));
 });
 
+test('exempts the images of a private connector on its kept pages when it fails', (t) => {
+    const dir = copyCatalog(t, 'private');
+    editIndex(dir, (index) => {
+        product(index, PRIVATE).releases[0].version = 'latest';
+    });
+    editRecord(dir, releasePath(PRIVATE, '1.0.0'), (manifest) => {
+        manifest.version = 'latest';
+    });
+    const failure = readCatalogs([dir]).failures.find(({id}) => id === PRIVATE);
+    assert.ok(failure, 'the connector fails');
+    assert.ok(!failure.hiddenPaths.includes('example/example-private-connector'));
+    assert.ok(failure.hiddenRepositories.includes(
+        'https://git.example.com/example/example-private-connector',
+    ));
+});
+
 test('keeps a repository hidden that only shares the host name of a public one', (t) => {
     const dir = copyCatalog(t, 'public');
     let older;
@@ -447,8 +463,10 @@ test('fails a connector whose releases are all yanked', (t) => {
     editRecord(dir, advisoryPath(AUTHORITY, 1), (advisory) => {
         advisory.affects = '*';
     });
-    const {failures} = readCatalogs([dir]);
-    assert.deepEqual(failures, [{id: AUTHORITY, reason: 'every release is yanked'}]);
+    const [failure, ...others] = readCatalogs([dir]).failures;
+    assert.deepEqual(others, []);
+    assert.equal(failure.id, AUTHORITY);
+    assert.equal(failure.reason, 'every release is yanked');
 });
 
 test('fails a connector with a version that is not semantic', (t) => {

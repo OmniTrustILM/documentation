@@ -102,7 +102,7 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ...failures.map(({id, reason}) => failure(id, reason)),
         ]
             .map((result) => {
-                const own = connectors.find(({id}) => id === result.id);
+                const own = [...connectors, ...failures].find(({id}) => id === result.id);
                 return keptOrWithdrawn(result, state, pagesDir, own ?? secrets);
             })
             .sort(byId);

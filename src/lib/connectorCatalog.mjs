@@ -58,7 +58,8 @@ class ConnectorError extends Error {}
  * @returns {{
  *     connectors: Connector[],
  *     hidden: Array<{id: string}>,
- *     failures: Array<{id: string, reason: string}>,
+ *     failures: Array<{id: string, reason: string, hiddenRepositories: string[],
+ *         hiddenPaths: string[]}>,
  *     hiddenRepositories: string[],
  *     hiddenPaths: string[],
  * }} each list sorted by id; the hidden repositories of all connectors as each connector has them
@@ -93,7 +94,11 @@ export function readCatalogs(dirs) {
         } catch (error) {
             if (!(error instanceof ConnectorError)) throw error;
             const reason = withoutHiddenRepositories(error.message, hiddenSources);
-            result.failures.push({id, reason});
+            // Its kept pages show the image of one of its releases.
+            const images = products.get(id).flatMap(({manifests}) =>
+                manifests.map((manifest) => shownImage({manifest})),
+            );
+            result.failures.push({id, reason, hiddenRepositories: hiddenSources, images});
         }
     }
     // The pages of other connectors must not name a hidden one either.
@@ -108,6 +113,11 @@ export function readCatalogs(dirs) {
     for (const connector of result.connectors) {
         const own = shownImage(connector);
         connector.hiddenPaths = result.hiddenPaths.filter((name) => !samePath(name, own));
+    }
+    for (const failure of result.failures) {
+        const {images} = failure;
+        delete failure.images;
+        failure.hiddenPaths = result.hiddenPaths.filter((n) => !images.some((p) => samePath(n, p)));
     }
     return result;
 }
