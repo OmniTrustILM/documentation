@@ -297,7 +297,8 @@ function parseRecord(file, kind, parser, read) {
     } catch (error) {
         const [position] = error.linePos ?? [];
         const where = position ? ` at line ${position.line}, column ${position.col}` : '';
-        throw new CatalogError(`${file} cannot be parsed${where}`, {cause: error});
+        // Without the parser's error as its cause: that one quotes the line.
+        throw new CatalogError(`${file} cannot be parsed${where}`);
     }
     if (record?.apiVersion !== API_VERSION) {
         throw new CatalogError(`${file}: apiVersion is not ${API_VERSION}`);

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {appendFileSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
+import {inspect} from 'node:util';
 import {
     advisoryPath,
     copyCatalog,
@@ -610,6 +611,8 @@ test('stops on a manifest that is not YAML', (t) => {
     writeFileSync(path.join(dir, file), 'source: git.example.com/secret-owner/secret-name: [');
     refreshHashes(dir);
     assertStops(dir, /1\.0\.0\.yaml cannot be parsed at line 1, column \d+$/);
+    // As a log shows the error, with its message and every cause.
+    assert.throws(() => readCatalogs([dir]), (error) => !inspect(error).includes('secret'));
 });
 
 test('stops when the same catalog is given twice', (t) => {
