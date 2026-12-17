@@ -11,7 +11,7 @@ Cryptography Provider v2 is the default interface between `Core` and a technolog
 Cryptography Provider v2 differs from [Cryptography Provider v1](./cryptography-provider.md) as follows:
 
 - **Stateless.** `Core` owns every token and token profile. Each request carries the context the connector needs.
-- **Capability-driven.** A connector declares asynchronous execution, key import and key export as capabilities. `Core` uses only what a connector declares.
+- **Capability-driven.** A connector declares asynchronous execution, key import and key export as capabilities. `Core` uses each of them only when a connector declares it.
 - **Synchronous or asynchronous.** A slow operation can be accepted and tracked to completion. The caller selects the mode on each request.
 
 ## Relationship to Cryptography Provider v1
@@ -37,7 +37,7 @@ A request about a token, a token profile or a key carries that context as attrib
 
 `Core` assembles the attributes from its own records on every call. It resolves referenced secrets and credentials as the system identity. The connector rebuilds its session to the technology from them.
 
-Key metadata is the connector's own description of a key. The connector returns it when it creates or imports the key. `Core` sends it back unchanged in every later request for that key. Key metadata must identify the key durably, across connector restarts and sessions.
+Key metadata is the connector's own description of a key. The connector returns it when it creates, imports or resolves the key. `Core` sends it back unchanged in every later request for that key. Key metadata must identify the key durably, across connector restarts and sessions.
 
 `Core` validates request attributes against the schemas the connector publishes. The connector receives attributes that already passed that validation. New connectors use [v3 attributes](../../../contributors/attributes/overview.md).
 
@@ -45,13 +45,16 @@ A v2 token is usable as soon as the connector reaches it. The token status repor
 
 ### Capabilities
 
-A connector declares optional behavior as feature flags on its `cryptography` interface, through the [Info interface](../common-interfaces/info-interface.md#feature-flags). The flags are opt-in and enforced. `Core` invokes a capability only when the connector declares it.
+A connector declares optional behavior as feature flags on its `cryptography` interface, through the [Info interface](../common-interfaces/info-interface.md#feature-flags). The flags in this table are opt-in and enforced. `Core` invokes a capability only when the connector declares it.
 
 | Capability   | Code           | What it enables                                                                                   |
 |--------------|----------------|---------------------------------------------------------------------------------------------------|
 | Asynchronous | `asynchronous` | The connector accepts asynchronous execution, with status and cancel endpoints for each such operation |
 | Key import   | `keyImport`    | The connector imports protected key material into a token                                          |
 | Key export   | `keyExport`    | The connector exports keys created or imported as exportable, as protected key material            |
+| Data digest signing | `dataDigestSigning` | The connector signs items that are already digests, sent with the `dataDigest` signature input mode |
+
+**`unlistableToken` opts out instead.** Every connector lists the keys on its tokens unless it declares `unlistableToken`. A connector declares it when its technology cannot enumerate keys. `Core` then refuses to list or onboard the keys of its tokens. It also refuses to remove them: a removed key could not come back. See [Key listing](#key-listing).
 
 ### What a connector publishes
 
@@ -100,6 +103,40 @@ Core --> Client: Key
 ### Destroy a key
 
 A destroy request identifies the key by its metadata and names the execution mode. A connector that accepted an asynchronous destruction refuses new cryptographic operations with that key.
+
+### Key listing
+
+Listing lets `Core` onboard keys that a token already holds, including keys created outside the platform. It has two operations:
+
+- **List keys** returns one page of the keys of the requested type on the token. Every key the connector counts appears once, on its page. A page holds exactly the page size until the listing ends.
+- **Resolve keys** takes handles a listing returned, each under an identifier the caller assigns. It answers each handle once: the key, or why the connector cannot offer it.
+
+Each entry carries a status and, optionally, a diagnostic for the operator. An available or refused entry carries the key. The other statuses say why the connector cannot offer the key: for example, the connector cannot address the key uniquely, operate its type or read it.
+
+An error about one key goes into that key's entry. Only a fault of the whole token fails the request.
+
+A key pair's entry carries its public key only when the token holds the public-key object. Without that object, the private key can still be onboarded alone. A connector that cannot operate the private key alone reports it as refused.
+
+**Key metadata from a resolution works like key metadata from creation.** `Core` sends it back unchanged in every later request for the key.
+
+A connector refuses a key type it does not list with `KEY_TYPE_NOT_LISTABLE`, on both operations.
+
+```plantuml
+@startuml
+autonumber
+skinparam topurl /api/
+Client -> Core [[core-key#tag/cryptographic-key-management/GET/v1/tokens/{tokenInstanceUuid}/tokenProfiles/{tokenProfileUuid}/tokenKeys]]: List keys in the key storage
+Core -> Connector [[connector-cryptography-provider-v2#tag/key-management-v2/POST/v2/cryptographyProvider/keys/list]]: List keys\n(token, profile, key type, page)
+Connector --> Core: Entries with status and keyMeta
+Core -> Core: Check each entry against the inventory
+Core --> Client: Keys with their onboarding status
+Client -> Core [[core-key#tag/cryptographic-key-management/POST/v1/tokens/{tokenInstanceUuid}/tokenProfiles/{tokenProfileUuid}/tokenKeys/onboard]]: Onboard keys\n(selected key handles, names, attributes)
+Core -> Connector [[connector-cryptography-provider-v2#tag/key-management-v2/POST/v2/cryptographyProvider/keys/resolve]]: Resolve keys\n(identifier and keyMeta of each)
+Connector --> Core: One result per identifier
+Core -> Core: Check each key again and store it
+Core --> Client: One result per selected key
+@enduml
+```
 
 ### Asynchronous operations
 
@@ -196,6 +233,7 @@ The connector answers errors as `application/problem+json`, following [Error Han
 | [`KEY_MATERIAL_MISMATCH`](/problems/connector/cryptography/KEY_MATERIAL_MISMATCH) | `422` | Import, export | The key is not the key type or algorithm the request declares |
 | [`KEY_NOT_EXPORTABLE`](/problems/connector/cryptography/KEY_NOT_EXPORTABLE) | `422` | Export | The key was not created or imported as exportable |
 | [`KEY_TYPE_NOT_EXPORTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_EXPORTABLE) | `422` | Export | The token does not release a key of that type or algorithm |
+| [`KEY_TYPE_NOT_LISTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_LISTABLE) | `422` | List, resolve | The connector cannot list keys of that type on the token |
 | [`PARAMETER_UNSUPPORTED`](/problems/connector/PARAMETER_UNSUPPORTED) | `422` | Sign, verify, encrypt, decrypt | The selected algorithm, or another parameter, is not supported by the key |
 | [`OPERATION_NOT_TRACKED`](/problems/connector/OPERATION_NOT_TRACKED) | `404` | Status, cancel, import result | The connector does not track the operation. For the import result: no import was ever accepted under the `keyImportId` |
 | [`OPERATION_PAST_POINT_OF_NO_RETURN`](/problems/connector/OPERATION_PAST_POINT_OF_NO_RETURN) | `422` | Cancel | The operation has already ended or can no longer be aborted |
@@ -220,6 +258,7 @@ The proxy preserves the HTTP status. `200 OK` and `202 Accepted` therefore mean 
 - **Tokens and token profiles live in the platform.** The token status shown is the one the connector reports.
 - **Key creation, destruction and signing always run synchronously.**
 - **Key import runs asynchronously** on a connector declaring `asynchronous`. `Core` polls the import until it ends. `Core` cancels it when the request timeout passes.
+- **Listing runs only when an operator asks.**
 - **An import whose requester never received the answer is settled later** through the import result. `Core` destroys the key the import left on the token. A key the connector refuses to destroy is registered deactivated in the inventory. An import `Core` cannot settle in time is logged as unresolved with its `keyReference`, which identifies its key on the token.
 
 ## For connector developers
@@ -228,7 +267,8 @@ The base contract covers:
 
 - the token endpoints: token attributes, token status, token profile attributes and key request types;
 - synchronous key creation and destruction, with the key creation attribute schema;
-- signing, verification, encryption, decryption and random data, each with its attribute schema.
+- signing, verification, encryption, decryption and random data, each with its attribute schema;
+- key listing and resolution, unless the connector declares `unlistableToken`.
 
 Each capability adds endpoints:
 

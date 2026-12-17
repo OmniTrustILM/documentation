@@ -26,6 +26,8 @@ For the full description of the serial-number generator — bit layout, clock-re
 
 ## Deletion protection
 
-A `Signing Profile` binds a number of other resources — such as its TSA signing certificate, the signature-formatting connector, and its `TSP Profile`. The [relationship diagram on the Signing Profile page](/docs/signing/signing-profile#relationships) shows those that apply to the currently available timestamping workflow. While any of these is still referenced, the platform **will not let it be deleted**, so a profile can never be left pointing at something that no longer exists.
+A `Signing Profile` binds a number of other resources — such as its TSA signing certificate, the signature-formatting connector, and its `TSP Profile`. The [relationship diagram on the Signing Profile page](/docs/signing/signing-profile#relationships) shows them. While any of these is still referenced, the platform **will not let it be deleted**, so a profile can never be left pointing at something that no longer exists.
 
 To retire one of these resources, first update or delete every Signing Profile (version) that references it, then delete the resource. To delete the Signing Profile itself, first make sure no TSP Profile names it as its default and no signing records exist against any of its versions.
+
+A timestamping Signing Profile can also be the timestamp source of content-signing profiles. Disabling the source is refused while the latest version of a content-signing profile names the source. Deleting the source is refused while any retained version names the source, and only deleting that content-signing profile releases an earlier version's hold. See [Timestamp source](/docs/signing/content-signing/configuration#timestamp-source).
