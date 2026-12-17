@@ -202,9 +202,16 @@ test('takes the lifecycle of an older shown release from its own advisories', (t
     editRecord(dir, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
         delete manifest.descriptor.metadata.lifecycle;
     });
-    const {failures} = readCatalogs([dir]);
-    assert.deepEqual(failures, [
+    const failure = () => readCatalogs([dir]).failures;
+    assert.deepEqual(failure(), [
         {id: AUTHORITY, reason: 'release 1.1.0: the descriptor has no lifecycle'},
+    ]);
+    editRecord(dir, advisoryPath(AUTHORITY, 2), (advisory) => {
+        advisory.affects = '1.1.0';
+        delete advisory.action.lifecycle;
+    });
+    assert.deepEqual(failure(), [
+        {id: AUTHORITY, reason: 'release 1.1.0: advisory 2 has no lifecycle'},
     ]);
 });
 

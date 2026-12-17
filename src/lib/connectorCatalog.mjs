@@ -475,7 +475,8 @@ function shownLifecycle(entry, manifest, newest, advisories) {
         .toSorted((a, b) => b.number - a.number);
     const source = advisory?.action ?? manifest.descriptor.metadata;
     if (typeof source?.lifecycle !== 'string') {
-        throw new ConnectorError(`release ${manifest.version}: the descriptor has no lifecycle`);
+        const record = advisory ? `advisory ${advisory.number}` : 'the descriptor';
+        throw new ConnectorError(`release ${manifest.version}: ${record} has no lifecycle`);
     }
     return {lifecycle: source.lifecycle, replacedBy: source.replacedBy ?? null};
 }
