@@ -393,6 +393,23 @@ test('refuses the owner and name of a repository that is not public, without a h
     }
 });
 
+test('refuses the addresses on which GitHub serves a repository that is not public', () => {
+    const path = 'example/example-authority-connector';
+    for (const address of [
+        `https://raw.githubusercontent.com/${path}/main/guide.md`,
+        `https://api.github.com/repos/${path}/contents/guide.md`,
+        `https://codeload.github.com/${path}/zip/main`,
+    ]) {
+        assertRefused(() => render({'guide.md': `<${address}>\n`}, HIDDEN), 'not public');
+    }
+    for (const address of [
+        `https://raw.githubusercontent.com/${path}-ng/main/guide.md`,
+        'https://api.github.com/repos/example/other',
+    ]) {
+        assert.doesNotThrow(() => render({'guide.md': `<${address}>\n`}, HIDDEN), address);
+    }
+});
+
 test('refuses a file whose path names a repository that is not public', () => {
     const folder = 'github.com/example/example-authority-connector';
     const refuse = (files) =>

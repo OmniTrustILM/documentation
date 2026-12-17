@@ -72,13 +72,12 @@ export function readCatalogs(dirs) {
 
     const products = Map.groupBy(catalogs.flatMap((c) => c.products), (p) => p.entry.id);
     const hiddenSources = hiddenRepositories(catalogs.flatMap((c) => c.products));
-    const hiddenNames = hiddenPaths(catalogs.flatMap((c) => c.products), hiddenSources);
     const result = {
         connectors: [],
         hidden: [],
         failures: [],
         hiddenRepositories: hiddenSources,
-        hiddenPaths: hiddenNames,
+        hiddenPaths: [],
     };
     for (const id of [...products.keys()].sort((a, b) => (a < b ? -1 : 1))) {
         // Checked before anything can fail, so that a failure never names such a connector.
@@ -88,11 +87,7 @@ export function readCatalogs(dirs) {
             continue;
         }
         try {
-            const connector = {
-                ...toConnector(products.get(id)),
-                hiddenRepositories: hiddenSources,
-                hiddenPaths: hiddenNames,
-            };
+            const connector = {...toConnector(products.get(id)), hiddenRepositories: hiddenSources};
             if (isDocumented(connector.manifest)) result.connectors.push(connector);
             else result.hidden.push({id});
         } catch (error) {
@@ -105,6 +100,9 @@ export function readCatalogs(dirs) {
     for (const connector of result.connectors) {
         if (result.hidden.some(({id}) => id === connector.replacedBy)) connector.replacedBy = null;
     }
+    const allProducts = catalogs.flatMap((c) => c.products);
+    result.hiddenPaths = hiddenPaths(allProducts, hiddenSources, result.connectors);
+    for (const connector of result.connectors) connector.hiddenPaths = result.hiddenPaths;
     return result;
 }
 
@@ -128,11 +126,23 @@ export function repositoryAddress(repository) {
     const {hostname, port} = repositoryHost(repository);
     const name = readableName(repository);
     const address = port ? `:${port}/` : '(?::443|:22)?[/:]';
+    const aliases = hostname === 'github.com' && !port ? GITHUB_CONTENT : [];
     // The host starts there or after a dot: `mygit.com` is another host, `www.git.com` is not.
     // It may end in the dot of a fully qualified name, `git.com.`.
-    const host = String.raw`(?<![\w-])${RegExp.escape(hostname)}\.?`;
-    return new RegExp(`${host}${address}${namePattern(name)}`, 'gi');
+    const named = (host) => `${RegExp.escape(host)}\\.?`;
+    const hosts = [
+        `${named(hostname)}${address}`,
+        ...aliases.map(([host, path]) => `${named(host)}(?::443)?${RegExp.escape(path)}/`),
+    ];
+    return new RegExp(String.raw`(?<![\w-])(?:${hosts.join('|')})${namePattern(name)}`, 'gi');
 }
+
+/** Where GitHub also serves the content of a repository: a host, and a path before its owner. */
+const GITHUB_CONTENT = [
+    ['raw.githubusercontent.com', ''],
+    ['codeload.github.com', ''],
+    ['api.github.com', '/repos'],
+];
 
 /**
  * Whether a text names a repository of a connector that must not be shown.
@@ -334,8 +344,7 @@ function toConnector(products) {
         onRequest,
         name: entry.name,
         support: entry.support,
-        lifecycle: entry.lifecycle,
-        replacedBy: entry.replacedBy ?? null,
+        ...shownLifecycle(entry, manifest, newestFirst[0], advisories),
         tombstone: entry.tombstone === true,
         version: manifest.version,
         repository: publicRepository({onRequest, source: manifest.source}),
@@ -353,22 +362,18 @@ function toConnector(products) {
 }
 
 /**
- * Owner and name of each hidden repository, unless a public repository or an image shows that
- * path anyway: then naming it gives nothing away.
+ * Owner and name of each hidden repository, unless a public repository or the image that the site
+ * shows for a connector shows that path anyway: then naming it gives nothing away.
  */
-function hiddenPaths(products, hidden) {
-    const manifests = products.flatMap(({onRequest, manifests}) =>
-        manifests.map((manifest) => ({onRequest, ...manifest})),
+function hiddenPaths(products, hidden, connectors) {
+    const repositories = products.flatMap(({onRequest, manifests}) =>
+        manifests.map(({source}) => publicRepository({onRequest, source})),
     );
-    const shown = new Set(
-        manifests.flatMap(({onRequest, source, artifacts}) => {
-            const images = [artifacts?.image, ...(artifacts?.companionImages ?? [])];
-            return [
-                publicRepository({onRequest, source}) && readableName(source.repository),
-                ...images.map((image) => image && imagePath(image.ref)),
-            ];
-        }).filter(Boolean).map((path) => path.toLowerCase()),
-    );
+    const images = connectors.map(({manifest}) => manifest.artifacts?.image?.ref);
+    const shown = new Set([
+        ...repositories.filter(Boolean).map(readableName),
+        ...images.filter(Boolean).map(imagePath),
+    ].map((path) => path.toLowerCase()));
     return [...new Set(hidden.map(readableName))].filter((name) => !shown.has(name.toLowerCase()));
 }
 
@@ -457,6 +462,22 @@ function checkVersions(manifests, advisories) {
 }
 
 /** The catalog separates the comparators of a range with commas, `semver` with spaces. */
+/**
+ * The index gives the lifecycle of the newest release. An older release that is shown has its own,
+ * from its descriptor and the lifecycle advisories that affect it, unless the product is retired.
+ */
+function shownLifecycle(entry, manifest, newest, advisories) {
+    if (manifest === newest || entry.lifecycle === 'retired') {
+        return {lifecycle: entry.lifecycle, replacedBy: entry.replacedBy ?? null};
+    }
+    const [advisory] = advisories
+        .filter(({action}) => action.type === 'lifecycle')
+        .filter((a) => affects(a, manifest.version))
+        .toSorted((a, b) => b.number - a.number);
+    const {lifecycle, replacedBy} = advisory?.action ?? manifest.descriptor.metadata;
+    return {lifecycle, replacedBy: replacedBy ?? null};
+}
+
 function nodeRange(advisory) {
     return advisory.affects.replaceAll(',', ' ').trim();
 }

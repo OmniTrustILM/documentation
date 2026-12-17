@@ -171,6 +171,31 @@ test('takes name, lifecycle, successor and tombstone from the index', () => {
     assert.equal(retired.support, 'official');
 });
 
+test('takes the lifecycle of an older shown release from its own advisories', (t) => {
+    const dir = copyCatalog(t, 'public');
+    // 1.1.0 is shown, as 1.2.0 is yanked.
+    editRecord(dir, advisoryPath(AUTHORITY, 2), (advisory) => {
+        advisory.affects = '1.1.0';
+        advisory.action = {type: 'lifecycle', lifecycle: 'maintenance'};
+    });
+    const lifecycle = (affects, fromIndex = 'active') => {
+        editRecord(dir, advisoryPath(AUTHORITY, 3), (advisory) => {
+            advisory.affects = affects;
+            advisory.action = {type: 'lifecycle', lifecycle: 'deprecated', replacedBy: DISCOVERY};
+        });
+        editIndex(dir, (index) => {
+            index.products.find(({id}) => id === AUTHORITY).lifecycle = fromIndex;
+        });
+        const {lifecycle: state, replacedBy} = connector(AUTHORITY, readCatalogs([dir]));
+        return [state, replacedBy];
+    };
+    // The highest-numbered advisory that affects the release wins.
+    assert.deepEqual(lifecycle('1.1.0'), ['deprecated', DISCOVERY]);
+    assert.deepEqual(lifecycle('1.2.0'), ['maintenance', null]);
+    // A retired product is retired in every release.
+    assert.deepEqual(lifecycle('1.1.0', 'retired'), ['retired', null]);
+});
+
 test('keeps the capabilities and the deployment of the descriptor', () => {
     const capabilities = (id) => connector(id).manifest.descriptor.spec.capabilities;
     assert.deepEqual(Object.keys(capabilities(DISCOVERY)), ['v1']);
@@ -345,12 +370,18 @@ test('does not hide a repository that a newer release publishes', (t) => {
 
 test('names the path of a hidden repository unless a public repository or image shows it', (t) => {
     const dir = copyCatalog(t, 'public');
-    const hide = (repository, image) =>
+    // 1.1.0 is shown, as 1.2.0 is yanked; 1.0.0 is not shown.
+    const image = (version, ref) =>
+        editRecord(dir, releasePath(AUTHORITY, version), (manifest) => {
+            manifest.artifacts.image.ref = ref;
+        });
+    const hide = (repository, ref) => {
         editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
             manifest.source.visibility = 'private';
             manifest.source.repository = repository;
-            manifest.artifacts.image.ref = image;
         });
+        image('1.1.0', ref);
+    };
     const old = 'https://git.example.com/example/example-old-connector';
     hide(old, 'registry.example.com/example/a');
     const paths = () => connector(AUTHORITY, readCatalogs([dir])).hiddenPaths;
@@ -360,6 +391,10 @@ test('names the path of a hidden repository unless a public repository or image 
     hide(old, 'example/example-old-connector');
     assert.deepEqual(paths(), []);
     hide(old, 'registry/example/example-old-connector');
+    assert.deepEqual(paths(), ['example/example-old-connector']);
+    // The site does not show the image of a release that it does not show.
+    hide(old, 'registry.example.com/example/a');
+    image('1.0.0', 'registry.example.com/example/example-old-connector');
     assert.deepEqual(paths(), ['example/example-old-connector']);
     const shown = connector(AUTHORITY, readCatalogs([dir])).repository;
     hide(shown.replace('github.com', 'git.example.com'), 'registry.example.com/example/a');
