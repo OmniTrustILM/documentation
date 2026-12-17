@@ -344,11 +344,16 @@ test('names the path of a hidden repository unless a public repository or image 
             manifest.source.repository = repository;
             manifest.artifacts.image.ref = image;
         });
-    hide('https://git.example.com/example/example-old-connector', 'registry.example.com/example/a');
+    const old = 'https://git.example.com/example/example-old-connector';
+    hide(old, 'registry.example.com/example/a');
     const paths = () => connector(AUTHORITY, readCatalogs([dir])).hiddenPaths;
     assert.deepEqual(paths(), ['example/example-old-connector']);
-    hide('https://git.example.com/example/example-old-connector', 'Example/Example-Old-Connector');
+    hide(old, 'registry.example.com:5000/example/example-old-connector');
     assert.deepEqual(paths(), []);
+    hide(old, 'example/example-old-connector');
+    assert.deepEqual(paths(), []);
+    hide(old, 'registry/example/example-old-connector');
+    assert.deepEqual(paths(), ['example/example-old-connector']);
     const shown = connector(AUTHORITY, readCatalogs([dir])).repository;
     hide(shown.replace('github.com', 'git.example.com'), 'registry.example.com/example/a');
     assert.deepEqual(paths(), []);

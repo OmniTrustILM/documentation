@@ -345,11 +345,6 @@ function toConnector(products) {
 }
 
 /**
- * A repository that a release publishes is public, also where another release kept it private.
- * @param {Array<{onRequest: boolean, manifests: any[]}>} products
- * @returns {string[]}
- */
-/**
  * Owner and name of each hidden repository, unless a public repository or an image shows that
  * path anyway: then naming it gives nothing away.
  */
@@ -358,14 +353,28 @@ function hiddenPaths(products, hidden) {
         manifests.map((manifest) => ({onRequest, ...manifest})),
     );
     const shown = new Set(
-        manifests.flatMap(({onRequest, source, artifacts}) => [
-            publicRepository({onRequest, source}) && readableName(source.repository),
-            ...[artifacts?.image, ...(artifacts?.companionImages ?? [])].map((image) => image?.ref),
-        ]).filter(Boolean).map((path) => path.toLowerCase()),
+        manifests.flatMap(({onRequest, source, artifacts}) => {
+            const images = [artifacts?.image, ...(artifacts?.companionImages ?? [])];
+            return [
+                publicRepository({onRequest, source}) && readableName(source.repository),
+                ...images.map((image) => image && imagePath(image.ref)),
+            ];
+        }).filter(Boolean).map((path) => path.toLowerCase()),
     );
     return [...new Set(hidden.map(readableName))].filter((name) => !shown.has(name.toLowerCase()));
 }
 
+/** The path of an image without its registry, which a reference names first when it has one. */
+function imagePath(ref) {
+    const [first, ...rest] = ref.split('/');
+    return rest.length > 0 && /[.:]|^localhost$/.test(first) ? rest.join('/') : ref;
+}
+
+/**
+ * A repository that a release publishes is public, also where another release kept it private.
+ * @param {Array<{onRequest: boolean, manifests: any[]}>} products
+ * @returns {string[]}
+ */
 function hiddenRepositories(products) {
     const key = (repository) => {
         const {hostname, port} = repositoryHost(repository);
