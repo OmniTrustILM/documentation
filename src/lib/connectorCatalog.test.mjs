@@ -336,6 +336,24 @@ test('does not hide a repository that a newer release publishes', (t) => {
     assert.deepEqual(hiddenRepositories, []);
 });
 
+test('names the path of a hidden repository unless a public repository or image shows it', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const hide = (repository, image) =>
+        editRecord(dir, releasePath(AUTHORITY, '1.0.0'), (manifest) => {
+            manifest.source.visibility = 'private';
+            manifest.source.repository = repository;
+            manifest.artifacts.image.ref = image;
+        });
+    hide('https://git.example.com/example/example-old-connector', 'registry.example.com/example/a');
+    const paths = () => connector(AUTHORITY, readCatalogs([dir])).hiddenPaths;
+    assert.deepEqual(paths(), ['example/example-old-connector']);
+    hide('https://git.example.com/example/example-old-connector', 'Example/Example-Old-Connector');
+    assert.deepEqual(paths(), []);
+    const shown = connector(AUTHORITY, readCatalogs([dir])).repository;
+    hide(shown.replace('github.com', 'git.example.com'), 'registry.example.com/example/a');
+    assert.deepEqual(paths(), []);
+});
+
 test('keeps a repository hidden that only shares the host name of a public one', (t) => {
     const dir = copyCatalog(t, 'public');
     let older;

@@ -45,6 +45,8 @@ class ConnectorError extends Error {}
  *     must not be shown
  * @property {string[]} hiddenRepositories source repository URLs of every catalog that the site
  *     must not show or name, on any page
+ * @property {string[]} [hiddenPaths] owner and name of those that no public repository or image
+ *     shows, which the site must not name even without a host
  * @property {any} manifest manifest of the shown release, as published
  * @property {any} compatibility compatibility of the shown release with the advisories applied
  * @property {Release[]} releases every release, newest first
@@ -68,6 +70,7 @@ export function readCatalogs(dirs) {
 
     const products = Map.groupBy(catalogs.flatMap((c) => c.products), (p) => p.entry.id);
     const hiddenSources = hiddenRepositories(catalogs.flatMap((c) => c.products));
+    const hiddenNames = hiddenPaths(catalogs.flatMap((c) => c.products), hiddenSources);
     const result = {connectors: [], hidden: [], failures: []};
     for (const id of [...products.keys()].sort((a, b) => (a < b ? -1 : 1))) {
         // Checked before anything can fail, so that a failure never names such a connector.
@@ -77,7 +80,11 @@ export function readCatalogs(dirs) {
             continue;
         }
         try {
-            const connector = {...toConnector(products.get(id)), hiddenRepositories: hiddenSources};
+            const connector = {
+                ...toConnector(products.get(id)),
+                hiddenRepositories: hiddenSources,
+                hiddenPaths: hiddenNames,
+            };
             if (isDocumented(connector.manifest)) result.connectors.push(connector);
             else result.hidden.push({id});
         } catch (error) {
@@ -125,10 +132,18 @@ export function repositoryAddress(repository) {
  * @param {{hiddenRepositories: string[]}} connector
  * @returns {boolean}
  */
-export function namesHiddenRepository(text, {hiddenRepositories}) {
+export function namesHiddenRepository(text, {hiddenRepositories, hiddenPaths = []}) {
     if (hiddenRepositories.length === 0) return false;
     const checked = [text, ...resolvedUrls(text)].join('\n');
-    return hiddenRepositories.some((repository) => repositoryAddress(repository).test(checked));
+    return (
+        hiddenRepositories.some((repository) => repositoryAddress(repository).test(checked)) ||
+        hiddenPaths.some((name) => repositoryPath(name).test(checked))
+    );
+}
+
+/** Where a text names a repository by owner and name alone, as in `gh repo clone owner/name`. */
+function repositoryPath(name) {
+    return new RegExp(String.raw`(?<![\w.:/@-])${namePattern(name)}`, 'i');
 }
 
 /** A URL in a text, also one without a scheme such as `//host/path`. */
@@ -334,6 +349,23 @@ function toConnector(products) {
  * @param {Array<{onRequest: boolean, manifests: any[]}>} products
  * @returns {string[]}
  */
+/**
+ * Owner and name of each hidden repository, unless a public repository or an image shows that
+ * path anyway: then naming it gives nothing away.
+ */
+function hiddenPaths(products, hidden) {
+    const manifests = products.flatMap(({onRequest, manifests}) =>
+        manifests.map((manifest) => ({onRequest, ...manifest})),
+    );
+    const shown = new Set(
+        manifests.flatMap(({onRequest, source, artifacts}) => [
+            publicRepository({onRequest, source}) && readableName(source.repository),
+            ...[artifacts?.image, ...(artifacts?.companionImages ?? [])].map((image) => image?.ref),
+        ]).filter(Boolean).map((path) => path.toLowerCase()),
+    );
+    return [...new Set(hidden.map(readableName))].filter((name) => !shown.has(name.toLowerCase()));
+}
+
 function hiddenRepositories(products) {
     const key = (repository) => {
         const {hostname, port} = repositoryHost(repository);
