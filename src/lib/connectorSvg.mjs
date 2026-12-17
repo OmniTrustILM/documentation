@@ -27,6 +27,24 @@ export function svgProblem(content) {
     }
 }
 
+/**
+ * Read the text and attribute values of a valid SVG, with references decoded.
+ * Text split across elements, such as `<tspan>`, is joined as it reads in the image.
+ * @param {Buffer} content
+ * @returns {string}
+ */
+export function svgText(content) {
+    const parser = sax.parser(true);
+    let text = '';
+    const values = [];
+    parser.ontext = parser.oncdata = (part) => {
+        text += part;
+    };
+    parser.onopentag = ({attributes}) => values.push(...Object.values(attributes));
+    parser.write(content.toString('utf8')).close();
+    return [text, ...values].join('\n');
+}
+
 function checkSvg(text) {
     const parser = sax.parser(true, {xmlns: true});
     let style = null;

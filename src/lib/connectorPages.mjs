@@ -10,7 +10,7 @@ import {gfm} from 'micromark-extension-gfm';
 import {visit} from 'unist-util-visit';
 import {parse, stringify} from 'yaml';
 import {repositoryName} from './connectorCatalog.mjs';
-import {svgProblem} from './connectorSvg.mjs';
+import {svgProblem, svgText as svgReadableText} from './connectorSvg.mjs';
 import {
     changelogTable,
     compatibilityTable,
@@ -65,9 +65,6 @@ const FILE_SEGMENT = /^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u;
 // Coding agents read these as instructions for the directory they are in.
 const AGENT_FILE = /^(?:claude(?:\.local)?|agents?|gemini|copilot-instructions)\.md$/i;
 const EXTERNAL_TARGET = /^(?:https?:\/\/|mailto:)/i;
-// An SVG has no document type declaration, so only these entities exist.
-const XML_ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'"};
-const XML_REFERENCE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
 const HEADING_COMMENT_ID = /^<!--\s*#(\S+)[\s\S]*-->$/;
 const SCHEME_OR_ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:|\/)/i;
 
@@ -444,23 +441,11 @@ function percentDecoded(value) {
     return value.replaceAll(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
 }
 
-/** An SVG as it is, with its character references decoded, and with percent escapes decoded too. */
+/** An SVG as it is and as the parser reads it, with percent escapes decoded too. */
 function svgText(content) {
-    const source = content.toString('utf8');
-    // Text split across elements, such as `<tspan>`, reads as one line in the image.
-    const text = source.replaceAll(/<!--[\s\S]*?-->/g, '').replaceAll(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-    const withoutMarkup = text.replaceAll(/<[^>]*>/g, '');
-    return [source, withoutMarkup]
-        .map(xmlDecoded)
-        .flatMap((decoded) => [decoded, percentDecoded(decoded)])
+    return [content.toString('utf8'), svgReadableText(content)]
+        .flatMap((text) => [text, percentDecoded(text)])
         .join('\n');
-}
-
-function xmlDecoded(text) {
-    return text.replaceAll(XML_REFERENCE, (reference, decimal, hex, name) => {
-        if (name) return XML_ENTITIES[name];
-        return String.fromCodePoint(Math.min(Number.parseInt(decimal ?? hex, decimal ? 10 : 16), 0x10ffff));
-    });
 }
 
 /** The source without escapes, and the text and targets as Markdown decodes them. */
