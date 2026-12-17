@@ -461,8 +461,11 @@ function svgText(content) {
  */
 export function publishedText(rendered) {
     const tree = parseMarkdown(rendered);
+    const source = rendered.replaceAll(/\\(.)/g, '$1');
+    // A comment shows nothing, so the text around it reads as one.
+    const withoutComments = source.replaceAll(/<!--[\s\S]*?-->/g, '');
     // Code keeps percent escapes as written, and a reader can still use the URL they spell.
-    const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)].flatMap((text) => [
+    const parts = [source, withoutComments, plainText(tree)].flatMap((text) => [
         text,
         percentDecoded(text),
     ]);
