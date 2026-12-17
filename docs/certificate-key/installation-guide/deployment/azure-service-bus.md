@@ -11,7 +11,7 @@ This page describes how to choose an authentication method, grant the identity a
 You need:
 
 - an Azure Service Bus namespace in the Premium tier: Core reads its messages through shared durable subscriptions, which the Standard tier does not support
-- in the namespace, the platform topic, `ilm` by default, with the subscriptions that Core reads from, created in advance: one for each queue in Core's [messaging configuration](https://github.com/OmniTrustILM/core/blob/main/src/main/resources/application.yml), named after the queue (`BROKER_QUEUE_*`) and filtered on `sys.Label = '<routing key>'` (`BROKER_ROUTINGKEY_*`), because Core sends the routing key as the message label
+- in the namespace, the platform topic, `ilm` by default, with the subscriptions that Core and the time-quality monitor read from, created in advance: one for each queue in Core's [messaging configuration](https://github.com/OmniTrustILM/core/blob/main/src/main/resources/application.yml), named after the queue (`BROKER_QUEUE_*`) and filtered on `sys.Label = '<routing key>'` (`BROKER_ROUTINGKEY_*`), because Core sends the routing key as the message label
 - the proxy topic, `ilm-proxy` by default, when the [proxy](deployment-operator/custom-resources/proxy.md) is enabled
 - for Entra ID, permission to assign Azure roles on those topics
 - for AKS workload identity, permission to update the cluster and to add a federated identity credential to the identity
@@ -29,7 +29,7 @@ Workload identity and managed identity need platform 2.21.0 or later. On AKS, pr
 
 Entra ID is used as soon as `BROKER_AZURE_CREDENTIAL_TYPE` is set, or when all three client secret variables are set. A SAS name and key that are also configured are then ignored.
 
-The time-quality monitor sidecar on Core does not use these settings. It connects with its own shared access policy also when Core and the scheduler use Entra ID, so while it is enabled, keep a shared access policy for it on the namespace.
+The time-quality monitor sidecar on Core takes the same authentication method with settings of its own; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar).
 
 ## Credential types
 
@@ -55,6 +55,7 @@ Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/ser
 | Core | The platform topic, `BROKER_EXCHANGE` (`ilm` by default) | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 | Core, when the proxy is enabled | The proxy topic, `BROKER_PROXY_EXCHANGE` (`ilm-proxy` by default) | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 | Scheduler | The platform topic | Azure Service Bus Data Sender |
+| Time-quality monitor sidecar, when it does not authenticate as Core | The platform topic | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 
 The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. Avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
 
@@ -114,7 +115,7 @@ The webhook injects the variables and the token file when a pod is created. Afte
 
 ## Configure the Helm chart
 
-`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password for Core and the scheduler and passes none to them. With `timeQualityMonitor.enabled`, it still requires the monitor's own, `global.messaging.timeQualityMonitorUsername` and `global.messaging.timeQualityMonitorPassword`. Set the Entra ID variables on Core's `additionalEnv` and on `schedulerService.additionalEnv`. `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. [Configurable parameters](deployment-helm/configurable-parameters.md) describes the values in its Azure Service Bus section, including SAS. These values need a Helm chart release later than 2.20.0.
+`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password and passes none to Core, the scheduler or the time-quality monitor. Set the Entra ID variables on Core's `additionalEnv` and on `schedulerService.additionalEnv`, and those of the time-quality monitor on `timeQualityMonitor.additionalEnv`; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar). `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. [Configurable parameters](deployment-helm/configurable-parameters.md) describes the values in its Azure Service Bus section, including SAS. These values need a Helm chart release later than 2.20.0.
 
 With workload identity:
 
@@ -174,7 +175,7 @@ The bundled provisioning service, `provisioningRabbitMq.enabled`, works only wit
 
 ## Configure the Kubernetes Operator
 
-`spec.messaging.brokerType: servicebus` in external mode points Core and the scheduler at the Service Bus namespace that `spec.messaging.host` names, with `spec.messaging.port` defaulting to `5671`. `spec.messaging.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, `spec.messaging.credentials` is optional and ignored, and the operator passes no broker username or password to Core and the scheduler. The time-quality monitor sidecar keeps its own `spec.core.timeQualityMonitor.credentials`. Set the Entra ID settings in the `env`, `secretRefs`, `podLabels` and `serviceAccount` fields of `spec.core` and `spec.scheduler`. `spec.additionalEnv` reaches every component, so set them on these two instead. The [Platform resource](deployment-operator/custom-resources/platform.md) guide describes the messaging fields in its Azure Service Bus section, and [Platform options](deployment-operator/custom-resources/platform-options.md) lists the component fields. These fields need an operator release later than 1.1.0.
+`spec.messaging.brokerType: servicebus` in external mode points Core and the scheduler at the Service Bus namespace that `spec.messaging.host` names, with `spec.messaging.port` defaulting to `5671`. `spec.messaging.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, `spec.messaging.credentials` is optional and ignored, and the operator passes no broker username or password to Core, the scheduler or the time-quality monitor. Set the Entra ID settings in the `env`, `secretRefs`, `podLabels` and `serviceAccount` fields of `spec.core` and `spec.scheduler`, and those of the time-quality monitor in `spec.core.timeQualityMonitor`; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar). `spec.additionalEnv` reaches every component, so set them on these two instead. The [Platform resource](deployment-operator/custom-resources/platform.md) guide describes the messaging fields in its Azure Service Bus section, and [Platform options](deployment-operator/custom-resources/platform-options.md) lists the component fields. These fields need an operator release later than 1.1.0.
 
 With workload identity:
 
@@ -226,6 +227,16 @@ With a client secret, leave out the service account annotations and pod labels. 
 
 The operator's sample [`platform_servicebus_entra_id.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/platform_servicebus_entra_id.yaml) shows the complete client secret shape.
 
+## Time-quality monitor sidecar
+
+With the time-quality monitor enabled, its sidecar in Core's pod connects to the namespace as well. With SAS, it uses a shared access policy of its own. With `entraId`, it uses Entra ID and reads the same `BROKER_AZURE_*` variables as Core, but neither Core's environment settings nor those for every component reach it, so give it its own:
+
+- **Workload identity:** `BROKER_AZURE_CREDENTIAL_TYPE` set to `workload-identity`. With Core's pod labeled and its service account annotated for workload identity, the sidecar authenticates as Core's identity and uses Core's roles. Set this type also where Core uses `managed-identity`: the monitor's managed identity credential does not use the federated token that workload identity provides.
+- **Client secret:** the three client secret variables, with the client secret taken from a Kubernetes Secret.
+- **Managed identity:** `BROKER_AZURE_CREDENTIAL_TYPE` set to `managed-identity`, with `BROKER_AZURE_CLIENT_ID` for a user-assigned identity, in a pod without workload identity.
+
+Set them in `timeQualityMonitor.additionalEnv` with the Helm chart, or in `spec.core.timeQualityMonitor.env`, `secretRefs` and `configMapRefs` with the operator. Under `entraId`, both refuse an enabled sidecar that has none. An identity of its own needs the roles in [Grant access to the topics](#grant-access-to-the-topics). A sidecar that cannot authenticate when it starts keeps Core's pod from becoming ready. Entra ID for the sidecar needs a time-quality monitor release later than 1.0.2.
+
 ## Connection and token expiry
 
 Service Bus closes a connection when the Entra ID token it was opened with expires: about every hour, or about once a day with a managed identity, whose tokens are valid for 24 hours. Core and the scheduler connect through failover, so they reconnect with a new token. Unless `BROKER_URL` sets them, they add these connection options:
@@ -261,4 +272,5 @@ The log names the missing input. These checks cover the configuration only: an i
 | Entra ID refuses the token request because no federated identity record matches | The issuer URL, subject and audience of the federated identity credential: the subject must name the Kubernetes namespace and the service account that the pod runs as. |
 | Service Bus answers that a `Send` or `Listen` claim is required | The role assignments of the identity, on the topic named in the message; a new assignment can take several minutes to apply. |
 | `managed-identity` uses an unexpected identity in an AKS pod | Whether the workload identity webhook injects into the pod; select `workload-identity` there. |
+| Core's pod does not become ready with the time-quality monitor enabled | The sidecar's own Entra ID settings and roles, see [Time-quality monitor sidecar](#time-quality-monitor-sidecar), and that it runs a time-quality monitor release later than 1.0.2. |
 | Connections fail at every token expiry on a platform version before 2.21.0 | Set `BROKER_URL` in the `failover:(...)` form, see [Connection and token expiry](#connection-and-token-expiry). |
