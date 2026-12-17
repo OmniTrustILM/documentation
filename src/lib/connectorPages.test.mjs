@@ -64,14 +64,14 @@ test('the docs path is a relative path below the repository root', () => {
 test('gives the files relative to the docs path', () => {
     const entries = [...REQUIRED, 'img/a.svg', 'img/b.png', 'img/c.jpg'].map((file) => entry(file));
     assert.deepEqual(
-        docsFiles(entries, 'docs/site').map((file) => file.path),
+        docsFiles(entries, 'docs/site', CONNECTOR.id).map((file) => file.path),
         [...REQUIRED, 'img/a.svg', 'img/b.png', 'img/c.jpg'],
     );
 });
 
 test('refuses files that must not be imported', () => {
     const refuses = (file, ...parts) =>
-        assertRefused(() => docsFiles([...REQUIRED.map((f) => entry(f)), file], 'docs/site'), ...parts);
+        assertRefused(() => docsFiles([...REQUIRED.map((f) => entry(f)), file], 'docs/site', CONNECTOR.id), ...parts);
 
     refuses(entry('link.md', {mode: '120000'}), 'link.md: ', 'symbolic link');
     refuses(entry('module', {mode: '160000', size: NaN}), 'module: ', 'submodule');
@@ -93,32 +93,34 @@ test('refuses files that must not be imported', () => {
 });
 
 test('refuses two pages with the same address on the site', () => {
-    const files = (...extra) => docsFiles([...REQUIRED, ...extra].map((file) => entry(file)), 'docs/site');
+    const files = (...extra) => docsFiles([...REQUIRED, ...extra].map((file) => entry(file)), 'docs/site', CONNECTOR.id);
     assertRefused(() => files('overview/index.md'), 'overview/index.md: ', 'same address', 'overview.md');
     assertRefused(() => files('guide.md', 'guide/README.md'), 'guide/README.md: ', 'guide.md');
     assertRefused(() => files('a/b.md', 'a/b/B.md'), 'a/b/B.md: ', 'a/b.md');
     assertRefused(() => files('index.md', 'readme.md'), 'readme.md: ', 'index.md');
+    assertRefused(() => files('example-authority-connector.md', 'index.md'), 'index.md: ', 'same address');
+    assert.doesNotThrow(() => files('01-guide.md', 'guide.md', '02-a/b.md', 'a/b.md'));
     assert.doesNotThrow(() => files('a/index.md', 'a/b/a.md', 'b/c.md', 'index.md'));
 });
 
 test('accepts an image of 1 MB and a larger page', () => {
     const size = 1024 * 1024;
     const entries = [...REQUIRED.map((f) => entry(f, {size: size + 1})), entry('a.png', {size})];
-    assert.equal(docsFiles(entries, 'docs/site').length, 4);
+    assert.equal(docsFiles(entries, 'docs/site', CONNECTOR.id).length, 4);
 });
 
 test('refuses a docs path that is missing or not a directory', () => {
-    assertRefused(() => docsFiles([], 'docs/site'), 'docs/site', 'does not exist');
+    assertRefused(() => docsFiles([], 'docs/site', CONNECTOR.id), 'docs/site', 'does not exist');
     const link = {path: 'docs/site', mode: '120000', size: 4};
-    assertRefused(() => docsFiles([link], 'docs/site'), 'docs/site', 'not a directory');
+    assertRefused(() => docsFiles([link], 'docs/site', CONNECTOR.id), 'docs/site', 'not a directory');
 });
 
 test('needs the three required pages, each as a file or as a folder', () => {
     const folders = ['overview/index.md', 'deployment/index.md', 'integration-guide/index.md'];
-    assert.equal(docsFiles(folders.map((f) => entry(f)), 'docs/site').length, 3);
+    assert.equal(docsFiles(folders.map((f) => entry(f)), 'docs/site', CONNECTOR.id).length, 3);
     for (const missing of REQUIRED) {
         const entries = REQUIRED.filter((file) => file !== missing).map((file) => entry(file));
-        assertRefused(() => docsFiles(entries, 'docs/site'), `${missing}: `, 'missing');
+        assertRefused(() => docsFiles(entries, 'docs/site', CONNECTOR.id), `${missing}: `, 'missing');
     }
 });
 
@@ -328,11 +330,14 @@ test('refuses an SVG image that names a repository that is not public', () => {
         'github.com/example/example-authority-connector',
         'github&#46;com/example/example&#x2D;authority-connector',
         'github.com&#x2f;example/example%2Dauthority-connector',
+        'github.com/example/<tspan>example-<![CDATA[authority]]></tspan><!-- x -->-connector',
     ]) {
         assertRefused(() => render({'img/a.svg': svg(text)}, connector), 'img/a.svg: ', 'not public');
     }
     assert.doesNotThrow(() => render({'img/a.svg': svg('github.com/example/example-authority-connector')}));
     assert.doesNotThrow(() => render({'img/a.svg': svg('&amp;&lt;&#65;')}, connector));
+    const named = {...connector, name: 'Example (github.com/example/example-authority-connector)'};
+    assertRefused(() => render({}, named), '_category_.json: ', 'not public');
 });
 
 test('refuses an SVG image with a script and names the file', () => {

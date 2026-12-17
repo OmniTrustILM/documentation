@@ -124,10 +124,11 @@ export function checkDocsPath(docsPath) {
  * @template {{path: string, mode: string, size: number}} Entry
  * @param {Entry[]} entries with paths relative to the repository root
  * @param {string} docsPath
+ * @param {string} connectorId the folder the pages are written to
  * @returns {Entry[]} with paths relative to the docs path
  * @throws {PageError}
  */
-export function docsFiles(entries, docsPath) {
+export function docsFiles(entries, docsPath, connectorId) {
     if (entries.length === 0) throw new PageError(`${docsPath}: does not exist in the docs commit`);
     if (entries[0].path === docsPath) throw new PageError(`${docsPath}: is not a directory`);
 
@@ -139,7 +140,7 @@ export function docsFiles(entries, docsPath) {
     }
     const routes = new Map();
     for (const file of [...paths].filter(isPage)) {
-        const route = pageRoute(file);
+        const route = pageRoute(file, connectorId);
         if (routes.has(route)) {
             throw new PageError(`${file}: has the same address on the site as ${routes.get(route)}`);
         }
@@ -149,8 +150,8 @@ export function docsFiles(entries, docsPath) {
 }
 
 /** Docusaurus gives `index.md`, `README.md` and `<folder>/<folder>.md` the address of their folder. */
-function pageRoute(file) {
-    const parts = file.slice(0, -'.md'.length).split('/');
+function pageRoute(file, connectorId) {
+    const parts = [connectorId, ...file.slice(0, -'.md'.length).split('/')];
     const name = parts.at(-1).toLowerCase();
     if (['index', 'readme', parts.at(-2)?.toLowerCase()].includes(name)) parts.pop();
     return parts.join('/');
@@ -198,6 +199,10 @@ export function renderPages(connector, {pages, images}, position, names) {
         ...folderCategories(pages),
         ...pages.map((page) => [page.path, renderPage(connector, page, names)]),
     ];
+    // The connector name also goes into the lists of connectors, which show only what passed here.
+    for (const [file, text] of texts) {
+        if (file.endsWith('_category_.json')) checkRepositoryLinks(connector, file, text);
+    }
     for (const [file, content] of images) {
         if (path.posix.extname(file) === '.svg') checkRepositoryLinks(connector, file, svgText(content));
     }
@@ -442,11 +447,20 @@ function percentDecoded(value) {
 /** An SVG as it is, with its character references decoded, and with percent escapes decoded too. */
 function svgText(content) {
     const source = content.toString('utf8');
-    const decoded = source.replaceAll(XML_REFERENCE, (reference, decimal, hex, name) => {
+    // Text split across elements, such as `<tspan>`, reads as one line in the image.
+    const text = source.replaceAll(/<!--[\s\S]*?-->/g, '').replaceAll(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+    const withoutMarkup = text.replaceAll(/<[^>]*>/g, '');
+    return [source, withoutMarkup]
+        .map(xmlDecoded)
+        .flatMap((decoded) => [decoded, percentDecoded(decoded)])
+        .join('\n');
+}
+
+function xmlDecoded(text) {
+    return text.replaceAll(XML_REFERENCE, (reference, decimal, hex, name) => {
         if (name) return XML_ENTITIES[name];
         return String.fromCodePoint(Math.min(Number.parseInt(decimal ?? hex, decimal ? 10 : 16), 0x10ffff));
     });
-    return [source, decoded, percentDecoded(decoded)].join('\n');
 }
 
 /** The source without escapes, and the text and targets as Markdown decodes them. */

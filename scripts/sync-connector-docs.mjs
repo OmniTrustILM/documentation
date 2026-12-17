@@ -267,7 +267,7 @@ function printable(message, env) {
  * Read the files below the docs path from the docs commit, without a checkout.
  * @returns {Map<string, Buffer>} by path relative to the docs path
  */
-function readDocs({manifest}, env) {
+function readDocs({id, manifest}, env) {
     const {path: docsPath, commit} = manifest.docs;
     checkDocsPath(docsPath);
     const cwd = mkdtempSync(path.join(tmpdir(), 'connector-docs-'));
@@ -279,7 +279,7 @@ function readDocs({manifest}, env) {
             ...['--no-auto-maintenance', '--', manifest.source.repository, commit],
         );
         const tree = git('ls-tree', '-r', '-z', '-l', '--full-tree', commit, '--', docsPath);
-        const files = docsFiles(parseTree(tree.toString('utf8')), docsPath);
+        const files = docsFiles(parseTree(tree.toString('utf8')), docsPath, id);
         return new Map(files.map((file) => [file.path, git('cat-file', 'blob', file.object)]));
     } finally {
         rmSync(cwd, {recursive: true, force: true});
