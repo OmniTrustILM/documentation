@@ -37,7 +37,7 @@ In addition, the recording policy controls four optional payload fields:
 
 When recording is enabled but no payload toggle is set, only the intrinsic fields are written.
 
-Which toggles produce content depends on the signing workflow. Timestamping records capture **Request Metadata** and **Signed Document** (the complete timestamp token) only — the signature and the data to be signed are substrings of the token and are recoverable from it, so the **Signature** and **Data to Be Signed (DTBS)** toggles store nothing on the timestamping path.
+Which toggles produce content depends on the signing workflow. Timestamping records capture **Request Metadata** and **Signed Document** (the complete timestamp token) only — the signature and the data to be signed are substrings of the token and are recoverable from it, so the **Signature** and **Data to Be Signed (DTBS)** toggles store nothing on the timestamping path. Content-signing records capture the content of every toggle. A content-signing record of a `TIMESTAMPED` signature also keeps the serial numbers of its timestamp tokens, which lead to the timestamp source's own records.
 
 ---
 
@@ -73,9 +73,9 @@ Controls the write guarantee for each record:
 
 | Mode | Durability | Signing-path impact | When can a record be lost? |
 |---|---|---|---|
-| Immediate | Highest — committed with the signing operation or not written | Write latency added to signing path | Only if the database write itself fails. The signing response is still returned, but the failure is logged at error level in the server log. Under normal operation the risk is negligible. |
+| Immediate | Highest — committed with the signing operation or not written | Write latency added to signing path | Only if the database write itself fails. A timestamping response is still returned, and the failure is logged at error level in the server log; a content-signing request fails instead. Under normal operation the risk is negligible. |
 | Best Effort | None — in-memory only until flushed | No database I/O on signing path | Anytime: process crash, container restart, queue overflow, or a failed flush. There is no recovery — the record is gone. |
-| Deferred Durable | High — durable on signing-transaction commit | Small outbox insert on signing path | Only if the outbox insert itself fails. The signing response is still returned, but the failure is logged at error level in the server log. Once the outbox row is committed, the record is safe — it survives a crash and is retried until it lands in the database. |
+| Deferred Durable | High — durable on signing-transaction commit | Small outbox insert on signing path | Only if the outbox insert itself fails. A timestamping response is still returned, and the failure is logged at error level in the server log; a content-signing request fails instead. Once the outbox row is committed, the record is safe — it survives a crash and is retried until it lands in the database. |
 
 ---
 
