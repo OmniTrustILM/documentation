@@ -104,14 +104,15 @@ export function publicRepository({onRequest, source}) {
 
 /**
  * Where a text names a repository by its host, port, owner and name, in any case. A repository
- * on the default port is also named with `:443` or as an SSH address (`host:owner/name`).
+ * on the default port is also named with the default port of HTTPS or SSH, `:443` or `:22`, or as
+ * an SSH address (`host:owner/name`).
  * @param {string} repository URL
  * @returns {RegExp}
  */
 export function repositoryAddress(repository) {
     const {hostname, port} = new URL(repository);
     const name = readableName(repository);
-    const address = port ? `:${port}/` : '(?::443)?[/:]';
+    const address = port ? `:${port}/` : '(?::443|:22)?[/:]';
     // The host starts there or after a dot: `mygit.com` is another host, `www.git.com` is not.
     const host = String.raw`(?<![\w-])${RegExp.escape(hostname)}`;
     return new RegExp(`${host}${address}${namePattern(name)}`, 'gi');

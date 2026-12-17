@@ -218,6 +218,7 @@ test('refuses the address of a repository that is not public', () => {
         '```sh\ngit clone https://github.com:443/example/example-authority-connector\n```',
         '```sh\ngit clone https://github.com/example/temporary/../example-authority-connector\n```',
         '`//github.com/example/temporary/../example-authority-connector`',
+        '```sh\ngit clone ssh://git@github.com:22/example/example-authority-connector.git\n```',
     ]) {
         assertRefused(() => render({'guide.md': `${encoded}\n`, 'a.png': 'png'}, connector), 'not public');
     }
