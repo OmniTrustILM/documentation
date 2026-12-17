@@ -92,6 +92,15 @@ test('refuses files that must not be imported', () => {
     refuses(entry('big.png', {size: 1024 * 1024 + 1}), 'big.png: ', '1 MB');
 });
 
+test('refuses two pages with the same address on the site', () => {
+    const files = (...extra) => docsFiles([...REQUIRED, ...extra].map((file) => entry(file)), 'docs/site');
+    assertRefused(() => files('overview/index.md'), 'overview/index.md: ', 'same address', 'overview.md');
+    assertRefused(() => files('guide.md', 'guide/README.md'), 'guide/README.md: ', 'guide.md');
+    assertRefused(() => files('a/b.md', 'a/b/B.md'), 'a/b/B.md: ', 'a/b.md');
+    assertRefused(() => files('index.md', 'readme.md'), 'readme.md: ', 'index.md');
+    assert.doesNotThrow(() => files('a/index.md', 'a/b/a.md', 'b/c.md', 'index.md'));
+});
+
 test('accepts an image of 1 MB and a larger page', () => {
     const size = 1024 * 1024;
     const entries = [...REQUIRED.map((f) => entry(f, {size: size + 1})), entry('a.png', {size})];

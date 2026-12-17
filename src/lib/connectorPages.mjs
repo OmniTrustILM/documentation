@@ -134,7 +134,23 @@ export function docsFiles(entries, docsPath) {
     for (const name of REQUIRED_PAGES) {
         if (!pagePath(name, paths)) throw new PageError(`${name}.md: the required page is missing`);
     }
+    const routes = new Map();
+    for (const file of [...paths].filter(isPage)) {
+        const route = pageRoute(file);
+        if (routes.has(route)) {
+            throw new PageError(`${file}: has the same address on the site as ${routes.get(route)}`);
+        }
+        routes.set(route, file);
+    }
     return files;
+}
+
+/** Docusaurus gives `index.md`, `README.md` and `<folder>/<folder>.md` the address of their folder. */
+function pageRoute(file) {
+    const parts = file.slice(0, -'.md'.length).split('/');
+    const name = parts.at(-1).toLowerCase();
+    if (['index', 'readme', parts.at(-2)?.toLowerCase()].includes(name)) parts.pop();
+    return parts.join('/');
 }
 
 /**
