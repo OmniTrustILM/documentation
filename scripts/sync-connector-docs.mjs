@@ -108,7 +108,7 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ...listTexts(root, state, hidden, results),
             [STATE_FILE, stateText(state, results)],
         ]);
-        checkLists(texts, connectors);
+        checkLists(texts, secrets);
         applyChanges(
             [...directoryChanges(pagesDir, results), ...textChanges(root, staging, texts)],
             mkdtempSync(path.join(staging, '.previous-')),
@@ -120,11 +120,10 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
     }
 }
 
-/** The lists show values of every connector, so they are checked for each repository that is not public. */
-function checkLists(texts, connectors) {
+/** The lists show values of every connector and rows kept from before: all are checked. */
+function checkLists(texts, secrets) {
     for (const [file, text] of texts) {
-        const published = publishedText(text);
-        if (connectors.some((connector) => namesHiddenRepository(published, connector))) {
+        if (namesHiddenRepository(publishedText(text), secrets)) {
             throw new Error(`${file}: would name a repository that is not public`);
         }
     }

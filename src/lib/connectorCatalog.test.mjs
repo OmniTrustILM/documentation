@@ -194,6 +194,18 @@ test('takes the lifecycle of an older shown release from its own advisories', (t
     assert.deepEqual(lifecycle('1.2.0'), ['maintenance', null]);
     // A retired product is retired in every release.
     assert.deepEqual(lifecycle('1.1.0', 'retired'), ['retired', null]);
+
+    editRecord(dir, advisoryPath(AUTHORITY, 2), (advisory) => {
+        advisory.affects = '1.0.0';
+    });
+    lifecycle('1.0.0');
+    editRecord(dir, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
+        delete manifest.descriptor.metadata.lifecycle;
+    });
+    const {failures} = readCatalogs([dir]);
+    assert.deepEqual(failures, [
+        {id: AUTHORITY, reason: 'release 1.1.0: the descriptor has no lifecycle'},
+    ]);
 });
 
 test('keeps the capabilities and the deployment of the descriptor', () => {

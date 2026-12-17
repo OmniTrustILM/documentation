@@ -461,7 +461,6 @@ function checkVersions(manifests, advisories) {
     }
 }
 
-/** The catalog separates the comparators of a range with commas, `semver` with spaces. */
 /**
  * The index gives the lifecycle of the newest release. An older release that is shown has its own,
  * from its descriptor and the lifecycle advisories that affect it, unless the product is retired.
@@ -474,10 +473,14 @@ function shownLifecycle(entry, manifest, newest, advisories) {
         .filter(({action}) => action.type === 'lifecycle')
         .filter((a) => affects(a, manifest.version))
         .toSorted((a, b) => b.number - a.number);
-    const {lifecycle, replacedBy} = advisory?.action ?? manifest.descriptor.metadata;
-    return {lifecycle, replacedBy: replacedBy ?? null};
+    const source = advisory?.action ?? manifest.descriptor.metadata;
+    if (typeof source?.lifecycle !== 'string') {
+        throw new ConnectorError(`release ${manifest.version}: the descriptor has no lifecycle`);
+    }
+    return {lifecycle: source.lifecycle, replacedBy: source.replacedBy ?? null};
 }
 
+/** The catalog separates the comparators of a range with commas, `semver` with spaces. */
 function nodeRange(advisory) {
     return advisory.affects.replaceAll(',', ' ').trim();
 }
