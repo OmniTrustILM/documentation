@@ -26,7 +26,7 @@ The same rules apply to both purposes. A certificate can be trusted when it is:
 - not expired, and valid for at least one more hour
 - not trusted yet
 
-These rules apply when trust is added, including when an update adds a purpose. Trust that already exists is never removed by them: a certificate that expires stays trusted until someone removes it, and the list warns about it. On self-hosted deployments, the certificates of the deployment configuration are trusted for the platform whatever they are, see [Platform trust on self-hosted deployments](#platform-trust-on-self-hosted-deployments).
+These rules apply when trust is added, and all but the last when an update adds a purpose. Trust that already exists is never removed by them: a certificate that expires stays trusted until someone removes it, and the list warns about it. On self-hosted deployments, the certificates of the deployment configuration are trusted for the platform whatever they are, see [Platform trust on self-hosted deployments](#platform-trust-on-self-hosted-deployments).
 
 ## Who may change trust
 
@@ -103,9 +103,9 @@ Trust is never moved from one certificate to another. To rotate a trusted CA, ad
 
 The `Certificate expiring` [event](../concept-design/core-components/workflow/event.md#supported-events) is raised for a trusted certificate under the same conditions as for any other certificate of the inventory, one of which is a validation status of `Expiring`. A CA reaches that status only while it validates, which needs it and every CA above it to be trusted for validation, see [Purposes](#purposes).
 
-A certificate trusted only for the platform is `Invalid` in validation, so the event is not raised for it. That includes the certificates of the deployment configuration, which are trusted only for the platform until someone also trusts them for validation. For them, the `Expires in N days` badge in this section is the expiry warning.
+A CA or self-signed certificate trusted only for the platform is `Invalid` in validation, so the event is not raised for it. That includes the CAs of the deployment configuration, which are trusted only for the platform until someone also trusts them for validation. For them, the `Expires in N days` badge in this section is the expiry warning.
 
-Certificates that the platform imported on its own, from the SaaS platform's trust list on upgrade or at a later check, or from the deployment configuration, have no owner, group or RA profile. A notification for them reaches nobody through the owner, and only a trigger in the [platform events settings](events.md) applies to them; send it to a user, a group or a role.
+Certificates that the platform stored in the inventory on its own, from the SaaS platform's trust list on upgrade or at a later check, or from the deployment configuration, have no owner, group or RA profile. A notification for them reaches nobody through the owner, and only a trigger in the [platform events settings](events.md) applies to them; send it to a user, a group or a role. A certificate that was already in the inventory is linked as it is and keeps its owner, groups and RA profile.
 
 ## Platform trust on the SaaS platform
 
@@ -119,7 +119,7 @@ On the SaaS platform, platform trust is managed in this section. Each Add, Updat
 | Applying            | A platform deployment carrying the certificate is running.                                      | Wait, and refresh the list.                                                         |
 | Applied             | The platform trusts the certificate.                                                            | Nothing.                                                                            |
 | Failed              | The last platform deployment carrying the certificate failed, or the platform refused the certificate. | **Re-apply** starts a new deployment. If it fails again, contact support with the ID of the [last platform deployment](#last-platform-deployment). |
-| Removing            | Removal requested; the platform deployment that drops the certificate has not finished.          | Wait. The row leaves the list once the platform no longer trusts the certificate.    |
+| Removing            | Removal requested; the platform deployment that drops the certificate has not finished.          | Wait. Once the platform no longer trusts the certificate, the row leaves the list, or keeps only the **Validation** purpose when it has it. |
 | Removal Failed      | The platform deployment that should have dropped the certificate failed. The platform may still trust it. | **Retry** applies the removal again.                                        |
 | Missing on Platform | Trusted in this section, but the platform no longer trusts the certificate, for example because it was removed on the platform's side. The certificate keeps its purposes. | **Re-apply** sends it to the platform again, or **Remove** the trust. |
 | Unknown             | The platform has not been reachable since the change, or does not report the state.            | Wait. The banner above the list says which.                                         |
