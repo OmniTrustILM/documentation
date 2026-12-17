@@ -186,6 +186,14 @@ test('refuses the address of a repository that is not public', () => {
     assertRefused(() => render(page, connector), 'guide.md: ', 'not public');
     const description = {'guide.md': '---\ndescription: github.com/example/example-authority-connector\n---\nx\n'};
     assertRefused(() => render(description, connector), 'guide.md: ', 'not public');
+    for (const encoded of [
+        'github&#46;com/example/example-authority-connector',
+        'github.com&#x2F;example/example&#45;authority-connector',
+        '[x](https://github&period;com/example/example-authority-connector)',
+        '![x](a.png "github&#46;com/example/example-authority-connector")',
+    ]) {
+        assertRefused(() => render({'guide.md': `${encoded}\n`, 'a.png': 'png'}, connector), 'not public');
+    }
     const changes = [{type: 'fixed', summary: 'see github.com/example/example_authority-connector'}];
     const release = {version: '1.0.0', date: '2026-01-01', changes, repository: null};
     const withChangelog = {

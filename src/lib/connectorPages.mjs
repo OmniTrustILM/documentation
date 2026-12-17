@@ -407,9 +407,19 @@ function checkRepositoryLinks({repository, manifest}, file, rendered) {
     if (repository !== null) return;
     const url = new URL(manifest.source.repository);
     const address = `${url.host}/${repositoryName(url.href)}`.toLowerCase();
-    if (rendered.replaceAll(/\\(.)/g, '$1').toLowerCase().includes(address)) {
+    if (publishedText(rendered).toLowerCase().includes(address)) {
         throw new PageError(`${file}: names the source repository, which is not public`);
     }
+}
+
+/** The source without escapes, and the text and targets as Markdown decodes them. */
+function publishedText(rendered) {
+    const tree = parseMarkdown(rendered);
+    const parts = [rendered.replaceAll(/\\(.)/g, '$1'), plainText(tree)];
+    visit(tree, (node) => {
+        for (const key of ['url', 'title', 'alt']) if (typeof node[key] === 'string') parts.push(node[key]);
+    });
+    return parts.join('\n');
 }
 
 /** Put the warning and the overview header below the first heading, or at the top without one. */
