@@ -29,6 +29,7 @@ import {
     publishedText,
     renderPages,
 } from '../src/lib/connectorPages.mjs';
+import {svgText} from '../src/lib/connectorSvg.mjs';
 
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
 const STATE_FILE = 'src/data/connectorDocs.json';
@@ -54,7 +55,7 @@ const MAX_LINE_LENGTH = 500;
  * @property {string} id
  * @property {string} line the line to print
  * @property {boolean} [failed]
- * @property {StateEntry | null} [entry] new state, null when removed, absent when failed
+ * @property {StateEntry | null} [entry] new state, null when removed, absent when failed and kept
  * @property {import('../src/lib/connectorLists.mjs').PublishedConnector} [published] absent when
  *     removed or failed
  * @property {string | null} [staged] new directory, null to remove it, absent when it stays
@@ -71,7 +72,7 @@ const MAX_LINE_LENGTH = 500;
  * @throws when the run stopped; the site is then unchanged
  */
 export function syncConnectorDocs({root, catalogs, env, log}) {
-    const {connectors, hidden, failures} = readCatalogs(catalogs);
+    const {connectors, hidden, failures, ...secrets} = readCatalogs(catalogs);
     const state = readState(root);
     checkListed(state, [...connectors, ...hidden, ...failures]);
 
@@ -99,7 +100,9 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
             ),
             ...hidden.filter(({id}) => state.has(id)).map(({id}) => removal(id)),
             ...failures.map(({id, reason}) => failure(id, reason)),
-        ].sort(byId);
+        ]
+            .map((result) => keptOrWithdrawn(result, state, pagesDir, secrets))
+            .sort(byId);
 
         const texts = new Map([
             ...listTexts(root, state, hidden, results),
@@ -262,6 +265,28 @@ function removal(id) {
     return {id, line: `removed ${id}`, entry: null, staged: null};
 }
 
+/**
+ * A failed connector keeps its pages, unless they name a repository that is no longer public.
+ * @returns {Result}
+ */
+function keptOrWithdrawn(result, state, pagesDir, secrets) {
+    if (!result.failed || !state.has(result.id)) return result;
+    const named = [...readDirectory(path.join(pagesDir, result.id))].some(([file, content]) =>
+        namesHiddenRepository(`${file}\n${keptText(file, content)}`, secrets),
+    );
+    if (!named) return result;
+    const line = `${result.line}; its pages are removed, they name a repository that is not public`;
+    return {...result, line, entry: null, staged: null};
+}
+
+/** The text that a kept file shows on the site. */
+function keptText(file, content) {
+    const extension = path.extname(file);
+    if (extension === '.md') return publishedText(content.toString('utf8'));
+    if (extension === '.svg') return svgText(content);
+    return extension === '.json' ? content.toString('utf8') : '';
+}
+
 /** @returns {Result} */
 function failure(id, reason) {
     return {id, line: `failed ${id}: ${reason}`, failed: true};
@@ -354,8 +379,13 @@ function writeDirectory(dir, files) {
 function listTexts(root, state, hidden, results) {
     const read = (file) => readFileSync(path.join(root, file), 'utf8');
     const published = results.flatMap((result) => result.published ?? []);
-    const keptIds = results.filter(({id, failed}) => failed && state.has(id)).map(({id}) => id);
-    const hiddenIds = hidden.map(({id}) => id);
+    const keptIds = results
+        .filter(({id, failed, entry}) => failed && entry !== null && state.has(id))
+        .map(({id}) => id);
+    const withdrawnIds = results
+        .filter(({failed, entry}) => failed && entry === null)
+        .map(({id}) => id);
+    const hiddenIds = [...hidden.map(({id}) => id), ...withdrawnIds];
     return [
         [LIST_FILE, connectorListPage(read(LIST_FILE), {published, keptIds})],
         [VERSIONS_FILE, currentVersionsPage(read(VERSIONS_FILE), {published, hiddenIds})],

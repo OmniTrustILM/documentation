@@ -437,6 +437,38 @@ test('refuses a page that names the private repository of another connector', (t
     assert.ok(output.includes(failure), output.join('\n'));
 });
 
+test('removes the kept pages of a failed connector that show a hidden repository', (t) => {
+    const kinds = {
+        'guide.md': (address) => `Built like ${address}.\n`,
+        'a.svg': (address) =>
+            `<svg xmlns="http://www.w3.org/2000/svg"><text>${address}</text></svg>`,
+        '_category_.json': (address) => `{"label": "${address}"}\n`,
+        // The site shows no text of an image, so its bytes do not count.
+        'a.png': (address) => address,
+    };
+    for (const [file, content] of Object.entries(kinds)) {
+        const shown = !file.endsWith('.png');
+        const site = setUp(t, [AUTHORITY, PRIVATE]);
+        site.run();
+        const address = sourceAddress(site);
+        // Pages imported before the repository was hidden.
+        writeFileSync(path.join(site.root, PAGES, AUTHORITY, file), content(address));
+        const missing = 'https://github.com/example/missing';
+        site.point(AUTHORITY, {repository: missing, commit: 'b'.repeat(40)});
+
+        const {exitCode, output} = site.run();
+        assert.equal(exitCode, 2);
+        const withdrawn = `^failed ${AUTHORITY}: .*; its pages are removed, they name`;
+        assert.equal(new RegExp(withdrawn).test(output[0]), shown, file);
+        assert.ok(!output.join('\n').includes(address));
+        assert.equal(existsSync(path.join(site.root, PAGES, AUTHORITY)), !shown);
+        assert.equal(site.state().some(({id}) => id === AUTHORITY), !shown);
+        for (const list of [LIST, VERSIONS_PAGE]) {
+            assert.equal(site.read(list).includes(`/${AUTHORITY}/`), !shown, list);
+        }
+    }
+});
+
 test('stops when a list would name the repository of a private connector', (t) => {
     const site = setUp(t, [PRIVATE]);
     const address = sourceAddress(site);

@@ -59,7 +59,9 @@ class ConnectorError extends Error {}
  *     connectors: Connector[],
  *     hidden: Array<{id: string}>,
  *     failures: Array<{id: string, reason: string}>,
- * }} each list sorted by id
+ *     hiddenRepositories: string[],
+ *     hiddenPaths: string[],
+ * }} each list sorted by id; the hidden repositories of all connectors as each connector has them
  * @throws {CatalogError}
  */
 export function readCatalogs(dirs) {
@@ -71,7 +73,13 @@ export function readCatalogs(dirs) {
     const products = Map.groupBy(catalogs.flatMap((c) => c.products), (p) => p.entry.id);
     const hiddenSources = hiddenRepositories(catalogs.flatMap((c) => c.products));
     const hiddenNames = hiddenPaths(catalogs.flatMap((c) => c.products), hiddenSources);
-    const result = {connectors: [], hidden: [], failures: []};
+    const result = {
+        connectors: [],
+        hidden: [],
+        failures: [],
+        hiddenRepositories: hiddenSources,
+        hiddenPaths: hiddenNames,
+    };
     for (const id of [...products.keys()].sort((a, b) => (a < b ? -1 : 1))) {
         // Checked before anything can fail, so that a failure never names such a connector.
         const manifests = products.get(id).flatMap((product) => product.manifests);

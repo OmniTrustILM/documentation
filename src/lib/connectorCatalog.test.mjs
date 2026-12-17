@@ -240,12 +240,19 @@ test('hides a connector whose documentation visibility is not clearly public', (
 });
 
 test('reads an index without products', (t) => {
+    const EMPTY = {
+        connectors: [],
+        hidden: [],
+        failures: [],
+        hiddenRepositories: [],
+        hiddenPaths: [],
+    };
     const dir = copyCatalog(t, 'public');
     editIndex(dir, (index) => {
         delete index.products;
     });
-    assert.deepEqual(readCatalogs([dir]), {connectors: [], hidden: [], failures: []});
-    assert.deepEqual(readCatalogs([]), {connectors: [], hidden: [], failures: []});
+    assert.deepEqual(readCatalogs([dir]), EMPTY);
+    assert.deepEqual(readCatalogs([]), EMPTY);
 });
 
 test('fails an id that two catalogs or two publishers use, once', (t) => {
