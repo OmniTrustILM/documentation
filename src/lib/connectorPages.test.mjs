@@ -410,6 +410,16 @@ test('refuses the addresses on which GitHub serves a repository that is not publ
     }
 });
 
+test('refuses front matter that names a repository that is not public', () => {
+    for (const title of [
+        'github.com/example/example-authority-connector',
+        '"github\\x2Ecom/example/example-authority-connector"',
+    ]) {
+        const page = {'guide.md': `---\ntitle: ${title}\n---\n# Guide\n`};
+        assertRefused(() => render(page, HIDDEN), 'guide.md: ', 'not public');
+    }
+});
+
 test('refuses a file whose path names a repository that is not public', () => {
     const folder = 'github.com/example/example-authority-connector';
     const refuse = (files) =>
