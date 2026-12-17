@@ -196,20 +196,31 @@ export function renderPages(connector, {pages, images}, position, names) {
         ...folderCategories(pages),
         ...pages.map((page) => [page.path, renderPage(connector, page, names)]),
     ];
-    // The connector name also goes into the lists of connectors, which show only what passed here.
-    for (const [file, text] of texts) {
-        if (file.endsWith('_category_.json')) checkRepositoryLinks(connector, file, text);
-    }
-    for (const [file, content] of images) {
-        if (path.posix.extname(file) === '.svg') checkRepositoryLinks(connector, file, svgText(content));
-    }
     const files = new Map([...texts.map(([file, text]) => [file, Buffer.from(text)]), ...images]);
-    // A path is part of the address of its page or image; a page is served without `.md`.
-    for (const file of files.keys()) {
-        const route = isPage(file) ? pageRoute(file, connector.id) : '';
-        checkRepositoryLinks(connector, file, `${file}\n${route}`);
+    // The connector name also goes into the lists of connectors, which show only what passed here.
+    for (const [file, content] of files) {
+        checkRepositoryLinks(connector, file, shownText(connector.id, file, content));
     }
     return files;
+}
+
+/**
+ * What a file of a connector shows on the site: its address, which drops `.md` from a page, and
+ * the text of a page, an SVG image or a category. Other images show no text.
+ * @param {string} connectorId
+ * @param {string} file path relative to the connector's directory
+ * @param {Buffer} content
+ * @returns {string}
+ */
+export function shownText(connectorId, file, content) {
+    const route = isPage(file) ? pageRoute(file, connectorId) : '';
+    const extension = path.posix.extname(file);
+    const texts = {
+        '.md': () => publishedText(content.toString('utf8')),
+        '.svg': () => svgText(content),
+        '.json': () => content.toString('utf8'),
+    };
+    return [file, route, texts[extension]?.() ?? ''].join('\n');
 }
 
 function checkFile({path: file, mode, size}) {

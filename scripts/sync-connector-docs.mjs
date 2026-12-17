@@ -28,8 +28,8 @@ import {
     parsePages,
     publishedText,
     renderPages,
+    shownText,
 } from '../src/lib/connectorPages.mjs';
-import {svgText} from '../src/lib/connectorSvg.mjs';
 
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
 const STATE_FILE = 'src/data/connectorDocs.json';
@@ -272,19 +272,11 @@ function removal(id) {
 function keptOrWithdrawn(result, state, pagesDir, secrets) {
     if (!result.failed || !state.has(result.id)) return result;
     const named = [...readDirectory(path.join(pagesDir, result.id))].some(([file, content]) =>
-        namesHiddenRepository(`${file}\n${keptText(file, content)}`, secrets),
+        namesHiddenRepository(shownText(result.id, file, content), secrets),
     );
     if (!named) return result;
     const line = `${result.line}; its pages are removed, they name a repository that is not public`;
     return {...result, line, entry: null, staged: null};
-}
-
-/** The text that a kept file shows on the site. */
-function keptText(file, content) {
-    const extension = path.extname(file);
-    if (extension === '.md') return publishedText(content.toString('utf8'));
-    if (extension === '.svg') return svgText(content);
-    return extension === '.json' ? content.toString('utf8') : '';
 }
 
 /** @returns {Result} */

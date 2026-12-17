@@ -438,21 +438,27 @@ test('refuses a page that names the private repository of another connector', (t
 });
 
 test('removes the kept pages of a failed connector that show a hidden repository', (t) => {
-    const kinds = {
-        'guide.md': (address) => `Built like ${address}.\n`,
-        'a.svg': (address) =>
-            `<svg xmlns="http://www.w3.org/2000/svg"><text>${address}</text></svg>`,
-        '_category_.json': (address) => `{"label": "${address}"}\n`,
+    const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    const kinds = [
+        [() => 'guide.md', (address) => `Built like ${address}.\n`],
+        [() => 'a.svg', (address) => svg(`<text>${address}</text>`)],
+        [() => 'b.svg', (address) => svg(`<!-- ${address} -->`)],
+        [() => '_category_.json', (address) => `{"label": "${address}"}\n`],
+        // A page is served without `.md`.
+        [(address) => `${address}.md`, () => '# Page\n'],
         // The site shows no text of an image, so its bytes do not count.
-        'a.png': (address) => address,
-    };
-    for (const [file, content] of Object.entries(kinds)) {
-        const shown = !file.endsWith('.png');
+        [() => 'a.png', (address) => address],
+    ];
+    for (const [name, content] of kinds) {
         const site = setUp(t, [AUTHORITY, PRIVATE]);
         site.run();
         const address = sourceAddress(site);
+        const file = name(address);
+        const shown = !file.endsWith('.png');
         // Pages imported before the repository was hidden.
-        writeFileSync(path.join(site.root, PAGES, AUTHORITY, file), content(address));
+        const target = path.join(site.root, PAGES, AUTHORITY, file);
+        mkdirSync(path.dirname(target), {recursive: true});
+        writeFileSync(target, content(address));
         const missing = 'https://github.com/example/missing';
         site.point(AUTHORITY, {repository: missing, commit: 'b'.repeat(40)});
 
