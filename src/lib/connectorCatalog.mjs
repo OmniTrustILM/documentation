@@ -114,7 +114,8 @@ export function repositoryAddress(repository) {
     const name = readableName(repository);
     const address = port ? `:${port}/` : '(?::443|:22)?[/:]';
     // The host starts there or after a dot: `mygit.com` is another host, `www.git.com` is not.
-    const host = String.raw`(?<![\w-])${RegExp.escape(hostname)}`;
+    // It may end in the dot of a fully qualified name, `git.com.`.
+    const host = String.raw`(?<![\w-])${RegExp.escape(hostname)}\.?`;
     return new RegExp(`${host}${address}${namePattern(name)}`, 'gi');
 }
 
