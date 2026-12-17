@@ -24,7 +24,7 @@ The **End Entity Profile** list is populated from OTPKI when the form opens, and
 
 Issue a certificate from a certificate request through the `RA Profile`, see [Issue Certificate](../../quick-start/certificate-management/issue-certificate.mdx).
 
-A successful issuance exercises the whole path: deriving the login ID, creating the end entity in OTPKI, submitting the enrollment, and returning the certificate. The end entity appears in the OTPKI end entity list under the login ID that the `RA Profile` derived.
+A successful issuance exercises the whole path: deriving the login ID, submitting the enrollment, in which OTPKI creates the end entity, and returning the certificate. The end entity appears in the OTPKI end entity list under the login ID that the `RA Profile` derived.
 
 ## 4. Certificate renewal
 

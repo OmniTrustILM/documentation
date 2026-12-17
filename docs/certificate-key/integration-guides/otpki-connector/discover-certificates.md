@@ -42,6 +42,6 @@ A discovery reads what OTPKI stored when the discovery started. Certificates sto
 
 The discovery reports its progress as the number of certificates read, out of those matching the discovery that OTPKI held when it started. It can be stopped and resumed, and it continues after a restart of the connector. Following, stopping, resuming and cancelling a discovery work as for any other discovery, see [Check Discovery Status](../../quick-start/certificate-discovery/check-discovery.md#stop-resume-or-cancel-a-discovery) and [Discovery status](../../concept-design/modules/discovery.md#discovery-status).
 
-A discovered certificate that OTPKI issued can be associated with an `RA Profile` of the OTPKI `Authority` whose selections match it, so that it can be revoked, and renewed where [Existing certificates](./test-integration.md#8-existing-certificates) allows. CA certificates and imported certificates without issuance details cannot be associated.
+A discovered certificate that OTPKI issued can be associated with an `RA Profile` of the OTPKI `Authority` whose selections match it, so that it can be renewed where [Existing certificates](./test-integration.md#8-existing-certificates) allows, and revoked unless it is a CVC. CA certificates and imported certificates without issuance details cannot be associated.
 
 [Troubleshooting](./troubleshooting.md#discovery) lists the causes of a discovery that is refused or does not find a certificate.
