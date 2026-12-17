@@ -111,9 +111,7 @@ export function publicRepository({onRequest, source}) {
 export function repositoryAddress(repository) {
     const {hostname} = new URL(repository);
     const name = readableName(repository);
-    // The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not.
-    const address = `${RegExp.escape(hostname)}(?::\\d+)?[/:]${RegExp.escape(name)}`;
-    return new RegExp(`${address}(?:\\.git)?(?![\\w-]|\\.[\\w-])`, 'gi');
+    return new RegExp(`${RegExp.escape(hostname)}(?::\\d+)?[/:]${namePattern(name)}`, 'gi');
 }
 
 /**
@@ -124,6 +122,11 @@ export function repositoryAddress(repository) {
  */
 export function namesHiddenRepository(text, {hiddenRepositories}) {
     return hiddenRepositories.some((repository) => repositoryAddress(repository).test(text));
+}
+
+/** The name ends there, or at `.git`: `owner/name-ng` is another repository, `owner/name.` is not. */
+function namePattern(name) {
+    return String.raw`${RegExp.escape(name)}(?:\.git)?(?![\w-]|\.[\w-])`;
 }
 
 /** Owner and name of a repository as a reader sees them, without percent escapes. */
@@ -322,7 +325,7 @@ function hiddenRepositories(products) {
 export function withoutHiddenRepositories(message, repositories) {
     const names = repositories.map(readableName);
     const redacted = names.reduce(
-        (text, name) => text.replace(new RegExp(RegExp.escape(name), 'gi'), '<repository>'),
+        (text, name) => text.replace(new RegExp(namePattern(name), 'gi'), '<repository>'),
         message,
     );
     const remaining = lettersAndDigits(redacted);

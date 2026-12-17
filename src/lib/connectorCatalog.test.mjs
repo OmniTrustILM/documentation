@@ -309,6 +309,8 @@ test('removes a hidden repository from a message, also when it is encoded', () =
         assert.equal(redact(`see ${encoded}`), 'the reason names a repository that is not public');
     }
     assert.equal(redact('see other-owner/secret'), 'see other-owner/secret');
+    assert.equal(redact('see secret-owner/secret-name.git.'), 'see <repository>.');
+    assert.notEqual(redact('see secret-owner/secret-name-ng'), 'see <repository>-ng');
     const escaped = ['https://git.example.com/secret-owner/secret%2Dname'];
     const message = 'see secret-owner/secret-name';
     assert.equal(withoutHiddenRepositories(message, escaped), 'see <repository>');
