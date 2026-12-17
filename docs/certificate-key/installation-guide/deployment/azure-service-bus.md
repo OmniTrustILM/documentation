@@ -10,11 +10,13 @@ This page describes how to choose an authentication method, grant the identity a
 
 You need:
 
-- an Azure Service Bus namespace in the Premium tier: Core reads its messages through shared durable subscriptions, which the Standard tier does not support
+- an Azure Service Bus namespace in the Standard or Premium tier; the Basic tier has no topics
 - in the namespace, the platform topic, `ilm` by default, with the subscriptions that Core and the time-quality monitor read from, created in advance: one for each queue in Core's [messaging configuration](https://github.com/OmniTrustILM/core/blob/main/src/main/resources/application.yml), named after the queue (`BROKER_QUEUE_*`) and filtered on `sys.Label = '<routing key>'` (`BROKER_ROUTINGKEY_*`), because Core sends the routing key as the message label
-- the proxy topic, `ilm-proxy` by default, when the [proxy](deployment-operator/custom-resources/proxy.md) is enabled
+- when the [proxy](deployment-operator/custom-resources/proxy.md) is enabled, the proxy topic, `ilm-proxy` by default, with one subscription created in advance: `core` (`BROKER_PROXY_RESPONSE_QUEUE`), from which Core reads the messages that proxies send on their own, such as health checks and connector registrations, filtered on `sys.Label LIKE 'proxymessage.%' AND sys.Label NOT LIKE 'proxymessage.%.%'`, which leaves out replies to a single Core pod; the provisioning service creates the other subscriptions on this topic, one for each Core pod and one for each proxy
 - for Entra ID, permission to assign Azure roles on those topics
 - for AKS workload identity, permission to update the cluster and to add a federated identity credential to the identity
+
+To use other topic names, set `BROKER_EXCHANGE` to the platform topic on Core, the scheduler and the time-quality monitor sidecar, and `BROKER_PROXY_EXCHANGE` to the proxy topic on Core: with the Helm chart in Core's `additionalEnv`, `schedulerService.additionalEnv` and `timeQualityMonitor.additionalEnv`, and with the operator in the `env` of `spec.core`, `spec.scheduler` and `spec.core.timeQualityMonitor`. With the proxy and the Helm chart, also set `global.provisioning.queue.exchange` to the proxy topic, so that the provisioning service creates each Core pod's subscription on it. The operator always requests those subscriptions on the default proxy topic, so with the operator and the proxy, keep that name.
 
 ## Authentication methods
 
@@ -57,7 +59,7 @@ Assign [Azure roles](https://learn.microsoft.com/azure/service-bus-messaging/ser
 | Scheduler | The platform topic | Azure Service Bus Data Sender |
 | Time-quality monitor sidecar, when it does not authenticate as Core | The platform topic | Azure Service Bus Data Sender, Azure Service Bus Data Receiver |
 
-The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. Avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
+The scheduler only sends messages. When Core and the scheduler share one identity, that identity needs Core's roles. The proxy takes its Service Bus connection from the config token that the provisioning service issues; see [The config token](deployment-operator/custom-resources/proxy.md#the-config-token). The bundled provisioning service works only with RabbitMQ, so with Service Bus, point Core at a provisioning service of your own. It creates the subscriptions for each Core pod and each proxy on the proxy topic, so its identity needs Azure Service Bus Data Owner on that topic, or a shared access policy with Manage rights. For Core, the scheduler and the time-quality monitor, avoid assignments on the whole namespace, which reach every entity in it, and the Azure Service Bus Data Owner role, which also grants management rights.
 
 For example, to let an identity send and receive on the platform topic:
 
