@@ -289,7 +289,7 @@ test('does not quote the repository of a private connector in a failure', (t) =>
 
 test('hides the repositories that are not public from the pages of every connector', () => {
     const repository = 'https://git.example.com/example/example-private-connector';
-    assert.ok(connector(AUTHORITY).hiddenRepositories.includes(repository));
+    assert.ok(new Set(connector(AUTHORITY).hiddenRepositories).has(repository));
     const {hiddenRepositories} = connector(PRIVATE);
     assert.deepEqual(connector(AUTHORITY).hiddenRepositories, hiddenRepositories);
 });
