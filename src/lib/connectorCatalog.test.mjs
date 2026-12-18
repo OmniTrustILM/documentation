@@ -181,6 +181,10 @@ test('shows the pinned release of each pinned connector and hides the others', (
     editRecord(dir, releasePath(AUTHORITY, '1.2.0'), (manifest) => {
         manifest.descriptor.spec.docs.visibility = 'private';
     });
+    editIndex(dir, (index) => {
+        product(index, DISCOVERY).releases = [];
+    });
+    assert.equal(reason(DISCOVERY, '1.0.0'), 'the pinned version 1.0.0 is not a released version');
     // A newer release withdraws the docs of the pinned one.
     assert.ok(pinned({[AUTHORITY]: '1.0.0'}).hidden.some(({id}) => id === AUTHORITY));
     assert.throws(

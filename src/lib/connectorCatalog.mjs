@@ -372,8 +372,11 @@ function toConnector(products, pinned) {
         advisories.some((a) => a.action.type === 'yank' && affects(a, version));
     const released = newestFirst.filter(({version}) => !semver.prerelease(version));
     // Not shown: a connector that has no release yet, or whose newest release withdraws its docs.
-    if (pinned === undefined && released.length === 0) return null;
-    if (!isDocumented(newestFirst[0])) return null;
+    if (released.length === 0) {
+        if (pinned === undefined) return null;
+        throw new ConnectorError(`the pinned version ${pinned} is not a released version`);
+    }
+    if (!isDocumented(released[0])) return null;
     const manifest = pinned === undefined
         ? released.find((release) => !isYanked(release))
         : pinnedRelease(released, pinned, isYanked);
@@ -511,10 +514,6 @@ function checkVersions(manifests, advisories) {
     }
 }
 
-/**
- * The index gives the lifecycle of the newest release. An older release that is shown has its own,
- * from its descriptor and the lifecycle advisories that affect it, unless the product is retired.
- */
 function pinnedRelease(released, pinned, isYanked) {
     const manifest = released.find(({version}) => version === pinned);
     if (!manifest) {
@@ -523,6 +522,11 @@ function pinnedRelease(released, pinned, isYanked) {
     if (isYanked(manifest)) throw new ConnectorError(`the pinned version ${pinned} is yanked`);
     return manifest;
 }
+
+/**
+ * The index gives the lifecycle of the newest release. An older release that is shown has its own,
+ * from its descriptor and the lifecycle advisories that affect it, unless the product is retired.
+ */
 
 function shownLifecycle(entry, manifest, newest, advisories) {
     if (manifest === newest || entry.lifecycle === 'retired') {
