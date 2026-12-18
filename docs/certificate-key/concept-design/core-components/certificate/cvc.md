@@ -23,7 +23,7 @@ CVCs use holder and authority references in place of X.509 subject and issuer na
 
 ## Import and download
 
-To add a certificate issued elsewhere, such as a foreign CVCA certificate, [import it from a file](../../../quick-start/certificate-management/import-certificates-and-keys.mdx#import-a-file). Use a separate DER file for each CVC certificate you need to import. Discovery also imports CVCs when the discovery provider supplies them.
+To add a certificate issued elsewhere, such as a foreign CVCA certificate, [import it from a file](../../../quick-start/certificate-management/import-certificates-and-keys.mdx#import-a-file). Use a separate DER file for each CVC certificate you need to import. Discovery also imports CVCs when the discovery provider supplies them. After a CVCA key rollover in the issuing authority, import the new CVCA certificate and its link certificate individually to inspect or validate them.
 
 From the certificate details, choose **Download**, then **Download** in the dialog. The file contains a single raw DER certificate with the `.cvc` extension. Download the issuer certificates individually if you need the chain in another system.
 
