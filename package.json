@@ -34,7 +34,7 @@
     "@docusaurus/preset-classic": "^3.10.2",
     "@docusaurus/utils": "3.10.2",
     "@mdx-js/react": "^3.1.0",
-    "@scalar/api-reference": "1.75.0",
+    "@scalar/api-reference": "1.89.0",
     "clsx": "^2.0.0",
     "docusaurus-plugin-remote-content": "^4.0.0",
     "mdast-util-directive": "^3.0.0",
