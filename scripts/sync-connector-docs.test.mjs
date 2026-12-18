@@ -304,8 +304,15 @@ test('reports a connector the catalog reader refuses and ranks it by its existin
 
 test('fails a pinned connector whose documentation is not public and removes its pages', (t) => {
     const site = setUp(t, [AUTHORITY, HIDDEN]);
+    const handWritten = path.join(site.root, PAGES, HIDDEN, 'index.md');
+    mkdirSync(path.dirname(handWritten), {recursive: true});
+    writeFileSync(handWritten, '# Hand-written\n');
+    assert.deepEqual(site.run().output, [
+        `added ${AUTHORITY} 1.1.0`,
+        `failed ${HIDDEN}: its documentation is not public; unpin it`,
+    ]);
+    assert.equal(readFileSync(handWritten, 'utf8'), '# Hand-written\n');
     const unpin = `its documentation is not public, its pages are removed; unpin it`;
-    assert.deepEqual(site.run().output, [`added ${AUTHORITY} 1.1.0`, `failed ${HIDDEN}: ${unpin}`]);
 
     editRecord(site.catalogs.public, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
         manifest.descriptor.spec.docs.visibility = 'private';

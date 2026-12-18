@@ -101,7 +101,7 @@ export function syncConnectorDocs({root, catalogs, pins, env, log}) {
             ),
             ...hidden
                 .filter(({id}) => state.has(id) || Object.hasOwn(pins, id))
-                .map(({id}) => removal(id, pins)),
+                .map(({id}) => removal(id, pins, state)),
             ...failures.map(({id, reason}) => failure(id, reason)),
         ]
             .map((result) => {
@@ -281,13 +281,16 @@ function syncConnector({connector, position, names, previous, target, staged, en
 }
 
 /**
- * A pinned connector that is not shown fails, so that its pin is removed too.
+ * A pinned connector that is not shown fails, so that its pin is removed too. Only pages that
+ * the sync recorded are removed.
  * @param {string} id
  * @param {Record<string, string>} pins
+ * @param {Map<string, StateEntry>} state
  * @returns {Result}
  */
-function removal(id, pins) {
+function removal(id, pins, state) {
     if (!Object.hasOwn(pins, id)) return {id, line: `removed ${id}`, entry: null, staged: null};
+    if (!state.has(id)) return failure(id, 'its documentation is not public; unpin it');
     const line = `failed ${id}: its documentation is not public, its pages are removed; unpin it`;
     return {id, line, failed: true, entry: null, staged: null};
 }
