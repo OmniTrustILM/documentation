@@ -163,7 +163,7 @@ A banner above the list shows when the bundle could not be synced:
 
 ## Verify trust after an upgrade
 
-Before upgrading an existing deployment, review the `create` and `delete` grants on `trustedCertificates`. They now also cover validation trust. Roles that grant all resources or all actions on `trustedCertificates` include `update`. Add `update` explicitly to individually configured roles that should change purposes or use **Re-apply** and **Retry**. Review the [API compatibility rules](#api) for clients that still set or clear `trustedCa`.
+Before upgrading an existing deployment, review the `create` and `delete` grants on `trustedCertificates`. They now also cover validation trust. Roles that grant all resources or all actions on `trustedCertificates` include `update`. Add `update` explicitly to individually configured roles that should change purposes or use **Re-apply** and **Retry**. A role with only `certificates/update` can no longer write `trustedCa: true` or `trustedCa: false`. Both values also require `trustedCertificates/update`. See the [API compatibility rules](#api).
 
 After the upgrade, verify that existing trusted CAs show **Validation**. On a self-hosted deployment, check that the certificates in the [deployment bundle](../installation-guide/create-trusted-certificates.md#the-bundle-in-the-platform) show **Platform** and that startup sync succeeded. ILM adds missing inventory certificates without an owner and retains the associations of inventory certificates it links. Check the list’s [expiry warnings](#expiry-notifications) for CAs trusted only for the platform.
 
