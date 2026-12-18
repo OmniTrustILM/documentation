@@ -114,7 +114,10 @@ curl -X POST \
 - `resourceAttributes` carries the `Attributes` of each resource, keyed by resource, for example `"resourceAttributes": { "certificates": [ ... ] }`. It may only name resources in `resources`.
 - `interfaceUuid` is needed only when the `Connector` exposes more than one `discovery` interface; with exactly one, it is selected automatically. The interfaces and their `uuid` are listed in the `Connector`'s details, `GET /api/v2/connectors/{uuid}`, under `interfaces`, as the entries whose `code` is `discovery`.
 - `triggers` optionally lists the triggers to evaluate on the newly discovered certificates.
-- Omit `window` or set its `mode` to `full` for a full scan. With an incremental-capable interface, pass `"window": { "mode": "lookback", "lookback": "P7D" }` to scan the last 7 days. **Lookback** requires a positive ISO 8601 duration using days or time units, such as `P7D` or `PT12H`. A duration that reaches 1 January 1970 UTC or earlier runs full. When calling `POST /api/v1/discoveries/schedule`, place `window` inside `request`. For a scheduled discovery that follows its own history, add `"window": { "mode": "sinceLastSuccessfulRun" }` to that `request`.
+- Use `window` if you want to choose how much of the source the discovery scans.
+    - Omit `window` or set `mode` to `full` for a full scan.
+    - For a connector interface that supports incremental discovery, send `"window": { "mode": "lookback", "lookback": "P7D" }` to scan the last 7 days. Use a positive ISO 8601 duration in days or time units, such as `P7D` or `PT12H`. Weeks, months and years are unsupported. A lookback that reaches 1 January 1970 UTC or earlier runs full.
+    - To schedule the discovery, call `POST /api/v1/discoveries/schedule` and put `window` inside `request`. Only scheduled discoveries accept `"window": { "mode": "sinceLastSuccessfulRun" }`.
 
 The platform starts the `Discovery` at the `Connector` before it answers. When the `Connector` refuses the configuration, the request fails with the `Connector`'s answer and no `Discovery` is created. Otherwise, its `uuid` is sent back:
 
@@ -210,6 +213,14 @@ When the `Discovery` process is successfully created, its `uuid` is sent back:
 
 ## Create `Discovery` using the Web Interface
 
+### Choose a discovery window
+
+If the selected Discovery Provider v2 interface supports incremental discovery, **Create Discovery** shows **Discovery Window**. Leave it on **Full** to scan everything, or select **Lookback** and enter a whole number in **Days** (1–3,650) or **Hours** (1–87,600). The default lookback is 7 days.
+
+Turn on **Schedule** to use **Since the last successful run**. The first run scans everything. Later runs use the history of the same job. See [Discovery window](../../concept-design/modules/discovery.md#discovery-window) for what each window covers and [Incremental and full discovery jobs](../../concept-design/architecture/scheduler.md#incremental-and-full-discovery-jobs) for an example schedule.
+
+### Network discovery example
+
 Follow these steps to create new Network `Discovery`:
 
 1. Click **Discoveries** in the left menu to display the **Discovery Store**
@@ -231,9 +242,3 @@ Follow these steps to create new Network `Discovery`:
 The detail of the new `Discovery` opens, or the detail of the job when it was scheduled. You have successfully created the `Discovery` to discover certificates and keys from the website `www.example.com`.
 
 For a `Connector` registered as v1, the form has no **Interface** and **Resources**. Select its **Kind** instead, for example `IP-Hostname`, and fill in the attributes of the **Connector Attributes** tab that appear for it.
-
-### Choose a discovery window
-
-If the selected Discovery Provider v2 interface supports incremental discovery, **Create Discovery** shows **Discovery Window**. Leave it on **Full** to scan everything, or select **Lookback** and enter a whole number in **Days** (1–3,650) or **Hours** (1–87,600). The default lookback is 7 days.
-
-Turn on **Schedule** to use **Since the last successful run**. The first run scans everything. Later runs use the history of the same job. See [Discovery window](../../concept-design/modules/discovery.md#discovery-window) for what each window covers and [Incremental and full discovery jobs](../../concept-design/architecture/scheduler.md#incremental-and-full-discovery-jobs) for an example schedule.

@@ -96,7 +96,7 @@ When the discovery cannot be created, the execution fails and says why. A discov
 
 ### Incremental and full discovery jobs
 
-Use [discovery windows](../modules/discovery.md#discovery-window) to schedule frequent incremental scans and occasional full scans of the same source. Each job has its own execution history. A one-time job using **Since the last successful run** runs full because it has no successful execution to start from.
+Use [discovery windows](../modules/discovery.md#discovery-window) to schedule frequent incremental scans and occasional full scans of the same source. Each job has its own execution history. A job scheduled to run once performs a full scan if you choose **Since the last successful run**, since it has no previous successful execution.
 
 | Job name | Discovery window | Cron expression | Schedule (UTC) |
 |----------|------------------|-----------------|----------------|

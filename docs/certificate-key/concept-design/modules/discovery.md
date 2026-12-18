@@ -98,8 +98,8 @@ Use a discovery window to read recent changes from a large source between full s
 
 | Window | Scope | Available for |
 |--------|-------|---------------|
-| **Full** | Scan everything in scope. This is the default. | One-off and scheduled discoveries |
-| **Lookback** | Scan for items created or changed within a fixed period before each run, such as the previous 7 days. | One-off and scheduled discoveries |
+| **Full** | Scan everything in scope. This is the default. | Run now or schedule |
+| **Lookback** | Scan for items created or changed within a fixed period before each run, such as the previous 7 days. | Run now or schedule |
 | **Since the last successful run** | Scan for items created or changed since the latest successful execution of the same job started. | Scheduled discoveries only |
 
 **Discovery Window** appears only when the selected Discovery Provider v2 interface advertises `discoveryIncremental`. Support depends on the connector and its version. A job created without a window runs full. A connector without incremental support can still perform full discoveries.
@@ -110,17 +110,17 @@ Use a discovery window to read recent changes from a large source between full s
 - **Since the last successful run** uses the start of the most recent successful execution in that job's history. A failed or cancelled execution does not advance the start point. If the job has no successful execution in its history, it runs full. This includes the first execution and runs after the relevant history has been cleared.
 - A discovery that ends **Warning** still counts as a successful execution. Check its messages and results for anything it missed. If you need to recover those items, run a full discovery after addressing the warning.
 
-**Discovered since** in the discovery details shows the start point ILM calculated. Full runs have no start point. A stopped discovery keeps its start point when it resumes.
+**Discovered since** in the discovery details shows the calculated start point. Full runs have no start point. A stopped discovery keeps its start point when it resumes.
 
 ### What an incremental discovery does not detect
 
-The connector's documentation explains which changes it can detect and whether it looks further back to account for clock differences or delayed records. An incremental run can miss items older than the window, including items a previous run could not import. It can also miss changes the source does not timestamp, such as a certificate being moved. ILM's [certificate status checks](../architecture/scheduler.md#supported-task-types) update the status of certificates already in the inventory.
+The connector's documentation explains which changes it can detect and whether it looks further back to account for clock differences or delayed records. An incremental run can miss items older than the window, including items a previous run could not import. It can also miss changes the source does not timestamp, such as a certificate being moved. The platform's [certificate status checks](../architecture/scheduler.md#supported-task-types) update the status of certificates already in the inventory.
 
-[Schedule a periodic full discovery](../architecture/scheduler.md#incremental-and-full-discovery-jobs) to find items an incremental run missed. Discovery adds items and updates discovery metadata. Removing an item from the source does not remove it from the ILM inventory.
+[Schedule a periodic full discovery](../architecture/scheduler.md#incremental-and-full-discovery-jobs) to find items an incremental run missed. Discovery adds items and updates discovery metadata. Removing an item from the source does not remove it from the inventory.
 
 ### When a connector no longer supports incremental discovery
 
-When ILM refreshes the connector and its interface no longer advertises incremental discovery, an existing incremental job fails on its next execution. Check the [execution history](../architecture/scheduler.md#task-execution-history) for a message mentioning `discoveryIncremental`. The execution can fail before it creates a discovery. If support is withdrawn between creation and start, the discovery itself ends **Failed**.
+If the interface no longer advertises incremental discovery after the connector is refreshed, an existing incremental job fails on its next execution. Check the [execution history](../architecture/scheduler.md#task-execution-history) for a message mentioning `discoveryIncremental`. The execution can fail before it creates a discovery. If support is withdrawn between creation and start, the discovery itself ends **Failed**.
 
 Restore a connector version that supports incremental discovery and refresh its registration, or replace the job with a **Full** discovery job.
 

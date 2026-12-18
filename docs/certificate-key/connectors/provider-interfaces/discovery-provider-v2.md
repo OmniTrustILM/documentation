@@ -157,7 +157,7 @@ A run that stays stopped too long is cancelled by the platform, which then sends
 
 ### Incremental discovery
 
-A connector that supports incremental discovery advertises `discoveryIncremental` on its `discovery` interface. ILM offers a [discovery window](../../concept-design/modules/discovery.md#discovery-window) for that interface.
+A connector that supports incremental discovery advertises `discoveryIncremental` on its `discovery` interface. The platform offers a [discovery window](../../concept-design/modules/discovery.md#discovery-window) for that interface.
 
 `Core` sends the optional `discoverSince` field on [initiate](/api/connector-discovery-provider-v2#tag/discovery-operations-v2/POST/v2/discoveryProvider/discoveries/initiate). The value is an RFC 3339 timestamp and can include fractional seconds.
 
@@ -224,7 +224,7 @@ When implementing incremental discovery:
 
 - Store the original `discoverSince` in the first checkpoint for checkpointed delivery and carry it forward as the checkpoint advances. In buffered delivery, keep it with the run and include it in any checkpoint used to continue the run.
 - Use a stable upper bound when the source supports one, so newly arriving records do not move the pages during a run. Keep that bound in the checkpoint if another request or connector instance needs it.
-- Allow for clock skew, delayed records and coarse source timestamps. If the source cannot filter at the exact instant, round toward an earlier start or scan a wider range. ILM displays the start point it sent, even if the connector reads further back.
+- Allow for clock skew, delayed records and coarse source timestamps. If the source cannot filter at the exact instant, round toward an earlier start or scan a wider range. The platform displays the start point it sent, even if the connector reads further back.
 - Document which records and changes the source can report, which timestamps the connector uses, and any extra time it scans. Put a short explanation in the connector's discovery info attribute so users can see it while configuring a run.
 
 ## Specification
