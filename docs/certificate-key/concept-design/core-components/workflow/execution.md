@@ -78,7 +78,7 @@ A firing does nothing for a certificate, and records nothing, when:
 
 #### Failures and retries
 
-A renewal fails when its request is refused, or when the new certificate is later found failed, rejected or deleted. A failure is written to the certificate history and to the trigger history, and the renewal is tried again after 1 hour, then 6 hours, then every 24 hours, until the **Maximum Renewal Attempts** of the `RA Profile` is reached. In per-location mode, the platform counts attempts and retries separately for each location. A completed location can reopen if its automatic successor is revoked. The **Certificate renewal due** event keeps firing while any eligible location still needs its new certificate.
+A renewal fails when its request is refused, or when the new certificate is later found failed, rejected or deleted. A failure is written to the certificate history and to the trigger history, and the renewal is tried again after 1 hour, then 6 hours, then every 24 hours, until the **Maximum Renewal Attempts** of the `RA Profile` is reached. In per-location mode, the platform counts attempts and retries separately for each location. If its automatic successor is revoked, a completed location can reopen. Reopening uses one attempt against that location’s existing **Maximum Renewal Attempts** count and does not apply the failure backoff. Renewal stops for the location if the count reaches the limit. The **Certificate renewal due** event keeps firing while any eligible location still needs its new certificate.
 
 When a location stops holding the old certificate, it counts as complete if the successor was issued. A pending successor stays tracked until its request is resolved. A location with no usable successor drops out of tracking.
 

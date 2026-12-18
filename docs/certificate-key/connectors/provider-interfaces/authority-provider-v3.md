@@ -227,6 +227,8 @@ An item missing from `results`, a repeated reference, or an `available` result w
 
 The next refresh of a certificate comes after the item's `retryAfter`, else the response's `retryAfter`, else the **Refresh Default Interval**. The delay is kept between the **Refresh Minimum Interval** and the **Refresh Maximum Interval** and varied by up to 10 %. These are [platform settings](../../settings/platform.md#renewal-information). Without any retry-after time, a `retry` result is asked again after a growing delay, see [Renewal information from the certificate authority](../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority).
 
+If the CA does not recognize a certificate, return `unknown` for that item. The batch still returns HTTP `200`.
+
 Errors of the whole call:
 
 | Answer | Core |

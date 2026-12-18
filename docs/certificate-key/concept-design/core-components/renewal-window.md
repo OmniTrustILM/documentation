@@ -48,7 +48,7 @@ A CA window that replaces a forced window has the source `authority` and is hand
 
 ## Renewal due
 
-An issued, unarchived and unexpired certificate is **due for renewal** once its renewal window starts and while it has no issued successor. This can continue after the window ends. During per-location renewal, the certificate remains due after one successor is issued if other eligible locations still need a renewed certificate. The old certificate keeps the window in its history.
+An issued, unarchived and unexpired certificate is **due for renewal** once its renewal window starts and either it has no issued successor or an eligible location still needs its renewed certificate. A location can need renewal again if its automatic successor is revoked. The certificate can remain due after its window ends. The old certificate keeps the window in its history.
 
 The certificate detail shows the window, its source, the explanation URL, when the window last changed, and a **Renewal due** badge. When automatic renewal is on for its `RA Profile`, it also shows how the certificate would be renewed, or why it cannot be. The certificate list can show the window start as an optional column. Certificates can be searched, and trigger conditions can test, by the fields **Renewal Window Start**, **Renewal Window End** and **Renewal Window Source**.
 
