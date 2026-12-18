@@ -44,7 +44,7 @@ A missing key permission is reported only after the request passes its other che
 
 - **`signatureInputMode`** is required and must be `dataDigest`: each item is a digest. The `data` mode is refused.
 - **`digestAlgorithm`** is required and must be the digest algorithm of the profile's signature algorithm: `SHA-256`, `SHA-384` or `SHA-512`. See [Signature and digest algorithm](./configuration.md#signature-and-digest-algorithm).
-- **`items`** are the digests to sign. Each has an `identifier`, unique within the request, 1 to 255 characters and without control characters, which its result repeats. Its `data` is the digest, base64-encoded, and must be as long as `digestAlgorithm` produces: 32, 48 or 64 bytes.
+- **`items`** is a required, nonempty list of digests to sign. Each has an `identifier`, unique within the request, 1 to 255 characters and without control characters, which its result repeats. Its `data` is the digest, base64-encoded, and must be as long as `digestAlgorithm` produces: 32, 48 or 64 bytes.
 - **`certificateFingerprint`** is optional. It names the signing certificate the caller expects, as the SHA-256 of its DER encoding in 64 hexadecimal characters, in either case. See [Pin the signing certificate](#pin-the-signing-certificate).
 
 The response holds the signature algorithm, the signing certificate chain and one result for each item, in the order of the request:
@@ -68,7 +68,7 @@ The response holds the signature algorithm, the signing certificate chain and on
 
 - **`signatureAlgorithm`** names the algorithm that produced every signature, such as `SHA256withRSA`, `SHA256withRSAandMGF1` for RSA-PSS, or `SHA256withECDSA`.
 - **`signerCertificateChain`** holds the certificates of the chain, each DER-encoded and then base64-encoded, the signing certificate first.
-- **`signature`** is the signature value, base64-encoded. An ECDSA signature is a DER-encoded sequence of `r` and `s`, as CMS uses it. A JWS needs the two values concatenated instead.
+- **`signature`** is the signature value, base64-encoded. An ECDSA signature is a DER-encoded sequence of `r` and `s`, as CMS uses it. For a compatible JWS algorithm, use a JWS library or encode each integer as a fixed-width unsigned big-endian value for the curve, concatenate `r || s`, and base64url-encode the result. See [RFC 7518, section 3.4](https://www.rfc-editor.org/rfc/rfc7518#section-3.4).
 - **`signingRecordUuid`** identifies the [signing record](../signing-records.md) of the item. It is absent when the profile's record policy records nothing, or when a best-effort record could not be queued. A best-effort record can still be lost after its UUID is returned; see [Persistence mode](../signing-records.md#persistence-mode).
 
 ---
@@ -79,15 +79,15 @@ Many signature formats put the signing certificate, or its hash, into the data t
 
 `certificateFingerprint` prevents that. When it does not name the certificate the platform signs the request with, the request is refused with `422` before anything is signed. A caller that embeds the certificate should always send it. Without it, nothing is checked.
 
-Each Core instance keeps a Signing Profile in its cache for up to five minutes by default. Right after the profile's certificate changes, another instance can still check the pin against, and sign with, the previous certificate. Retry a `422` that follows a certificate change.
+Each Core instance keeps a Signing Profile in its cache for up to five minutes by default. Right after the profile's certificate changes, instances can temporarily use different certificates. If a `422` identifies a certificate fingerprint mismatch, read the current certificate and update the pin. If the certificate or its hash is part of the signed data, rebuild that data and recalculate its digest. Use a bounded retry for this mismatch while the caches converge.
 
 ### Read the signing certificate before signing
 
 The ILM Native API has no operation that returns the signing certificate before a signing. Read it through the [Signing Profile](/api/core-signing-profile) and [Certificate](/api/core-certificate) APIs, which need permissions beyond signing:
 
-1. `GET /api/v1/signingProfiles/{signingProfileUuid}` returns the Signing Profile. It needs `detail` on `signingProfiles`. Its `signingScheme.certificate` holds the certificate's `uuid` and its `fingerprint`, the value to pin.
-2. `GET /api/v1/certificates/{certificateUuid}` returns the certificate. It needs `detail` on `certificates`. Its `certificateContent` is the DER encoding of the signing certificate, base64-encoded.
-3. `GET /api/v1/certificates/{certificateUuid}/chain` returns its issuers, when the signature format embeds them too. It needs the same permission.
+1. `GET /api/v1/signingProfiles/{signingProfileUuid}` returns the Signing Profile. It needs `detail` on `signingProfiles`. Its `signingScheme.certificate.uuid` identifies the certificate. `signingScheme.certificate.fingerprint` may also be present.
+2. `GET /api/v1/certificates/{certificateUuid}` returns the certificate. It needs `detail` on `certificates`. Its `certificateContent` is the DER encoding of the signing certificate, base64-encoded. Compute the SHA-256 of the decoded DER bytes to pin the certificate you use.
+3. `GET /api/v1/certificates/{certificateUuid}/chain` returns the issuers. Pass `?withEndCertificate=true` to include the signing certificate first. Call it when your signature format also embeds the issuers. It needs the same permission.
 
 Every signing response also returns the chain. A caller can keep it and read the certificate again only when a pinned request is refused because the certificate changed.
 
@@ -95,36 +95,46 @@ Every signing response also returns the chain. A caller can keep it and read the
 
 ## Example: sign a Windows executable with SignTool
 
-Microsoft SignTool can split Authenticode signing in two. It computes the digest and leaves the signature to an external signer, then builds the signature from the signed digest. The example below signs `app.exe` that way with a raw-signing profile whose signature algorithm is `SHA256withRSA`: an RSA key with PKCS#1 v1.5 and SHA-256. SignTool builds the signature structure from the certificate alone and has no option for RSA-PSS, so a profile set to PSS does not fit this flow. The example runs in PowerShell and authenticates to the platform with a client certificate.
+Microsoft SignTool can split Authenticode signing in two. It computes the digest and leaves the signature to an external signer, then builds the signature from the signed digest. The example below signs `app.exe` that way with a raw-signing profile whose signature algorithm is `SHA256withRSA`: an RSA key with PKCS#1 v1.5 and SHA-256. SignTool builds the signature structure from the certificate alone and has no option for RSA-PSS, so a profile set to PSS does not fit this flow. This example uses [client certificate authentication](../../certificate-key/installation-guide/deployment/client-certificate-authentication.md) for the API calls. The client certificate authenticates the caller. The Signing Profile supplies the code-signing certificate. Run the example in PowerShell in a clean working directory with an unsigned copy of `app.exe` and a Windows SDK version of SignTool that supports `/fdws`.
 
 ```powershell
+$ErrorActionPreference = 'Stop'
 $core = 'https://platform.example.com/api'
 $profileUuid = '<Signing Profile UUID>'
-$auth = @{ Certificate = Get-Item 'Cert:\CurrentUser\My\<client certificate thumbprint>' }
+$auth = @{
+    Certificate = Get-Item 'Cert:\CurrentUser\My\<client certificate thumbprint>'
+    UseBasicParsing = $true
+}
 
-# 1. Read the signing certificate and the fingerprint to pin.
+# 1. Download the signing certificate and compute the fingerprint from its DER bytes.
 $signingProfile = Invoke-RestMethod @auth -Uri "$core/v1/signingProfiles/$profileUuid"
 $certificate = $signingProfile.signingScheme.certificate
 $detail = Invoke-RestMethod @auth -Uri "$core/v1/certificates/$($certificate.uuid)"
 [IO.File]::WriteAllBytes("$PWD\signer.cer", [Convert]::FromBase64String($detail.certificateContent))
+$fingerprint = (Get-FileHash signer.cer -Algorithm SHA256).Hash
 
 # 2. Let SignTool compute the digest. It writes app.exe.dig and app.exe.p7u.
 signtool sign /dg . /fd SHA256 /f signer.cer app.exe
+if ($LASTEXITCODE -ne 0) { throw 'SignTool digest generation failed.' }
 
 # 3. Sign the digest, pinned to the certificate SignTool embedded.
 $body = @{
     signatureInputMode     = 'dataDigest'
     digestAlgorithm        = 'SHA-256'
-    certificateFingerprint = $certificate.fingerprint
+    certificateFingerprint = $fingerprint
     items                  = @(@{ identifier = 'app.exe'; data = (Get-Content app.exe.dig -Raw).Trim() })
 } | ConvertTo-Json -Depth 4
 $response = Invoke-RestMethod @auth -Method Post -ContentType 'application/json' -Body $body `
     -Uri "$core/v1/signing/signingProfiles/$profileUuid/raw/sign"
-Set-Content app.exe.dig.signed $response.results[0].signature -NoNewline
+Set-Content app.exe.dig.signed $response.results[0].signature -Encoding ascii -NoNewline
 
-# 4. Let SignTool build the signature from the signed digest, then timestamp it.
+# 4. Import the signed digest, timestamp the signature, and verify it.
 signtool sign /fdws /di . app.exe
+if ($LASTEXITCODE -ne 0) { throw 'SignTool signature import failed.' }
 signtool timestamp /tr '<RFC 3161 timestamp URL>' /td SHA256 app.exe
+if ($LASTEXITCODE -ne 0) { throw 'SignTool timestamping failed.' }
+signtool verify /pa /v /tw app.exe
+if ($LASTEXITCODE -ne 0) { throw 'SignTool verification failed.' }
 ```
 
 - **`/fd`** must name the digest algorithm of the profile's signature algorithm, the same one the request names.

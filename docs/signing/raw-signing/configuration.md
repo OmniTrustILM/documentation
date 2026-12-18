@@ -35,7 +35,7 @@ The certificate must also be eligible for signing:
 - Its subject is an end entity.
 - It carries a key-usage extension that includes `digitalSignature` or `nonRepudiation`.
 - Its extended key usage, when present, names a purpose besides `id-kp-timeStamping`.
-- It is issued and currently valid.
+- It is unarchived, issued, and has the platform validation status `Valid` or `Expiring`.
 - Its issuer chain is complete in the inventory.
 - Its key is active and can sign.
 
@@ -70,7 +70,7 @@ Deleting a Signing Profile deletes its versions, and the key's binding with them
 
 ## Key permissions
 
-Signing through a raw-signing profile needs the permission to sign with its key. That permission is not limited to the Signing Profile: its holder can sign any data with the key through the [Cryptographic Operations API](/api/core-cryptographic-operations), with no signing record and no check of the profile or the ILM Native API.
+The [Cryptographic Operations API](/api/core-cryptographic-operations) can also sign with the key independently of the Signing Profile. It requires `sign` on the key and `detail` on the token and token profile. Those calls appear in the key’s event history. The Signing Profile’s rules and Signing Records apply to ILM Native API requests.
 
 Grant a raw-signing integrator `sign` on `keys` for the keys of the raw-signing profiles it uses, and for no other key. A role that grants `sign` on every key also lets its holder sign with the keys of timestamping and content-signing profiles. [ILM Native API](./native-signing-api.md#before-you-start) lists every permission a request needs.
 
