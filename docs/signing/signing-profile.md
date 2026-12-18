@@ -34,7 +34,7 @@ rectangle "Token"
 "Signing Profile" -[dashed]-> "TSP Profile" : exposes signing profile\nto RFC 3161 compatible clients\n(timestamping only)
 "Signing Profile" -[dashed]-> "Time Quality Configuration" : defines required clock accuracy\n(timestamping only)
 "Signing Profile" -[dashed]-> "Timestamp source" : issues the signature timestamp\n(content signing at TIMESTAMPED only)
-"Signing Profile" --> "Signature Formatting Connector" : formats the signature
+"Signing Profile" -[dashed]-> "Signature Formatting Connector" : formats the signature\n(not raw signing)
 "Signing Profile" --> "Certificate" : signing certificate
 "Certificate" --> "Token" : signing key held in
 
@@ -53,7 +53,7 @@ A Signing Profile is configured across several tabs. The tabs shown depend on th
 |---|---|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Name** | Yes | Unique identifier for the profile. Appears in the profile list and is used as part of the signing URL.                                                                         |
 | **Description** | No | Free-text description of the profile.                                                                                                                                          |
-| **Signing Workflow Type** | Yes | The type of signing operation this profile performs: Timestamping or Content Signing. The selected workflow determines which additional tabs are shown. |
+| **Signing Workflow Type** | Yes | The type of signing operation this profile performs: Timestamping, Content Signing or Raw Signing. The selected workflow determines which additional tabs are shown. |
 
 ### Signing Scheme
 
@@ -61,7 +61,7 @@ A Signing Profile is configured across several tabs. The tabs shown depend on th
 |---|---|---|
 | **Signing Scheme** | Yes | The scheme that determines how the signing key is held and used. [Concepts](./concepts.md#available-configuration) lists the schemes each workflow supports. |
 | **Managed Signing Scheme Type** | Yes | The type of managed signing scheme. Currently only Static Key is available — the same long-lived key is reused for every signing operation. |
-| **Certificate** | Yes | The certificate linked to the key used to produce the signature. The list is filtered based on the current profile settings — only certificates that conform to the selected workflow are shown. For Timestamping, per RFC 3161, the extended key usage must contain only `id-kp-timeStamping` and the extension must be marked critical. For Content Signing, see [Signing scheme and certificate](./content-signing/configuration.md#signing-scheme-and-certificate). |
+| **Certificate** | Yes | The certificate linked to the key used to produce the signature. The list is filtered based on the current profile settings — only certificates that conform to the selected workflow are shown. For Timestamping, per RFC 3161, the extended key usage must contain only `id-kp-timeStamping` and the extension must be marked critical. For Content Signing, see [Signing scheme and certificate](./content-signing/configuration.md#signing-scheme-and-certificate). For Raw Signing, see [Signing scheme and certificate](./raw-signing/configuration.md#signing-scheme-and-certificate). A key that signs for a raw-signing profile serves no other workflow; see [A key serves raw signing only](./raw-signing/configuration.md#a-key-serves-raw-signing-only). |
 
 #### Signing Operation Attributes
 
@@ -82,6 +82,8 @@ The workflow properties tab contains options specific to the selected workflow. 
 - **Timestamping** — see [Timestamping Configuration](./timestamping/configuration.md)
 - **Content Signing** — see [Content signing configuration](./content-signing/configuration.md)
 
+A raw-signing profile has no workflow properties tab. Its **Require Non-Repudiation** and **Required Extended Key Usages** settings are on the **Signing Scheme** tab; see [Raw signing configuration](./raw-signing/configuration.md).
+
 ### Record Policy
 
 Configures whether signing records are created for this profile and what content is captured. Recording can be disabled entirely, or enabled with fine-grained control over which data payloads are stored. For details on the available settings — including content selection, retention period, and persistence mode — see [Signing Records](./signing-records.md).
@@ -94,10 +96,11 @@ Displays [custom attributes](../certificate-key/settings/custom-attributes.md) t
 
 ## Versioning
 
-A Signing Profile is versioned. Each update is evaluated against two conditions — if either is met, a new version is created; otherwise the current version is updated in place:
+A Signing Profile is versioned. Each update is evaluated against three conditions — if any is met, a new version is created; otherwise the current version is updated in place:
 
-1. [Signing records](./signing-records.md) already exist against the current version, or
-2. The recording policy for signing records has changed.
+1. [Signing records](./signing-records.md) already exist against the current version,
+2. The recording policy for signing records has changed, or
+3. The workflow or the signing key has changed.
 
 The active version is always the most recent one.
 
@@ -112,6 +115,8 @@ A Signing Profile cannot be deleted while it is referenced by other objects or h
 
 Once all references and records are cleared, the profile can be deleted.
 
+Deleting a profile deletes all its versions, so its key is no longer bound to its workflow. Do not reuse that key for a profile of another workflow; see [A key serves raw signing only](./raw-signing/configuration.md#a-key-serves-raw-signing-only).
+
 ---
 
 ## Related pages
@@ -123,3 +128,4 @@ Once all references and records are cleared, the profile can be deleted.
 - [Timestamping request flow](./timestamping/timestamping-flow.md) — how a profile is resolved and used per request
 - [Limitations](./timestamping/limitations.md) — dependent-resource deletion behavior
 - [Content signing configuration](./content-signing/configuration.md) — the content-signing workflow properties
+- [Raw signing configuration](./raw-signing/configuration.md) — the key, certificate and key binding of a raw-signing profile
