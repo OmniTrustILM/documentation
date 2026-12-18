@@ -254,7 +254,7 @@ The following validation statuses are supported:
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
 | `NotChecked` | The `Certificate` validation was not run yet.                                        |
-| `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. |
+| `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
 | `Valid`      | The `Certificate` is valid according to validation described [below](#validation).   |
 | `Invalid`    | The `Certificate` is invalid according to validation described [below](#validation). |
@@ -262,7 +262,7 @@ The following validation statuses are supported:
 | `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
 
-A validation status of `Failed` leaves an issued certificate in the `Issued` state. Check the individual results for the cause, then run validation again once the problem is resolved.
+A validation status of `Failed` leaves an issued certificate in the `Issued` state. A revoked certificate stays revoked even if a later manual validation cannot confirm its revocation.
 
 The diagram shows how the validation status can change on subsequent checks.
 
@@ -288,6 +288,7 @@ Failed --> Expired
 Failed --> Revoked
 Inactive --> Valid
 Inactive --> Revoked
+Inactive --> Failed
 Valid --> Invalid
 Valid --> Revoked
 Valid --> Expiring
@@ -295,8 +296,10 @@ Valid --> Failed
 Invalid --> Valid
 Invalid --> Revoked
 Invalid --> Expired
+Invalid --> Failed
 Revoked --> Invalid
 Revoked --> Expired
+Revoked --> Failed
 Expiring --> Invalid
 Expiring --> Revoked
 Expiring --> Expired
@@ -392,7 +395,9 @@ The platform evaluates each X.509 certificate from the root to the requested cer
 
 For each certificate, **one conclusive revocation source is sufficient**. For example, if the CRL exceeds the download limit but a trusted OCSP responder reports `good`, the CRL check still shows `failed` and the certificate can be valid. A confirmed revocation takes precedence over a good answer. If both checks are `not_checked`, the platform uses the other checks to determine the overall status.
 
-If the platform cannot determine an issuer’s revocation status after a failed check, the next certificate’s chain check reports `failed`. A successful check on the child cannot resolve the issuer’s status.
+If the platform cannot determine an intermediate CA’s revocation status after a failed check, the next certificate’s chain check reports `failed`. A successful check on the child cannot resolve the issuer’s status.
+
+An explicitly trusted, self-signed root CA is the trust anchor. If its own CRL cannot be verified, the CRL check still shows `failed`, but that failure alone does not affect the overall result for the root or its descendants. A verified CRL that lists the root as revoked still invalidates the chain.
 
 ```plantuml
 @startuml
@@ -406,7 +411,7 @@ elseif (OCSP or CRL confirms revocation?) then (yes)
   :**Revoked**;
 elseif (Issuer validation inconclusive?) then (yes)
   :**Failed**;
-elseif (Revocation check failed\nwith no conclusive answer?) then (yes)
+elseif (Revocation check failed with no\nconclusive answer on a certificate\nother than the trust anchor?) then (yes)
   :**Failed**;
 elseif (Within the expiry warning period?) then (yes)
   :**Expiring**;
@@ -418,6 +423,14 @@ stop
 ```
 
 When revocation is inconclusive, the overall result can be `failed` while the validity check shows `expiring`. The certificate remains eligible for expiry reminders.
+
+### Effects of failed validation on enrollment and signing
+
+SCEP and CMP can deliver a newly issued end-entity certificate when only its own revocation check is inconclusive. The certificate keeps its `failed` validation status. This exception does not apply to a failed issuer check or a validation error with no individual results.
+
+SCEP rejects a CA chain that contains a certificate with a `failed` status. CMP rejects affected response signing chains and client protection certificates. A managed signing or timestamping service cannot use a signing certificate with this status.
+
+Check the individual results for the affected certificate and its issuers. Make sure Core can reach a usable CRL distribution point or OCSP responder for each certificate that requires a revocation check. After restoring access, run validation on demand for the affected certificate to refresh its chain. Scheduled validation uses the configured interval, which defaults to one day and can be overridden by the RA profile.
 
 ### Certificate revocation lists handling
 
