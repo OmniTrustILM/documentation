@@ -31,9 +31,9 @@ From the certificate details, choose **Download**, then **Download** in the dial
 
 The platform matches each certificate's authority reference to the issuer's holder reference and checks the signatures. A complete chain reaches a self-signed CVCA in the inventory. This checks the chain held in the platform. Trust on a card depends on the trust points installed on that card.
 
-Validation checks the effective and expiration dates, signatures, and issuer chain. A terminal's expiration date cannot go beyond that of its DV. When the DV and terminal have the same terminal type, the platform also checks that the terminal's access rights fit within the DV's. For a CVCA link certificate, the validity check uses its effective date and ignores its expiration date. The other validation checks still apply.
+Validation checks the effective and expiration dates, signatures, and issuer chain. A terminal's expiration date cannot go beyond that of its DV. When the DV and terminal have the same terminal type, the platform also checks that the terminal's access rights fit within the DV's. For different terminal types, the platform checks the validity dates but skips the access-right comparison because the rights have different meanings. For a CVCA link certificate, the validity check uses its effective date and ignores its expiration date. The other validation checks still apply.
 
-When an issuer or a certificate higher in the chain is missing, the chain check reports **Not checked**. The overall status can also be **Not checked** if the remaining checks pass. Import the missing certificate and run validation again. The platform reports **Invalid** for a signature that fails verification or a chain whose issuer has an incompatible role. CVC validation uses no CRL or OCSP checks.
+When an issuer or a certificate higher in the chain is missing, the chain check reports **Not checked**. If the incomplete chain is the only issue, the overall status is **Not checked**. The platform preserves a date-based status of **Expired**, **Expiring**, or **Inactive**. Import the missing certificate and run validation again. The platform reports **Invalid** for a signature that fails verification or a chain whose issuer has an incompatible role. CVC validation uses no CRL or OCSP checks.
 
 ## Requests
 
@@ -46,7 +46,7 @@ When an issuer or a certificate higher in the chain is missing, the chain check 
    - **Existing Key** lets the platform build and sign the request using the chosen RSA or elliptic curve key and its **Token Profile**. Enter the **Holder Reference** in **Request Attributes**. It uses a two-letter country code, a mnemonic of up to nine printable ASCII characters, and a five-character sequence of digits or uppercase letters, for example `ZZDEMO00001`. The authority must provide its issuer certificate so the platform can set the authority reference.
 4. Fill in the required connector attributes and select **Create**. The authority's certificate profile determines the role, access rights and validity of the issued certificate.
 
-The platform provides the **Holder Reference** field for the request it builds. The RA Profile does not define additional CVC request fields. Pre-registration applies to X.509 certificates.
+The platform provides the **Holder Reference** field for the request it builds. The RA Profile does not define additional CVC request fields. Pre-registration requires an RA Profile that can issue X.509. With a CVC-only profile, use **Request now**.
 
 When [issuing through the Client Operations API](/api/core-client-operations), use `"certificateType": "CVC"`. For an uploaded request, set `"format": "cvc"` and send its Base64-encoded DER in `request`.
 
