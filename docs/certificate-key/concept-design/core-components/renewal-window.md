@@ -8,12 +8,12 @@ A **renewal window** is the period in which a certificate should be renewed. Eac
 
 The window tells the holders of a certificate when to renew it:
 
-- The [Certificate renewal due](./workflow/event.md#certificate-renewal-due-event) event fires while the window is open and the certificate is not renewed, so triggers can send notifications or [renew the certificate](./workflow/execution.md#renew-certificate).
+- The [Certificate renewal due](./workflow/event.md#certificate-renewal-due-event) event fires after the window starts, including after it ends while renewal is still pending. Triggers can send notifications or [renew the certificate](./workflow/execution.md#renew-certificate).
 - The ACME server of the platform serves the window to ACME clients as [renewal information](../../protocols/acme/acme-profile.md#renewal-information) (RFC 9773).
 
 The window does not change the validation status of the certificate. `Expiring` still follows the expiring threshold, and the [Certificate expiring](./workflow/event.md) event fires independently of the window. Nothing is revoked because of a window.
 
-Only a certificate with an [`RA Profile`](./ra-profile.md) can have a renewal window. Everything is off by default: a certificate gets a window only after an administrator turns one of its sources on, or requests early renewal.
+Policy and certificate authority windows use the certificate’s [`RA Profile`](./ra-profile.md). Their settings are off by default. An administrator can enable a source or request early renewal. A forced window can remain if the profile is removed.
 
 ## Sources
 
@@ -48,7 +48,7 @@ A CA window that replaces a forced window has the source `authority` and is hand
 
 ## Renewal due
 
-A certificate is **due for renewal** when its window has started and it has no issued successor. Renewal keeps the window of the old certificate for its history, but the certificate is no longer due.
+An issued, unarchived and unexpired certificate is **due for renewal** once its renewal window starts and while it has no issued successor. This can continue after the window ends. During per-location renewal, the certificate remains due after one successor is issued if other eligible locations still need a renewed certificate. The old certificate keeps the window in its history.
 
 The certificate detail shows the window, its source, the explanation URL, when the window last changed, and a **Renewal due** badge. When automatic renewal is on for its `RA Profile`, it also shows how the certificate would be renewed, or why it cannot be. The certificate list can show the window start as an optional column. Certificates can be searched, and trigger conditions can test, by the fields **Renewal Window Start**, **Renewal Window End** and **Renewal Window Source**.
 
@@ -68,7 +68,7 @@ The refresh works as follows:
 - When the connector fails, or cannot answer for a certificate yet, the refresh is retried after 5 minutes, 15 minutes, 1 hour and then every 6 hours, unless a retry-after time was given.
 - When the connector does not offer the endpoint despite advertising the capability, the certificates of the batch are asked about again after the **Refresh Re-check Interval**.
 
-The intervals and the batch size are [platform settings](../../settings/platform.md#renewal-information). Turning the setting off in the `RA Profile` stops the refresh, and its certificates fall back to the policy window.
+The intervals and the batch size are [platform settings](../../settings/platform.md#renewal-information). Turning it off stops the refresh and removes only windows set by the certificate authority. Those certificates fall back to a policy window if policy windows are enabled. Forced windows stay in place.
 
 The refresh runs on every Core replica. One replica at a time claims the certificates that are due, and a certificate claimed by a replica that stops is claimed again after the lease. Logs carry counts per sweep and never certificate content.
 
@@ -85,4 +85,4 @@ The schedule of the refresh is set by application properties of Core, as environ
 | `provider.renewal-info.executor-threads` | `PROVIDER_RENEWAL_INFO_EXECUTOR_THREADS` | `4` | How many threads call connectors; the batches of one `Authority` run one after another |
 | `provider.renewal-info.backoff` | | `PT5M, PT15M, PT1H, PT6H` | Delays after failed refreshes without a retry-after time; the last one repeats. Set in the application configuration only |
 
-A missing, zero or negative value takes the default.
+Leave properties unset to use their defaults. An empty backoff list also uses the default delays.

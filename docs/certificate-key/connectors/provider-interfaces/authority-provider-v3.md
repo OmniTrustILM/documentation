@@ -181,7 +181,7 @@ Both, along with the certificate states through registration and completion, are
 
 ## Renewal information
 
-When an authority advertises `certificateRenewalInfo`, Core asks the connector for the renewal window the CA suggests for its issued certificates, for example from the ACME Renewal Information ([RFC 9773](https://datatracker.ietf.org/doc/html/rfc9773)) of an ACME CA. The window means "the CA advises renewing inside this window"; a window that starts in the past means renew now. Core stores it as the [renewal window](../../concept-design/core-components/renewal-window.md) of the certificate with the source `authority`.
+When an authority advertises `certificateRenewalInfo`, Core asks the connector for the renewal window the CA suggests for its issued certificates, for example from the ACME Renewal Information ([RFC 9773](https://datatracker.ietf.org/doc/html/rfc9773)) of an ACME CA. The window tells clients when the CA suggests renewing. Core can store it as the [renewal window](../../concept-design/core-components/renewal-window.md) of the certificate with the source `authority`.
 
 Only the refresh job of Core calls the endpoint, for the certificates of `RA Profiles` that use the renewal window from the certificate authority, as described in [Renewal information from the certificate authority](../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority). No user request and no ACME request reaches it.
 
@@ -196,7 +196,7 @@ Only the refresh job of Core calls the endpoint, for the certificates of `RA Pro
 | `certificates[].certificate` | Yes | The certificate, Base64-encoded DER |
 | `certificates[].meta` | No | The metadata the connector stored for the certificate |
 
-A blank field, a repeated reference or a batch outside the limits above is invalid and answered with `422`.
+A blank `reference` or `certificate`, a repeated reference or a batch outside the limits above is invalid and answered with `422`.
 
 ### Response
 
@@ -210,7 +210,7 @@ The connector answers `200` with one result per item, in any order, whatever the
 | `results[].windowStart`, `results[].windowEnd` | The suggested window; required for `available`, and the end must be after the start |
 | `results[].explanationUrl` | Optional. A page that explains the window. Core keeps it only when it is an absolute `http` or `https` URL of at most 2048 characters, and drops it otherwise |
 | `results[].retryAfter` | Optional. Seconds until the next refresh of this certificate |
-| `results[].reason` | Optional. A short text for the operator, without certificate content |
+| `results[].reason` | Optional. A short message for the operator. Omit raw internal errors and certificate content |
 
 Core handles the statuses as follows:
 
@@ -231,8 +231,8 @@ Errors of the whole call:
 
 | Answer | Core |
 |---|---|
-| `422`, `429`, `503`, another error, a timeout or an unreadable response | Logs the error and asks about the batch again after the growing delay |
-| `404`, `501` or the error `OPERATION_NOT_SUPPORTED`, although the flag is advertised | Logs a warning and asks about the batch again only after the **Refresh Re-check Interval** |
+| An endpoint-not-served `404` (uncoded or `RESOURCE_NOT_FOUND`), `501`, or `OPERATION_NOT_SUPPORTED` | Logs a warning and waits for the **Refresh Re-check Interval** before asking about the batch again |
+| Other errors, including a `404` with another application error code, a timeout or an unreadable response | Logs the error and retries the batch with the growing delay |
 
 The connector paces its calls to the CA itself. It should answer within 20 seconds, and answer `retry` for the items it did not reach in that time rather than fail the request.
 

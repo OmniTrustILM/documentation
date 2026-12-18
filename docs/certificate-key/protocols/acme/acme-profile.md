@@ -29,7 +29,7 @@ sidebar_position: 3
 By default `ACME Profiles` will be created without any default `RA Profile`, if not selected any.
 
 :::note
-Updating an `ACME Profile` through the API replaces its configuration, except for `renewalInfoEnabled` and `renewalInfoRetryAfter`: a request that leaves out either field, or sends it as `null`, keeps its current value. Creating a profile without them applies the defaults.
+When updating an `ACME Profile` through the API, omitting `renewalInfoEnabled` or `renewalInfoRetryAfter` or sending either as `null` keeps its current value. When creating a profile, omitting either field applies its default.
 :::
 
 ## Renewal information
@@ -59,12 +59,12 @@ A client that renews a certificate can name it in the `replaces` field of the ne
 
 | Answer | When |
 |---|---|
-| `400` with the ACME error `malformed` | The certificate cannot be replaced by this order: it is unknown, it is not an issued certificate of the `RA Profile`, it was ordered by another account, or it shares no identifier with the order. The answer is the same in each case, so it reveals nothing about other accounts |
+| `400` with the ACME error `malformed` | The certificate cannot be replaced by this order: it is unknown, it is not an issued certificate of the `RA Profile`, it was ordered by another account, or it shares no identifier with the order. The same error is returned in each case |
 | `409` with the ACME error `alreadyReplaced` | Another order that is still live already replaces the certificate, or it already has an issued successor |
 
-An accepted `replaces` is stored with the order and returned in the order object. When the order is finalized, the platform renews the certificate if the CSR keeps its key, rekeys it if the CSR has a new key, and otherwise issues a new certificate. In each case the new certificate is the [successor](../../concept-design/core-components/certificate.md#relations) of the replaced one. When the platform renews or rekeys, the connector can tell the upstream CA which certificate is replaced.
+An accepted `replaces` is stored with the order and returned in the order object. At finalization, the platform renews with the same key or rekeys with the new key when the request meets the prerequisites for that operation. Otherwise it issues a new certificate. If the replaced certificate still exists and is issued or revoked, the platform links the new certificate as its [successor](../../concept-design/core-components/certificate.md#relations). When the platform renews or rekeys, the connector can tell the upstream CA which certificate is replaced.
 
-The replaced certificate is not revoked. It is no longer due for renewal, and the **Certificate expiring** and **Certificate renewal due** events stop for it.
+Replacement leaves the old certificate’s revocation status as it was. Once an issued successor is linked, **Certificate expiring** stops for the old certificate. **Certificate renewal due** also stops once any remaining per-location renewal is complete.
 
 When renewal information is off, `replaces` is ignored as in earlier versions: it is not checked, stored or returned.
 

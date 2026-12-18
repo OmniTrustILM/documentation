@@ -58,31 +58,31 @@ The **Renewal** section of an `RA Profile` decides whether its certificates get 
 | **Enable Renewal Window** | `windowEnabled` | Gives each certificate of the profile a policy window, computed from its validity period | `disabled` |
 | **Window Start (% of validity)** | `windowStartPercent` | Share of the validity period after which the window starts, from 1 to 99 | 67 |
 | **Window End (% of validity)** | `windowEndPercent` | Share of the validity period after which the window ends, from 1 to 99 and higher than the start | 80 |
-| **Use Renewal Window From Certificate Authority** | `useAuthorityRenewalInfo` | Asks the certificate authority for the window of each certificate and refreshes it regularly; see [Renewal information from the certificate authority](./renewal-window.md#renewal-information-from-the-certificate-authority). It can be turned on only when the connector of the `Authority` supports renewal information, which the profile shows (`authorityRenewalInfoSupported`) | `disabled` |
+| **Use Renewal Window From Certificate Authority** | `useAuthorityRenewalInfo` | Asks the certificate authority for the window of each certificate and refreshes it regularly; see [Renewal information from the certificate authority](./renewal-window.md#renewal-information-from-the-certificate-authority). Refresh requires the `Authority` connector to support renewal information, which the profile shows (`authorityRenewalInfoSupported`) | `disabled` |
 | **Enable Automatic Renewal** | `autoRenewalEnabled` | Allows a trigger to [renew the certificates](./workflow/execution.md#renew-certificate) of the profile when their renewal is due | `disabled` |
 | **Maximum Renewal Attempts** | `autoRenewalMaxAttempts` | How many failed automatic renewals of a certificate, or of a certificate in one location, are tried before automatic renewal stops for it, from 1 to 20 | 5 |
 
-Editing the renewal settings needs the `Update` permission on the `RA Profile`. The settings are saved together: a request through the API that leaves a setting out returns it to its default.
+Editing the renewal settings requires `Detail` on the `Authority` and `Update` on the `RA Profile`. The settings are saved together: a request through the API that leaves a setting out returns it to its default.
 
 Changing the settings takes effect at once on the issued, unarchived and unexpired certificates of the profile:
 
 - Turning the window on, or changing its percentages while it is on, computes the policy window of every certificate whose window is missing or came from the policy. A window set by the certificate authority or forced by an administrator is kept.
 - Turning the window off removes the policy windows.
-- Turning the certificate authority window on schedules its certificates for a refresh. Turning it off stops the refresh and removes the windows set by the certificate authority; each certificate falls back to its policy window, or to none.
+- Turning the certificate authority window on schedules its certificates for a refresh. Turning it off stops the refresh and removes only windows set by the certificate authority. Those certificates fall back to a policy window if policy windows are enabled. Forced windows stay in place.
 - The automatic renewal settings are read each time the [Certificate renewal due](./workflow/event.md#certificate-renewal-due-event) event fires.
 
 Enabling automatic renewal does not renew anything by itself: it also needs a trigger on the **Certificate renewal due** event whose action runs a `Renew certificate` execution.
 
 ## Early renewal
 
-An administrator can ask for the early renewal of certificates without revoking them, for example before a planned change of the CA. **Request early renewal** forces a [renewal window](./renewal-window.md) from now to now plus a **spread** on each eligible certificate. The certificate holders, ACME clients and automatic renewal then renew within that window. The spread distributes the renewals over time and goes from 1 hour to 30 days; the web interface proposes 24 hours. An optional **Explanation URL**, an absolute `http` or `https` URL, is stored with the window and shown to the holders.
+An administrator can ask for the early renewal of certificates without revoking them, for example before a planned change of the CA. **Request early renewal** forces a [renewal window](./renewal-window.md) from now to now plus a **spread** on each eligible certificate. The window tells certificate holders when to renew. Configured ACME clients and automatic renewal can use it to schedule renewal. The spread distributes the renewals over time and goes from 1 hour to 30 days; the web interface proposes 24 hours. An optional **Explanation URL**, an absolute `http` or `https` URL of at most 2048 characters, is stored with the window. ACME clients can receive it without signing in. Use a URL safe to share with certificate holders and omit secrets or sensitive query parameters.
 
 Early renewal can be requested for:
 
-- **All certificates of an `RA Profile`**, from the **Renewal** section of the `RA Profile`. It needs the `Update` permission on the `RA Profile` and answers the number of certificates affected.
-- **Selected certificates**, from the certificate list. It needs the `Renew` permission on each certificate. A certificate that is not eligible, or that the user may not renew, is skipped; the answer gives the number of skipped certificates.
+- **All certificates of an `RA Profile`**, from the **Renewal** section of the `RA Profile`. You need `Detail` on the `Authority` and `Update` on the `RA Profile`. The response gives the number of affected certificates.
+- **Selected certificates**, from the certificate list. You need `Detail` on the certificate’s `RA Profile` and `Renew` on each certificate. The response counts ineligible certificates and certificates you lack permission to renew as skipped.
 
-A certificate is eligible when it is issued, not archived, not expired and has no issued successor. Certificates issued later are not affected. Early renewal works whether or not the renewal window settings of the profile are on.
+A certificate is eligible when it is issued, is unarchived and unexpired, and has no issued successor. Certificates issued later are not affected. Early renewal works whether or not the renewal window settings of the profile are on.
 
 Each affected certificate gets an `Update renewal window` entry with the source `Forced` in its history, and the request is recorded in the audit log as `Request early renewal` with the spread and the explanation URL. Nothing is revoked and no approval is asked; the renewals that follow go through the approval rules of the `RA Profile` as usual.
 

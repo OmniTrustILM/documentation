@@ -52,22 +52,22 @@ Automatic renewal is off by default. A certificate is renewed only when both of 
 
 #### Renewal modes
 
-How a certificate is renewed depends on where its private key lives. The mode is decided again at each firing:
+How a certificate is renewed depends on where its private key lives and whether any per-location renewal is still in progress. Certificate types that require a renewal request from the holder, such as CVC, are excluded from automatic renewal.
 
 | Mode | When | What happens |
 |---|---|---|
-| **Per location** (`location`) | At least one [`Location`](../location.md) of the certificate generates keys: the location is enabled, its entity provider manages keys, and the certificate's entry in it holds CSR and push attributes | In each such location a new key and CSR are generated, a new certificate is issued and pushed to the location. Each location gets its own new certificate and key. Locations that only received the certificate by push are not updated; one history entry names them |
-| **With the key held by the platform** (`ilmKey`) | No location generates keys, the platform holds the private key of the certificate and has its stored certificate request | The certificate is renewed once with the same key and request. Once issued, the new certificate replaces the old one in every location that holds it |
+| **Per location** (`location`) | At least one [`Location`](../location.md) of the certificate generates keys: the location is enabled, its entity provider manages keys, and the certificate's entry in it holds CSR and push attributes. The platform also continues per-location work it has already started | In each such location a new key and CSR are generated, a new certificate is issued and pushed to the location. Each location gets its own new certificate and key. Locations that only received the certificate by push are not updated; one history entry names them |
+| **With the key held by the platform** (`ilmKey`) | There is no key-generating location or per-location renewal in progress, and the platform holds an active private key and the stored certificate request | The certificate is renewed once with the same key and request. Once issued, the new certificate replaces the old one in every location that holds it |
 | **Not possible** (`none`) | Neither | The certificate is not renewed. The reason is shown on the certificate detail and written once to its history |
 
-When a certificate has both a key-generating location and a key held by the platform, it is renewed per location. The reasons why a certificate cannot be renewed are:
+When a certificate has both a key-generating location and a key held by the platform, it is renewed per location. The certificate detail gives the reason when automatic renewal is unavailable, for example:
 
 - `no key-generating location holds the certificate and the platform does not hold its private key`
 - `no stored certificate request` — the platform holds the key, but not the request to renew it with
 
 #### When the renewal starts
 
-At the first firing in a window, the platform picks a random time between the start of the window, or now if later, and its end, and stores it. The certificate is renewed at the first firing after that time, so within an hour of it; when the window has already ended, it is renewed at once. Picking a random time spreads the renewals of many certificates over the window. A new window picks a new time.
+At the first firing in a window, the platform picks a random time between the start of the window, or now if later, and its end, and stores it. The first evaluation after that time can start a renewal attempt if the conditions below allow it. If the window has already ended, the next eligible evaluation can start without waiting for a scheduled time. Picking a random time spreads the renewals of many certificates over the window. A new window picks a new time.
 
 A firing does nothing for a certificate, and records nothing, when:
 
@@ -78,9 +78,9 @@ A firing does nothing for a certificate, and records nothing, when:
 
 #### Failures and retries
 
-A renewal fails when its request is refused, or when the new certificate is later found failed, rejected or deleted. A failure is written to the certificate history and to the trigger history, and the renewal is tried again after 1 hour, then 6 hours, then every 24 hours, until the **Maximum Renewal Attempts** of the `RA Profile` is reached. In the per-location mode each location is counted and retried on its own: a location that failed is tried again, and a location that succeeded is never renewed again in the same window. The **Certificate renewal due** event keeps firing until every location has its new certificate.
+A renewal fails when its request is refused, or when the new certificate is later found failed, rejected or deleted. A failure is written to the certificate history and to the trigger history, and the renewal is tried again after 1 hour, then 6 hours, then every 24 hours, until the **Maximum Renewal Attempts** of the `RA Profile` is reached. In per-location mode, the platform counts attempts and retries separately for each location. A completed location can reopen if its automatic successor is revoked. The **Certificate renewal due** event keeps firing while any eligible location still needs its new certificate.
 
-A location that no longer holds the old certificate is settled: with an issued new certificate it counts as done, and without one it is no longer tracked.
+When a location stops holding the old certificate, it counts as complete if the successor was issued. A pending successor stays tracked until its request is resolved. A location with no usable successor drops out of tracking.
 
 When the platform holds the key and the new certificate is issued but replacing the old one in a location fails, the renewal still counts as done. The failure is written to the certificate and trigger history, naming where the new and old certificates are, and is not retried. When the certificate authority issues the new certificate asynchronously, the replacement runs, as the trigger owner, once the platform learns from the authority that it is issued, and a failure is handled the same way.
 
