@@ -12,7 +12,7 @@ Use `curl` and OpenSSL to check an [EST Profile](est-profile.md) before deployin
 - An enabled EST Profile with a default RA Profile, or an RA Profile with [EST activated](enable-est-ra-profile.md).
 - A trusted CA certificate for the server's TLS certificate. Set `TLS_CA` to its absolute path.
 
-In a dedicated shell, create a private working directory before running commands that write keys. Use the EST URL shown in the EST Profile or RA Profile:
+Run the examples in a dedicated interactive shell. Create a private working directory first because the examples write unencrypted private key files. Use the EST URL shown in the EST Profile or RA Profile:
 
 ```bash
 umask 077
@@ -34,8 +34,12 @@ The working directory can hold private keys and server responses. Move the keys 
 ```bash
 curl -sS --fail-with-body --cacert "$TLS_CA" -o cacerts.p7b "$EST/cacerts"
 base64 -d < cacerts.p7b | openssl pkcs7 -inform DER -print_certs -out ca-chain.pem
-awk '/BEGIN CERTIFICATE/ {n++} n {print > ("ca-" n ".pem")}' ca-chain.pem
-for f in ca-*.pem; do openssl x509 -in "$f" -noout -subject -fingerprint -sha256; done
+awk '
+  /^-----BEGIN CERTIFICATE-----$/ {file = "cert-" ++n ".pem"}
+  file {print > file}
+  /^-----END CERTIFICATE-----$/ {close(file); file = ""}
+' ca-chain.pem
+for f in cert-[0-9]*.pem; do openssl x509 -in "$f" -noout -subject -fingerprint -sha256; done
 ```
 
 Verify the CA fingerprints against the issuing authority using a trusted source before using `ca-chain.pem`. Use the verified chain in the remaining examples.
@@ -111,7 +115,14 @@ curl -sS --fail-with-body --cacert "$TLS_CA" --cert device.pem --key device.key 
   -D headers.txt -o renewed.p7b -w '%{http_code}\n' "$EST/simplereenroll"
 ```
 
-To rekey, generate a new key and use it to sign the CSR. Still authenticate with the current certificate and key:
+After HTTP `200`, verify the renewed certificate:
+
+```bash
+base64 -d < renewed.p7b | openssl pkcs7 -inform DER -print_certs -out renewed.pem
+openssl verify -CAfile ca-chain.pem renewed.pem
+```
+
+To rekey, generate a new key and use it to sign the CSR. Authenticate with the current certificate and key:
 
 ```bash
 openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout rekeyed.key \
@@ -120,23 +131,22 @@ openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout reke
 openssl base64 -A -in rekey.der -out rekey.b64
 curl -sS --fail-with-body --cacert "$TLS_CA" --cert device.pem --key device.key \
   -H 'Content-Type: application/pkcs10' --data-binary @rekey.b64 \
-  -D headers.txt -o renewed.p7b -w '%{http_code}\n' "$EST/simplereenroll"
+  -D headers.txt -o rekeyed.p7b -w '%{http_code}\n' "$EST/simplereenroll"
 ```
 
-After HTTP `200`, verify the issued certificate. For a rekey, check that it pairs with the new key before installing it.
+After HTTP `200`, verify the issued certificate and check that it pairs with the new key before installing it.
 
 ```bash
-base64 -d < renewed.p7b | openssl pkcs7 -inform DER -print_certs -out renewed.pem
-openssl verify -CAfile ca-chain.pem renewed.pem
-# Run this comparison after a rekey.
-openssl x509 -in renewed.pem -noout -pubkey | cmp - <(openssl pkey -in rekeyed.key -pubout)
+base64 -d < rekeyed.p7b | openssl pkcs7 -inform DER -print_certs -out rekeyed.pem
+openssl verify -CAfile ca-chain.pem rekeyed.pem
+openssl x509 -in rekeyed.pem -noout -pubkey | cmp - <(openssl pkey -in rekeyed.key -pubout)
 ```
 
 The EST Profile controls whether renewal and rekey are allowed and when a certificate becomes eligible. See [Renewal and rekey](overview.md#renewal-and-rekey).
 
 ## Server-side key generation
 
-If the EST Profile allows it, `/serverkeygen` returns a private key and its certificate. Use the private working directory created above. The example uses Basic authentication. For a certificate policy, replace `--user "$EST_USER"` with `--cert "$CLIENT_CERT" --key "$CLIENT_KEY"`.
+If the EST Profile allows it, `/serverkeygen` returns a private key and its certificate. Without key recovery, the P-256 CSR below requests a P-256 key. Use the private working directory created above. The example uses Basic authentication. For a certificate policy, replace `--user "$EST_USER"` with `--cert "$CLIENT_CERT" --key "$CLIENT_KEY"`.
 
 ```bash
 openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout /dev/null \

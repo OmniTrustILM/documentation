@@ -37,8 +37,12 @@ For Basic authentication, `estclient` takes the password as a command-line argum
 mkdir cacerts
 estclient -g -s ilm.example.com -p 443 --path-seg devices -o cacerts
 base64 -d < cacerts/cacert-0-0.pkcs7 | openssl pkcs7 -inform DER -print_certs -out ca-chain.pem
-awk '/BEGIN CERTIFICATE/ {n++} n {print > ("ca-" n ".pem")}' ca-chain.pem
-for f in ca-*.pem; do openssl x509 -in "$f" -noout -subject -fingerprint -sha256; done
+awk '
+  /^-----BEGIN CERTIFICATE-----$/ {file = "cert-" ++n ".pem"}
+  file {print > file}
+  /^-----END CERTIFICATE-----$/ {close(file); file = ""}
+' ca-chain.pem
+for f in cert-[0-9]*.pem; do openssl x509 -in "$f" -noout -subject -fingerprint -sha256; done
 ```
 
 Verify the fingerprints of the CA certificates against the issuing authority using a trusted source before using `ca-chain.pem` to verify issued certificates.
@@ -129,4 +133,4 @@ See [URLs and labels](overview.md#urls-and-labels).
 
 ## Check the result
 
-`estclient` exits with `0` even if an operation fails. Check for the expected output file and read the reported status, for example `EST_ERR_AUTH_FAIL` for HTTP `401`. When troubleshooting, share redacted errors without the command line, passwords, private keys or response bodies.
+The [`estclient` 3.2.0 example](https://github.com/cisco/libest/blob/r3.2.0/example/client/estclient.c) can exit with `0` even if an operation fails. Check for the expected output file and read the reported status, for example `EST_ERR_AUTH_FAIL` for HTTP `401`. When troubleshooting, share redacted errors without the command line, passwords, private keys or response bodies.

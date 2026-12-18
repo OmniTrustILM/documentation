@@ -15,7 +15,7 @@ One EST Profile can serve several RA Profiles. Each RA Profile needs an authorit
 
 Create the [`EST Profile`](est-profile.md) with the authentication policy and the other settings that the clients of the RA Profile need. It needs no default RA Profile when it serves only RA Profiles that activate it.
 
-In the administrator interface, create and enable the profile under **EST Profiles**. If you use the [EST Profile API](/api/core-est#tag/est-profile-management/POST/v1/estProfiles), replace the example host, certificate file paths and UUID placeholders. The following example uses a PEM client certificate to authenticate to the management API:
+In the administrator interface, create and enable the profile under **EST Profiles**. If you use the [EST Profile API](/api/core-est#tag/est-profile-management/POST/v1/estProfiles), replace the example host, certificate file paths and UUID placeholders. This example uses `curl` 7.82 or later and a PEM client certificate registered for management API access:
 
 ```bash
 ILM_URL=https://ilm.example.com
