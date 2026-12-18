@@ -125,7 +125,7 @@ Operators can also have comment events delivered through a [notification profile
 
 The trigger can be associated with the event globally in [Settings → Events](../../settings/events.md), or for a specific [group](./group.md). A group-scoped association applies to comments on objects that belong to that group, which lets a team subscribe to the comment activity on its own objects.
 
-A profile with the **Default** recipient type notifies the owner and the groups of the object and, for a reply, the author of the comment it answers; see [Default recipients](../architecture/notifications.md#default-recipients).
+See [Default recipients](../architecture/notifications.md#default-recipients) for who receives comment notifications when the profile uses **Default**.
 
 :::warning
 A profile that delivers through an external notification provider sends the comment text as written by the user to every recipient of the profile. Comments are free text and may quote information from the object. Size the recipient list of a profile bound to comment events accordingly, and prefer group-scoped associations over a broad global one. Internal notifications carry a summary and the identifiers of the comment, not its text.

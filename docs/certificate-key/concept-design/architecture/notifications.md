@@ -53,7 +53,7 @@ When the recipient type is **Default**, the recipients depend on the [event](../
 
 | Event | Default recipients |
 |---|---|
-| Certificate status changed, Certificate action performed, Certificate expiring, Certificate renewal due, Certificate not compliant, Certificate uploaded | The owner and the groups of the certificate |
+| Certificate validation status changed, Certificate action performed, Certificate expiring, Certificate renewal due, Certificate not compliant, Certificate uploaded | The owner and the groups of the certificate |
 | Certificate registered | The owner of the certificate |
 | Certificate discovered, Discovery finished | The user who ran the discovery |
 | Approval requested | The approver of the current approval step: a user, a group or a role |
@@ -65,9 +65,9 @@ When the recipient type is **Default**, the recipients depend on the [event](../
 
 For a reply, the author of the answered comment is left out when they wrote the reply, when they already receive the notification as the owner, or when they can no longer read the object.
 
-With an e-mail notification instance, whatever the recipient type, a user is notified at the e-mail address of their account, and a group or a role at its own e-mail address, not at the addresses of its members. For recipients without an address, see [Use in a notification profile](../../integration-guides/email-notification-provider/configure-instance.md#use-in-a-notification-profile).
+The [e-mail notification provider](../../integration-guides/email-notification-provider/configure-instance.md#use-in-a-notification-profile) uses each user account’s e-mail address and each group or role’s own address. It also sends to mapped e-mail addresses when configured. The provider skips any group or role without an address of its own, even if it has mapped addresses.
 
-When the event has no recipient, for example a certificate with no owner and no groups, the notification is handed to the provider without recipients; whether it can be delivered depends on the provider. For an event whose default recipient is nobody, use the **User**, **Group** or **Role** recipient type and name the recipients instead.
+An event can resolve to an empty recipient list, for example when a certificate has no owner or groups. E-mail delivery fails if no recipient has a usable address. A [webhook](../../integration-guides/webhook-notification-provider/configure-instance.md#use-in-a-notification-profile) can deliver the event with an empty recipient list. To address a notification to specific recipients, choose **User**, **Group** or **Role** and select the recipients in the profile.
 
 A notification profile cannot combine the **Default** recipient type with internal notifications.
 
