@@ -99,7 +99,9 @@ export function syncConnectorDocs({root, catalogs, pins, env, log}) {
                     env,
                 }),
             ),
-            ...hidden.filter(({id}) => state.has(id)).map(({id}) => removal(id)),
+            ...hidden
+                .filter(({id}) => state.has(id) || Object.hasOwn(pins, id))
+                .map(({id}) => removal(id, pins)),
             ...failures.map(({id, reason}) => failure(id, reason)),
         ]
             .map((result) => {
@@ -279,8 +281,11 @@ function syncConnector({connector, position, names, previous, target, staged, en
 }
 
 /** @returns {Result} */
-function removal(id) {
-    return {id, line: `removed ${id}`, entry: null, staged: null};
+/** A pinned connector that is not shown fails, so that its pin is removed too. */
+function removal(id, pins) {
+    if (!Object.hasOwn(pins, id)) return {id, line: `removed ${id}`, entry: null, staged: null};
+    const line = `failed ${id}: its documentation is not public, its pages are removed; unpin it`;
+    return {id, line, failed: true, entry: null, staged: null};
 }
 
 /**
@@ -288,7 +293,7 @@ function removal(id) {
  * @returns {Result}
  */
 function keptOrWithdrawn(result, state, pagesDir, secrets) {
-    if (!result.failed || !state.has(result.id)) return result;
+    if (!result.failed || !state.has(result.id) || result.entry === null) return result;
     const named = [...readDirectory(path.join(pagesDir, result.id))].some(([file, content]) =>
         namesHiddenRepository(shownText(result.id, file, content), secrets),
     );

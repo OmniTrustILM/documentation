@@ -82,7 +82,7 @@ The synced pages follow two rules: every page carries `sidebar_position` front m
 
 ### Connector docs
 
-`scripts/sync-connector-docs.mjs` copies the documentation of each connector pinned in `connectorVersions` in `src/data/versions.mjs`, at the docs commit that the release in the two catalogs (`connector-catalog`, `connector-catalog-private`) names. A pin is a released version that is not yanked. A connector that is not pinned is not shown, and unpinning one removes its pages. Nothing runs it automatically: change the pins, run it locally and commit the result.
+`scripts/sync-connector-docs.mjs` copies the documentation of each connector pinned in `connectorVersions` in `src/data/versions.mjs`, at the docs commit that the release in the two catalogs (`connector-catalog`, `connector-catalog-private`) names. A pin is a released version that is not yanked. A pinned connector whose newest release does not make its documentation public fails and loses its pages: unpin it. A connector that is not pinned is not shown, and unpinning one removes its pages. Nothing runs it automatically: change the pins, run it locally and commit the result.
 
 The sync owns the following, so fix errors in the connector repository and never edit them here:
 
