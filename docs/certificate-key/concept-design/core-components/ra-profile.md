@@ -125,14 +125,14 @@ A warning is raised only for a CSR supplied by the client. A request the platfor
 
 The warnings are returned as `requestAttributeWarnings` in the response of the issue, issue-existing, renew and rekey operations. The field is also present in the response of the register operation but is always empty: registration is checked when the registered certificate is completed. The certificate is issued whether or not there are warnings.
 
-Requests that arrive through ACME, SCEP and CMP are validated the same way, but nobody reads the warnings: they are written to the log. A violation under strict validation is returned as the error of the protocol.
+For ACME, SCEP, CMP and EST requests, read validation warnings in the Core log. Under **Strict** validation, clients receive a protocol error.
 
 ### Before you choose Strict
 
 Under **Strict**, any violation rejects the request, so find out what your enrollment clients send before you switch a profile:
 
-1. Keep the profile on **Lenient**, and let each client that submits its own CSR through the profile request a certificate: ACME, SCEP and CMP clients, and every REST integration other than the legacy client issue operation. Also renew a certificate without a new CSR: the renewal reuses the stored CSR, which is checked against the current set.
-2. Read the warnings in the Core log, which records all of them. The issue form and the response of the issue, renew and rekey operations show only their own; a request created on its own, and requests through ACME, SCEP and CMP, return none. A warning names content the resolved set does not cover, a required value that is missing, or a value that fails a constraint. A warning that the validation could not be performed means that nothing was checked, not that the request passed.
+1. Keep the profile on **Lenient**, and let each client that submits its own CSR through the profile request a certificate: ACME, SCEP, CMP and EST clients, and every REST integration other than the legacy client issue operation. Also renew a certificate without a new CSR: the renewal reuses the stored CSR, which is checked against the current set.
+2. Read the warnings in the Core log, which records all of them. The issue form and the response of the issue, renew and rekey operations show only their own; a request created on its own, and requests through ACME, SCEP, CMP and EST, return none. A warning names content the resolved set does not cover, a required value that is missing, or a value that fails a constraint. A warning that the validation could not be performed means that nothing was checked, not that the request passed.
 3. Resolve each warning. For content the set does not cover, add a mapping to the definitions that the profile's [merge mode](./request-attribute.md#merge-mode) takes the resolved set from, or change the client so that it no longer requests it. For a missing or invalid value, correct the CSR or change the attribute's definition. Repeat until the clients' requests raise no warnings.
 4. Switch the profile to **Strict**.
 
