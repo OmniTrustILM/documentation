@@ -10,7 +10,7 @@ sidebar_position: 30
 
 Manage providers in **Settings → Authentication** or through the [OAuth 2.0 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). See [Configure an OAuth 2.0 provider in Keycloak](../integration-guides/keycloak/provider-settings.md) for a setup example.
 
-In **Authentication schemes**, choose **OAuth2 Flow** for browser sign-in, **JWT Bearer** for API requests with access tokens, or **Application** to [publish sign-in settings for applications](#sign-in-for-applications). Selecting **Application** also adds **JWT Bearer**. Keep the existing schemes you still use when editing the provider.
+In **Authentication schemes**, choose **OAuth2 Flow** for browser sign-in, **JWT Bearer** for API requests with access tokens, or **Application** to [publish sign-in settings for applications](#sign-in-for-applications). You can use more than one scheme on a provider.
 
 ### Concurrent changes
 
@@ -18,7 +18,7 @@ If another administrator changes the provider while the edit form is open, a sav
 
 When using the API, read the [provider settings](/api/core-other#tag/settings/GET/v1/settings/authentication/oauth2Providers/{providerName}) and send the returned `ETag` value, including its quotes, in the `If-Match` header of the [update request](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). If the tag has changed or the provider has been deleted, the API returns `412 Precondition Failed`. `If-Match: *` requires the provider to exist. An update without `If-Match` can overwrite concurrent changes.
 
-The update replaces the provider's writable configuration. Include the settings you want to keep, such as allowed delegates or application sign-in. Omit `clientSecret` to retain the stored secret. Changing only the secret leaves the `ETag` unchanged.
+The update replaces the provider's writable configuration. Include the settings you want to keep, such as allowed delegates. Omitting `applications` disables application sign-in. A provider read omits the client secret. Leave `clientSecret` out of the update to retain the stored secret. Changing only the secret leaves the `ETag` unchanged.
 
 ## Username resolution
 
@@ -48,12 +48,12 @@ Applications such as desktop clients and command-line tools can discover where u
 ### Enable a provider for applications
 
 1. Register a public client with your identity provider. Use the authorization code flow with PKCE and register the application's redirect URIs. For Keycloak, follow [Sign-in for applications](../integration-guides/keycloak/provider-settings.md#sign-in-for-applications).
-2. In **Settings → Authentication**, open the OAuth 2.0 provider and select **Edit**. Under **Authentication schemes**, add **Application**. Keep the authentication schemes already in use.
+2. In **Settings → Authentication**, open the OAuth 2.0 provider and select **Edit**. Under **Authentication schemes**, add **Application**. This also adds **JWT Bearer**. Keep the other schemes you use.
 3. In **Sign-in for applications**, enter the public settings your applications need and select **Save**.
 
 | Setting | API field | What to enter |
 |---|---|---|
-| Application scheme | `enabled` | Publishes the provider when enabled. The provider needs an HTTP or HTTPS issuer URL with a valid host and without credentials, a query, or a fragment. Use the public HTTPS issuer that applications can reach. |
+| **Application** | `enabled` | Publishes the provider when selected. The issuer must be an absolute HTTP or HTTPS URL with a valid host and without credentials, a query, or a fragment. In production, use the public HTTPS issuer that applications can reach. |
 | **Display name** | `name` | The name applications display. The provider name is used by default. |
 | **Public client Id** | `clientId` | The client ID that applications use, if you want to publish one. It must differ from the confidential client ID used for the platform's browser sign-in. |
 | **Application scopes** | `scopes` | The scopes applications should request. Empty entries are rejected and duplicates are removed. |
@@ -91,7 +91,7 @@ With the example Keycloak provider enabled for applications, the response looks 
 }
 ```
 
-Both lists contain the enabled providers, ordered by provider name. They are empty when every provider has application sign-in disabled. The ILM extension `otilm_authorization_servers` includes the sign-in settings for each provider. It omits `client_id` and `resource` when they are unset and always includes the `scopes` list. The top-level `resource` identifies the API at the address used to reach the platform.
+`authorization_servers` and `otilm_authorization_servers` list the providers with application sign-in enabled, ordered by provider name. Both are empty when none is enabled. Applications that understand the ILM extension `otilm_authorization_servers` can also read the sign-in settings for each provider. It omits `client_id` and `resource` when they are unset and always includes the `scopes` list. The top-level `resource` uses the request's scheme, host, and port to identify the API.
 
 ### Discover the metadata from the API
 
