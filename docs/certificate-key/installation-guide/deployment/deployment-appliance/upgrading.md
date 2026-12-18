@@ -60,10 +60,18 @@ By changing these variables, you can control the versions of the respective comp
 
 ## ILM upgrade
 
-It is possible to upgrade reasonably old versions of ILM just by raising the version number in [ILM configuration](./TUI/main-menu.md#configure-ilm) and executing [ILM Installation](./TUI/main-menu.md#install-ilm). It is posible even upgrade to ILM version which exceedes version of ilm-appliance-tools and version if the Appliance itself. But before doing so it is recommended to check official [upgrade instructions](../deployment-helm/upgrading) for upgrade path for your specific version.
+Update the [appliance tools and OS packages](#os-packages-upgrades) first. Check the [Helm upgrade notes](../deployment-helm/upgrading.md) for every version you are moving through. Verify that your backups include the appliance configuration and database. Select the target version in [Configure ILM](./TUI/main-menu.md#configure-ilm), then select [Install ILM](./TUI/main-menu.md#install-ilm) to apply it.
 
+### To 2.21.0
 
-We strongly recommend first performing [OS packages upgrades](#os-packages-upgrades) to upgrade OS components and to get the latest version of [ILM Appliance Tools](./operations.md#versioning). If you upgrade the Tools first you get support for all new ILM components directly in TUI.
+- If you use an ACME connector that reports the CA's renewal information, check the [Core and connector upgrade order](../../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority) before updating the connector.
+- Review the [trust permissions and API changes](../../../settings/trusted-certificates.md#verify-trust-after-an-upgrade) before installing the new version. After Core starts, verify that the certificates in your [appliance trust bundle](./TUI/main-menu.md#configure-custom-trusted-certificates) appear with the **Platform** purpose.
+
+### To 2.20.0
+
+- If you configured a CBOM Repository, upgrade it to 1.2.0 or later before ILM or in the same upgrade. The appliance sets its version through [`ilm_cbom_repository_version`](#kubernetes-upgrades).
+- Follow the [Helm notes for 2.20.0](../deployment-helm/upgrading.md#to-2200) for the Core startup migration and external broker requirements. Update any separately deployed proxies to 1.0.1 and check explicitly pinned component images, including Auth 1.8.0 for this release.
+- If clients send their own certificate signing requests and use Strict validation, review [Before you choose Strict](../../../concept-design/core-components/ra-profile.md#before-you-choose-strict).
 
 ### To 2.19.0
 

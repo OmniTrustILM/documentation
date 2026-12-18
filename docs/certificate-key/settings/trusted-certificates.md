@@ -161,6 +161,12 @@ A banner above the list shows when the bundle could not be synced:
 | "The deployment's trusted certificates are not synced yet."       | `Core` has not completed a sync of the bundle since the upgrade.                                                                                                                       |
 | "Syncing the deployment's trusted certificates failed at the last start." | The last start could not sync every certificate of the bundle. The changes that succeeded are kept, `Core`'s log names the cause, and the next start of `Core` tries again. |
 
+## Verify trust after an upgrade
+
+Before upgrading an existing deployment, review the `create` and `delete` grants on `trustedCertificates`. They now also cover validation trust. Roles that grant all resources or all actions on `trustedCertificates` include `update`. Add `update` explicitly to individually configured roles that should change purposes or use **Re-apply** and **Retry**. Review the [API compatibility rules](#api) for clients that still set or clear `trustedCa`.
+
+After the upgrade, verify that existing trusted CAs show **Validation**. On a self-hosted deployment, check that the certificates in the [deployment bundle](../installation-guide/create-trusted-certificates.md#the-bundle-in-the-platform) show **Platform** and that startup sync succeeded. ILM adds missing inventory certificates without an owner and retains the associations of inventory certificates it links. Check the list’s [expiry warnings](#expiry-notifications) for CAs trusted only for the platform.
+
 ## API
 
 The section uses the trusted certificate API, `/v2/trustedCertificates`, which covers both purposes; see the [Trusted Certificate API](/api/core-trusted-certificate). The previous `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated in 2.21.0 and scheduled for removal in the next release. Until then:
