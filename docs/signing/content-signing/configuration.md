@@ -18,9 +18,12 @@ The certificate must be eligible for content signing:
 - It carries a key-usage extension that includes `digitalSignature` or `nonRepudiation`.
 - Its extended key usage, when present, names a purpose besides `id-kp-timeStamping`.
 - It is issued and currently valid.
+- Its issuer chain is complete in the inventory.
 - Its key is active and can sign.
 
 The platform checks eligibility when the profile is saved and again at each signing.
+
+The certificate's key must not sign, or have signed, for a raw-signing profile. See [A key serves raw signing only](../raw-signing/configuration.md#a-key-serves-raw-signing-only).
 
 Two optional settings narrow the eligible certificates further. Both are off by default, and the certificate list on the profile offers only the certificates that meet them.
 

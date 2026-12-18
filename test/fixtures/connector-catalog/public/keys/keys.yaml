@@ -1,0 +1,5 @@
+apiVersion: catalog.otilm.com/v1
+kind: KeyList
+keys:
+  - id: catalog-2026
+    validFrom: "2026-01-01T00:00:00Z"

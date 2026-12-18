@@ -81,11 +81,11 @@ Where the `Connector` found each certificate and key, such as a host and port, i
 
 ### Triggers
 
-Triggers assigned to a discovery are evaluated during processing, on the newly discovered certificates, for the **Certificate discovered** event. Platform-level triggers for the same event are evaluated after them. A certificate that was already in the inventory is not evaluated, and keys are never evaluated against triggers.
+For **Certificate discovered**, the platform [evaluates ignore triggers before action triggers](../core-components/workflow/trigger.md#evaluation-order). Within each stage, triggers assigned to the discovery run before platform-level triggers. The platform evaluates only certificates that were new when the discovery found them. It never evaluates keys against triggers.
 
-Triggers are evaluated **once per unique certificate**, not once per place it was found. A certificate found on 10 hosts is evaluated once, and produces one entry per trigger in the [Event Viewer](../core-components/workflow/event-viewer.md).
+Triggers are evaluated **once per unique certificate**, not once per place it was found. A certificate found on 10 hosts is evaluated once. See the [trigger example](../core-components/workflow/trigger.md#examples) for how to check the results for ignored and imported certificates.
 
-- When an ignore trigger matches, the certificate is not added to the inventory.
+- When an ignore trigger matches, this discovery skips the import for that certificate.
 - For any other matched trigger, its actions are performed on the certificate.
 
 ### Discovered keys
@@ -130,7 +130,7 @@ A v2 discovery that has not ended cannot be deleted: cancel it first, or, once i
 | Stopped     | The v2 discovery was stopped. It can be resumed or cancelled |
 | Processing  | The `Connector` has finished, and the platform is importing what it found |
 | Completed   | The discovery has finished, and everything it found was processed without a problem |
-| Warning     | The discovery has finished, but something was not imported, or it ran into a problem. Its message, messages and results say what. A v1 discovery also shows it while it runs past its [time limit](#time-limits) |
+| Warning     | The discovery has finished with an import failure or another unresolved problem. See its messages and results for details. A v1 discovery also shows this status while it runs past its [time limit](#time-limits) |
 | Failed      | The discovery could not be finished: the `Connector` failed or no longer knows the discovery, or the platform could not drive it |
 | Cancelled   | The discovery was cancelled by a user, because it stayed stopped too long, because its `Connector` was force-deleted while the discovery was running, or because the `Connector` cancelled it on its own |
 
@@ -165,7 +165,7 @@ Stopped --> Cancelled : Cancel or\nstop expired
 
 ### How a discovery ends
 
-A v2 discovery that is processed to the end finishes as `Completed`, unless something it found was not imported, or it recorded a warning in its [messages](#messages). It then finishes as `Warning`.
+A v2 discovery ends as `Warning` if any import errors or unresolved warnings remain when processing finishes. Otherwise, it ends as `Completed`. A certificate skipped by an ignore trigger does not count as an import failure. See the discovery's [messages](#messages) for details.
 
 - **Failed targets.** When the `Connector` could not read part of what it was asked to examine, such as a host name that does not resolve, the discovery ends `Warning`. Targets that simply held nothing to discover are a normal outcome and do not.
 - **Recovered problems.** A problem the discovery recovered from, such as an import that failed once and then succeeded, is recorded only for information and does not change the outcome.
