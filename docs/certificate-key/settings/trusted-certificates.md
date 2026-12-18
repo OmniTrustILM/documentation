@@ -115,7 +115,7 @@ On SaaS, ILM manages platform trust in this section. When SaaS provisioning supp
 
 | State               | Meaning                                                                                         | What to do                                                                          |
 |---------------------|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| Pending             | Stored, not yet applied by the platform.                                                        | Wait, and refresh the list.                                                         |
+| Pending             | Stored, not yet applied by the platform.                                                        | Wait, and refresh the list. A row that stays `Pending` can be sent again with **Re-apply**. |
 | Applying            | A platform deployment carrying the certificate is running.                                      | Wait, and refresh the list.                                                         |
 | Applied             | The platform trusts the certificate.                                                            | Nothing.                                                                            |
 | Failed              | The last platform deployment carrying the certificate failed, or the platform refused the certificate. | **Re-apply** starts a new deployment. If it fails again, contact support with the ID of the [last platform deployment](#last-platform-deployment). |
@@ -131,7 +131,7 @@ The platform's state is compared with the section when `Core` starts, every hour
 | Banner                                                              | Meaning                                                                                                                       |
 |---------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | "Platform trust not loaded yet."                                    | After the upgrade, the certificates the platform already trusted appear after the first successful check. Validation trust works as usual. |
-| "Platform unreachable since *time*."                                | The last check failed. A change the platform did not receive shows `Failed` or `Removal Failed`; **Re-apply** or **Retry** sends it once the platform answers. |
+| "Platform unreachable since *time*."                                | The last check failed. Until the next successful check, the rows show `Unknown`, apart from `Missing on Platform` rows and removals, which keep their state; refreshing the list does not check again. Nothing is sent again on its own: after that check, a change the platform never received shows `Missing on Platform` and one it stored but did not apply shows `Pending`. Send what it missed with **Re-apply** and **Retry** on the rows. |
 | "The platform does not report the state of trusted certificates yet." | The platform answers but reports no state, so the rows show `Unknown`.                                                      |
 
 ### Last platform deployment
