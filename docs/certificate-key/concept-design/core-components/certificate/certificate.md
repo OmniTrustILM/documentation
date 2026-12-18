@@ -20,36 +20,32 @@ In addition to the above details, the following are mapped to the `Certificate` 
 - `Entity`
 - `Group` it belongs to
 
-
-
 ## Certificate type
 
-A **certificate type** is the family a `Certificate` belongs to. Every certificate and every certificate request in the platform has one, and the platform reads, checks, stores and displays it with the handling of its type. What is described on the other sections of this page is common to all types.
+The certificate type determines the request format, the details shown in the inventory, and which operations the platform supports. An existing certificate keeps its type when it is renewed or rekeyed.
 
-| Type    | Certificates                                                       | Request format            | Page                  |
-|---------|--------------------------------------------------------------------|---------------------------|-----------------------|
-| `X.509` | Web, email, document signing, and most enterprise PKI certificates | PKCS#10 (default) or CRMF | [X.509](./x509.md)    |
+| Type | Typical uses | Request format | Guide |
+|------|--------------|----------------|-------|
+| X.509 | TLS, email, document signing | PKCS#10 (default) or CRMF | [X.509](./x509.md) |
 
-A certificate keeps its type for its whole life. A request that names no type is handled as an `X.509` request in PKCS#10 format.
+Use the **Type** filter in the [Certificate Inventory](../../modules/certificate-inventory.md) to find certificates of a given type.
 
 ### Requesting a certificate of a type
 
-The type of a request is stated in the request and is `X.509` when the request names none. The `RA Profile` decides which types are accepted, because the [`Authority`](../authority.md) of the `RA Profile` issues certain types only.
+Choose an [RA Profile](../ra-profile.md) when you request a certificate. In the web interface, **Certificate Type** shows the types the authority can issue through that profile. The platform selects the type for you when the profile offers only one. If the type you need is missing, choose a profile that offers it.
 
-- Only the types that the authority issues are offered when a certificate is requested in the web interface. The list of an `RA Profile` is available in the [Core RA Profile API](/api/core-ra-profile) as the operation **List supported Certificate types**.
-- In the API, issue requests state the `certificateType`, and issue, renew and rekey requests state the request `format`. When they are left out, the platform assumes `X.509` and PKCS#10.
-- The platform reads the request with the handling for its type before it forwards it.
-- A request for a type that the authority does not issue, or in a format that the type does not support, is refused with an error that names the type or the format, and nothing is sent to the authority.
+For API requests, see the [Core Certificate API](/api/core-certificate) and [Core RA Profile API](/api/core-ra-profile).
 
-An uploaded certificate is recognized by its content, and stored with the type it turns out to have. Content that is not a certificate of a supported type is refused as invalid or unsupported. A recognized type whose certificates cannot be stored is refused with an error that names the type.
+- Use **List supported Certificate types** to check what the profile can issue before submitting a request.
+- On issue, set `certificateType` to choose a type. Omit it to request X.509. Renew and rekey use the existing certificate's type.
+- Set `format` when you supply a request in a format other than the default for its type. For example, an X.509 CRMF request uses `"format": "crmf"`. The platform rejects an unsupported type or format before forwarding the request to the authority.
+- The certificate detail response identifies its type in `certificateType`. It includes details for that type and lists the operations it supports in `supportedOperations`. The certificate's state and your permissions still determine whether you can perform an operation.
+
+When you [import a certificate from a file](../../../quick-start/certificate-management/import-certificates-and-keys.mdx), the platform reads the content to determine its type and rejects an invalid or unsupported certificate.
 
 ### Authority connectors
 
-An authority tells the platform which certificate types it issues through its [`Connector`](../../architecture/connector.md).
-
-- A connector of the [Authority Provider v3](../../../connectors/provider-interfaces/authority-provider-v3.md) interface lists the types in its [certificate types operation](../../../connectors/provider-interfaces/authority-provider-v3.md#certificate-types). The platform asks it per `RA Profile`, with the attributes of the authority and of the `RA Profile`.
-- A connector that does not list any type, and every connector of the legacy and v2 interfaces, issues `X.509` only.
-- A type that the platform does not know is ignored.
+An [Authority Provider v3](../../../connectors/provider-interfaces/authority-provider-v3.md) connector can [report certificate types](../../../connectors/provider-interfaces/authority-provider-v3.md#certificate-types) for the authority or for a specific RA Profile. The platform treats legacy and v2 authority connectors, and v3 connectors that omit the optional lookup, as X.509 only.
 
 ## Certificate state
 
@@ -117,7 +113,7 @@ Revoked --> [*]
 
 ### Registration lifecycle
 
-Some authorities support **certificate registration** (pre-registration): a certificate placeholder is created before any certificate request exists, so an end entity's identity can be registered with the certification authority ahead of issuance. Completing the certificate — attaching a CSR and issuing it — happens later through the normal issue path.
+Pre-registration creates an X.509 placeholder from an identity before you submit a certificate request. Complete the registration later by submitting an X.509 certificate request through the normal issue path. Choose an RA Profile that can issue X.509.
 
 A pre-registration always moves the placeholder through `Requested → Pending Registration → Registered`:
 
@@ -161,7 +157,7 @@ A certificate that has a registration in the `Active` state can be renewed or re
 
 A `Locked` registration cannot be reset. If the certificate is still `Registered`, it can no longer be completed; if it is issued, it can no longer be renewed or rekeyed this way. Issue a new certificate or [register a successor](../../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) instead. The issuance window applies to the first issuance only: once the registered certificate is issued, there is no deadline for renewing or rekeying it.
 
-Renewing a certificate in a location cannot carry the challenge, and neither can a CMP key update through a profile whose challenge source is `Protocol Default`. On a certificate with an `Active` registration, both are refused without counting an attempt. A CMP profile whose challenge source is `Certificate Registration` authenticates key updates with the challenge; see [CMP Profile](../../../protocols/cmp/cmp-profile.md#challenge-source). A SCEP renewal is signed with the key of the certificate it renews and needs no challenge; see [SCEP Profile](../../../protocols/scep/scep-profile.md#challenge-source).
+Renewing a certificate in a location cannot carry the challenge, and neither can a CMP key update through a profile whose challenge source is `Protocol Default`. On a certificate with an `Active` registration, both are refused without counting an attempt. A CMP profile whose challenge source is `Certificate Registration` authenticates key updates with the challenge; see [CMP Profile](../../../protocols/cmp/cmp-profile.md#challenge-source). A SCEP renewal is signed with the key of the certificate it renews and needs no challenge; see [SCEP Profile](../../../protocols/scep/scep-profile.md#challenge-source). An EST reenrollment carries the challenge as its Basic password only under the Certificate Registration policy; see [EST Profile](../../../protocols/est/est-profile.md#reenrollment).
 
 #### Registration and issuance flow
 
@@ -330,6 +326,16 @@ Revoked --> [*]
 
 @enduml
 ```
+
+### X.509 topics
+
+- <span id="hybrid-certificate"></span>[Hybrid certificates](./x509.md#hybrid-certificate)
+- <span id="validation"></span>[Validation overview](./x509.md#validation)
+- <span id="certificate-chain"></span>[Certificate chain](./x509.md#certificate-chain)
+- <span id="validation-algorithm"></span>[Validation algorithm](./x509.md#validation-algorithm)
+- <span id="validation-check-types"></span>[Validation check types](./x509.md#validation-check-types)
+- <span id="validation-result-evaluation"></span>[Validation result evaluation](./x509.md#validation-result-evaluation)
+- <span id="certificate-revocation-lists-handling"></span>[Certificate revocation lists](./x509.md#certificate-revocation-lists-handling)
 
 ## Attributes
 

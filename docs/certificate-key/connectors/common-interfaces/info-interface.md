@@ -86,6 +86,8 @@ Feature flags are optional capability indicators that signal connector behavior 
 
 A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag changes what `Core` does only when the connector lists it on that interface. Most enforced flags enable a capability, and `Core` never invokes the capability otherwise; `unlistableToken` withdraws key listing instead, as [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md#key-listing) describes.
 
+The `discoveryIncremental` flag is enforced on the `discovery` interface. It enables [incremental discovery](../provider-interfaces/discovery-provider-v2.md#incremental-discovery).
+
 ### Processes
 
 #### Connect and reconnect (NG)

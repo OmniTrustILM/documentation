@@ -41,7 +41,7 @@ The format applies only to the application logs Core writes to its container. Lo
 Every JSON line carries the time, the log level, the name of the logger, the thread and the message. In addition:
 
 - While Core handles a request, each line carries who made the request and what it was, in fields whose names start with `log_actor_` (for example `log_actor_name` and `log_actor_type`) and `log_source_` (for example `log_source_path` and `log_source_ipAddress`).
-- During protocol requests, such as ACME, CMP or SCEP, and some other operations, lines also name the operation and the object it acts on, in fields whose names start with `log_audit_` (for example `log_audit_operation` and `log_audit_resource`).
+- During protocol requests, such as ACME, CMP, EST or SCEP, and some other operations, lines also name the operation and the object it acts on, in fields whose names start with `log_audit_` (for example `log_audit_operation` and `log_audit_resource`).
 - An error carries its stack trace in a single field, instead of on separate lines.
 - In the ECS layout, `service.name` is `core`, and when Core runs on Kubernetes `service.node.name` is the name of the pod that wrote the line, so that lines from different replicas can be told apart.
 
@@ -50,6 +50,8 @@ Every JSON line carries the time, the log level, the name of the logger, the thr
 [Event logs](event-logs.md), and [audit logs](audit-logs.md) whose output includes the console, are part of the application logs. In the text format, each of them is a text line whose message is the log record as JSON. In the JSON formats, the record is included once, as an object in the `log_record` field of the line, with the structure described in [Log Record Structure](log-record-structure.md). The `message` field of the line then holds a short summary: the record's own message, or its operation, resource and result, for example `revoke certificates success`.
 
 Most audit records are written separately from the request that caused them, so an audit line does not necessarily carry the `log_actor_` and `log_source_` fields of the request. Who performed the operation, and from where, is in the `actor` and `source` of its `log_record`.
+
+To correlate delegated requests in a log collector, use `log_record.actor.delegate.identifier` and the optional `log_record.actor.delegate.subject` alongside the user in `log_record.actor`. Update your collector to accept [record schema 1.2](log-record-structure.md#delegate) before upgrading Core.
 
 ### Storing JSON logs in Elasticsearch or OpenSearch
 
@@ -99,12 +101,12 @@ The following is an audit log line in the ECS layout. It is shown formatted for 
   },
   "service": {
     "name": "core",
-    "version": "2.20.0",
+    "version": "2.21.0",
     "node": { "name": "core-7d9f6c8b5-x2kqp" }
   },
   "message": "revoke certificates success",
   "log_record": {
-    "version": "1.1",
+    "version": "1.2",
     "audited": true,
     "module": "certificates",
     "actor": {

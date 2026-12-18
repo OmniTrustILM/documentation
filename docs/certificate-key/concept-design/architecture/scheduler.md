@@ -94,4 +94,17 @@ A discovery job's execution stays open until its discovery ends. A stopped disco
 
 When the discovery cannot be created, the execution fails and says why. A discovery whose `Connector` refuses its configuration ends `Failed`, and so does the execution. A one-time discovery job is removed from the scheduler after an execution that succeeded or was cancelled, and stays in the scheduler after one that failed.
 
+### Incremental and full discovery jobs
+
+Use [discovery windows](../modules/discovery.md#discovery-window) to schedule frequent incremental scans and occasional full scans of the same source. Each job has its own execution history. A job scheduled to run once performs a full scan if you choose **Since the last successful run**, since it has no previous successful execution.
+
+| Job name | Discovery window | Cron expression | Schedule (UTC) |
+|----------|------------------|-----------------|----------------|
+| Example CA - new and changed certificates | **Since the last successful run** | `0 0 * ? * *` | Every hour |
+| Example CA - full scan | **Full** | `0 15 2 ? * SUN` | Sundays at 02:15 |
+
+Create both jobs with the same connector, resources and target settings. If you use **Lookback** for the incremental job, choose a period longer than the expected time between runs, allowing for delays. For example, a 2-hour lookback on an hourly job gives consecutive runs some overlap. Use a full run to cover a gap longer than the lookback.
+
+To change a job's discovery window, delete the job and create it again. The new job starts with its own execution history.
+
 The Scheduler stands as an essential component within the platform, enabling the systematic execution of management and automation tasks. By mastering the concepts of Scheduled Tasks, Cron Expressions, and Execution History, users gain a thorough understanding of how to utilize this feature effectively.

@@ -9,7 +9,7 @@ sidebar_position: 2
 Authority Provider v3 is the current interface between the `Core` and a certification authority. Like the [v2 interface](./authority-provider-v2.md) it covers certificate **issue**, **renew**, **rekey**, and **revoke**, and adds **pre-registration** — registering an identity with the CA before a CSR exists. It differs from v2 in three ways:
 
 - **Stateless.** There is no authority-instance lifecycle (`createAuthorityInstance` and friends are gone). The authority identity travels in every request.
-- **Capability-driven.** Optional behavior (pre-registration, status polling, structured requests, identity override) is advertised per connector and enforced by the platform.
+- **Capability-driven.** Optional behavior (pre-registration, status polling, structured requests, identity override, renewal information) is advertised per connector and enforced by the platform.
 - **Synchronous or asynchronous.** Any operation may complete immediately or be accepted for later completion, which the platform polls to a terminal state.
 
 The v3 certificate states and transitions (`Pending Registration`, `Registered`, the async `Pending Issue` / `Pending Revoke` states, and their restore paths) are documented on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state) page; this page describes the connector interface itself and does not repeat the state diagram.
@@ -50,6 +50,7 @@ Optional v3 behavior is gated by capabilities a connector advertises in its inte
 | Certificate status polling | `certificateStatusPolling` | The connector can be polled for asynchronous completion. Without it, the platform will not poll even if the connector accepts an operation with `202`. |
 | Structured certificate request | `certificateRequestStructured` | The connector accepts the structured request-content model on register / issue / renew. |
 | Certificate identity override | `certificateIdentityOverride` | The connector applies a platform-supplied identity to a forwarded CSR (e.g. an End Entity override) instead of stripping and re-signing it. |
+| Certificate renewal information | `certificateRenewalInfo` | The connector reports the renewal window the CA suggests for issued certificates (the `/renewalInfo` endpoint). See [Renewal information](#renewal-information). |
 
 The platform enforces capabilities in depth: the operation is only attempted when the adapter supports it, the authority advertises the flag, and — as a final backstop — the connector may still answer `OPERATION_NOT_SUPPORTED` at runtime.
 
@@ -72,6 +73,7 @@ All v3 certificate operations are `POST` requests under `/v3/authorityProvider/c
 | Identify | `/identify` | Identify an uploaded certificate at the CA. |
 | Status | `/issue/status`, `/revoke/status`, `/register/status` | Poll a parked operation. |
 | Cancel | `/issue/cancel`, `/revoke/cancel`, `/register/cancel` | Cancel an in-flight operation. |
+| Renewal information | `/renewalInfo` | Optional, with `certificateRenewalInfo`. Renewal windows suggested by the CA for a batch of issued certificates. |
 
 Renew and rekey do not have their own status or cancel endpoints — they reuse the `issue` ones.
 
@@ -79,19 +81,21 @@ Unlike v2, v3 has **no connector-side attribute validation** round-trip. The pla
 
 ### Certificate types
 
-A v3 connector can issue certificate types other than X.509. It tells the platform which ones with `POST /v3/authorityProvider/authorities/certificateTypes`, which carries `authorityAttributes`, and `raProfileAttributes` when the types of one `RA Profile` are asked for. The response lists each type once, `X.509` included:
+Implement `listCertificateTypes` to report which types an authority can issue. The optional operation has no feature flag. It receives `POST /v3/authorityProvider/authorities/certificateTypes` with `authorityAttributes` and, for an RA Profile lookup, `raProfileAttributes`.
+
+Return each supported type once. Include X.509 only if the authority can issue it in that context. For example, a CVC-only profile returns:
 
 ```json
 [
-  { "certificateType": "X.509" }
+  { "certificateType": "CVC" }
 ]
 ```
 
-- A non-empty response is the whole answer. An empty response, a `404`, or a `501` (`OPERATION_NOT_SUPPORTED`) means the authority issues X.509 only.
-- A type that the platform does not know is ignored. A response that lists types and none of them is known is refused, because an empty result would read as X.509 only. A response that repeats a type, or has an entry without a type, is refused.
-- A request for a type that the authority does not list is refused by the platform before it reaches the connector. A request that does reach it states its `format` (for example `pkcs10` or `crmf`), which tells the connector what the request contains.
+- A valid non-empty response defines the available types. Core ignores unrecognized codes when the list also contains a recognized type. It rejects duplicates, entries without a type and lists that contain only unrecognized codes.
+- Core assumes X.509 only for an empty response, a bare `404`, a `404` problem with no error code or with `RESOURCE_NOT_FOUND`, a `501`, or an explicit `OPERATION_NOT_SUPPORTED` problem. Other authentication, transport and connector errors fail the lookup.
+- Core rejects a request for a type the authority does not offer. The request delivered to the connector identifies its format, for example `pkcs10` or `crmf` for X.509.
 
-The operation needs no feature flag. See [Certificate type](../../concept-design/core-components/certificate/certificate.md#certificate-type) for how the platform uses the types.
+See [Certificate type](../../concept-design/core-components/certificate/certificate.md#certificate-type) for the operator and client guidance.
 
 ### Optional attribute schemas
 
@@ -164,12 +168,12 @@ The connector reports the outcome; the platform decides the resulting certificat
 
 ## Certificate registration (pre-registration)
 
-When an authority advertises `certificateRegistration`, the connector supports **pre-registration** — registering an identity with the CA before any certificate request exists. The connector exposes two endpoints for it:
+When an authority advertises `certificateRegistration`, the connector can pre-register an X.509 identity with the CA before the client submits a certificate request. The connector exposes two endpoints:
 
 - `/register/attributes` — the attribute schema for registration.
 - `/register` — register an identity. The request carries the registration identity (the subject and, when `certificateRequestStructured` is advertised, the structured request content) but **no certificate request**. Like issue, it completes synchronously (`200`) or asynchronously (`202` with a `meta` handle, resolved through `/register/status` and `/register/cancel`).
 
-Registration returns no certificate — it establishes the identity at the CA. When the certificate is later issued, the connector receives an ordinary `/issue` call that **replays the registration's `meta` handle**, so it can link the issuance to the earlier registration. Accepting that replayed handle is the connector's only obligation at completion; how the platform drives completion (attaching the CSR, verifying any challenge) is on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle) page.
+Registration returns no certificate — it establishes the identity at the CA. When the certificate is later issued, the connector receives an ordinary `/issue` call that **replays the registration's `meta` handle**, so it can link the issuance to the earlier registration. Accepting that replayed handle is the connector's only obligation at completion; how the platform drives completion (submitting the certificate request and verifying any challenge) is on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle) page.
 
 ```plantuml
 @startuml
@@ -194,6 +198,65 @@ Two aspects of registration are handled entirely by the platform and do not invo
 
 Both, along with the certificate states through registration and completion, are described on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle) page.
 
+## Renewal information
+
+When an authority advertises `certificateRenewalInfo`, Core asks the connector for the renewal window the CA suggests for its issued certificates, for example from the ACME Renewal Information ([RFC 9773](https://datatracker.ietf.org/doc/html/rfc9773)) of an ACME CA. The window tells clients when the CA suggests renewing. Core can store it as the [renewal window](../../concept-design/core-components/renewal-window.md) of the certificate with the source `authority`.
+
+Only the refresh job of Core calls the endpoint, for the certificates of `RA Profiles` that use the renewal window from the certificate authority, as described in [Renewal information from the certificate authority](../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority). No user request and no ACME request reaches it.
+
+### Request
+
+`POST /v3/authorityProvider/certificates/renewalInfo` carries `authorityAttributes` and `raProfileAttributes`, like the other certificate operations, and a batch of certificates of one `RA Profile`:
+
+| Field | Required | Description |
+|---|---|---|
+| `certificates` | Yes | 1 to 50 items; Core sends at most the **Refresh Batch Size** platform setting |
+| `certificates[].reference` | Yes | An opaque identifier, unique within the request, that the connector returns with the result |
+| `certificates[].certificate` | Yes | The certificate, Base64-encoded DER |
+| `certificates[].meta` | No | The metadata the connector stored for the certificate |
+
+A blank `reference` or `certificate`, a repeated reference or a batch outside the limits above is invalid and answered with `422`.
+
+### Response
+
+The connector answers `200` with one result per item, in any order, whatever the outcome of each item:
+
+| Field | Description |
+|---|---|
+| `retryAfter` | Optional. Seconds until the next refresh for every result without its own |
+| `results[].reference` | The reference of the item |
+| `results[].status` | `available`, `unknown`, `notSupported` or `retry` |
+| `results[].windowStart`, `results[].windowEnd` | The suggested window; required for `available`, and the end must be after the start |
+| `results[].explanationUrl` | Optional. A page that explains the window. Core keeps it only when it is an absolute `http` or `https` URL of at most 2048 characters, and drops it otherwise |
+| `results[].retryAfter` | Optional. Seconds until the next refresh of this certificate |
+| `results[].reason` | Optional. A short message for the operator. Omit raw internal errors and certificate content |
+
+Core handles the statuses as follows:
+
+| Status | Meaning | Core |
+|---|---|---|
+| `available` | The CA suggests a window | Stores the window and refreshes it after the retry-after time |
+| `unknown` | The CA does not know the certificate | Removes a window that came from the CA and asks again only after the **Refresh Re-check Interval** |
+| `notSupported` | The CA gives no advice for the certificate | As `unknown` |
+| `retry` | Temporary failure, or the connector did not reach the item in time | Asks again after the retry-after time, or after a growing delay when none is given |
+
+An item missing from `results`, a repeated reference, or an `available` result without a valid window is treated as `retry`.
+
+### Retry-after rules
+
+The next refresh of a certificate comes after the item's `retryAfter`, else the response's `retryAfter`, else the **Refresh Default Interval**. The delay is kept between the **Refresh Minimum Interval** and the **Refresh Maximum Interval** and varied by up to 10 %. These are [platform settings](../../settings/platform.md#renewal-information). Without any retry-after time, a `retry` result is asked again after a growing delay, see [Renewal information from the certificate authority](../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority).
+
+If the CA does not recognize a certificate, return `unknown` for that item. The batch still returns HTTP `200`.
+
+Errors of the whole call:
+
+| Answer | Core |
+|---|---|
+| An endpoint-not-served `404` (uncoded or `RESOURCE_NOT_FOUND`), `501`, or `OPERATION_NOT_SUPPORTED` | Logs a warning and waits for the **Refresh Re-check Interval** before asking about the batch again |
+| Other errors, including a `404` with another application error code, a timeout or an unreadable response | Logs the error and retries the batch with the growing delay |
+
+The connector paces its calls to the CA itself. It should answer within 20 seconds, and answer `retry` for the items it did not reach in that time rather than fail the request.
+
 ## Errors
 
 The connector answers errors as `application/problem+json`, following [Error Handling](../error-handling.md). These codes are specific to this interface:
@@ -211,13 +274,14 @@ The connector answers errors as `application/problem+json`, following [Error Han
 
 A v3 connector reconstructs the CA session from `authorityAttributes` + `raProfileAttributes` on every call. The **base contract** it must implement is the attribute-list endpoints (`/issue/attributes`, `/revoke/attributes`), `issue`, `renew`, `revoke`, `identify`, and the authority-level `listAuthorityAttributes`, `checkAuthorityConnection`, `listRaProfileAttributes`, `getCrl`, `getCaCertificates`.
 
-**Optional by endpoint** — `/request/attributes`, `/renew/attributes` and `/identify/attributes`; see [Optional attribute schemas](#optional-attribute-schemas).
+**Optional by endpoint** — see [Optional attribute schemas](#optional-attribute-schemas) for `/request/attributes`, `/renew/attributes` and `/identify/attributes`, and [Certificate types](#certificate-types) for `listCertificateTypes`.
 
 **Optional, capability-advertised** behavior (only used when the corresponding flag is advertised):
 
 - `certificateRegistration` → implement `/register` and `/register/attributes` (and, if registration can be asynchronous, `/register/status` and `/register/cancel`).
 - `certificateStatusPolling` → implement the `…/status` and `…/cancel` endpoints and honor `202`. Without advertising it, returning `202` will leave the certificate parked with no polling.
 - `certificateRequestStructured` / `certificateIdentityOverride` → accept the structured request-content model and apply a platform-supplied identity to a forwarded CSR.
+- `certificateRenewalInfo` → implement `/renewalInfo`; see [Renewal information](#renewal-information). In the Go SDK, implement the optional `RenewalInfoProvider` interface and register it with `WithRenewalInfo`: the route is served only then, and the handler checks the size of the batch, the references and the windows. A connector that advertises `certificateRenewalInfo` requires Core 2.21 or later.
 
 **Signalling async:** return `202` with a connector-owned `meta` tracking handle in the body. The platform replays that `meta` on every subsequent status, cancel, and register-bound issue call, and reports completion through the status endpoint as `inProgress` / `completed` / `failed`.
 
