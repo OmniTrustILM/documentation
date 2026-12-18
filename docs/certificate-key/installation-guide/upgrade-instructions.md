@@ -24,7 +24,7 @@ Existing trusted CAs keep their validation trust. In [Settings > Trusted Certifi
 Before you upgrade:
 
 - **Roles.** Review `create` and `delete` grants on `trustedCertificates`. They now also cover validation trust. Roles that grant all resources or all actions for `trustedCertificates` include `update`. Add `update` explicitly to individually configured roles that should change purposes or use **Re-apply** and **Retry**. The certificate detail now shows trust as read-only. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
-- **API clients.** Move integrations to `/v2/trustedCertificates`. The v1 endpoint and the `trustedCa` certificate-update field are deprecated in 2.21.0 and scheduled for removal in the next release. Clients that still write `trustedCa` need `trustedCertificates/update` as well as `certificates/update`. Review the [compatibility changes](../settings/trusted-certificates.md#api) for clients that still use v1.
+- **API clients.** Move integrations to `/v2/trustedCertificates`. The v1 endpoint and the `trustedCa` certificate-update field are deprecated in 2.21.0 and scheduled for removal in the next release. A role with only `certificates/update` can no longer write `trustedCa: true` or `trustedCa: false`. Both values also require `trustedCertificates/update`. Review the [compatibility changes](../settings/trusted-certificates.md#api) for clients that still use v1.
 - **Self-hosted Helm deployments.** Keep `global.provisioning.trustedCertificates.enabled` at its default, `false`, to sync platform trust from your deployment bundle. See [The bundle in the platform](create-trusted-certificates.md#the-bundle-in-the-platform).
 
 After you upgrade:
