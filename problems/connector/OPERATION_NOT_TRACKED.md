@@ -28,7 +28,7 @@ The platform does not retry the request. How it settles the operation depends on
 
 - Repeat the operation if it is still needed, for example by starting a new discovery. An operation the connector no longer tracks cannot be recovered.
 - If operations are lost regularly, check whether the connector restarts or scales while they run, and whether it keeps them for as long as its interface requires.
-- A discovery in checkpointed delivery is not lost when its connector restarts or scales. Its `404` means that the connector cannot continue it from the stored checkpoint, for example after a discovery stopped in buffered delivery was resumed in checkpointed delivery, or after instances of two connector versions served it side by side. Check that a rollout replaces all instances together, then start a new discovery.
+- If a checkpointed discovery returns `404`, check whether a mode change or incompatible connector versions left it with a checkpoint that disagrees with the platform’s last collected result. Bring the connector instances to the intended version before starting a new discovery.
 
 **For connector developers:** answer `404` with this code only when you cannot serve the operation from the request: one you no longer track and cannot rebuild, or, for a Discovery Provider v2 run in checkpointed delivery, a replayed checkpoint that disagrees with `afterSequence`.
 
