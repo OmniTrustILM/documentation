@@ -29,7 +29,7 @@ See [`Certificate`](../core-components/certificate.md) for more information.
 Two filters select certificates by what they are trusted for:
 
 - **Trusted CA** selects the certificates trusted for validation, the trust anchors of [certificate validation](../core-components/certificate.md#validation).
-- **Trusted for** selects by purpose, validation or platform: the certificates trusted for any of the selected purposes, for none of them, for any purpose, or for none. A certificate whose platform trust is being removed counts as not trusted for the platform. The filter also works in the conditions of [rules](../core-components/workflow/rule.md) on certificates.
+- **Trusted for** filters by the purposes recorded in ILM. Select certificates with any or none of the chosen purposes, or use **Not empty** for certificates with at least one purpose and **Empty** for certificates with none. When platform trust is being removed, the platform purpose is already cleared in ILM, even if a service still trusts the certificate. Check the [platform state](../../settings/trusted-certificates.md#platform-states) before relying on a SaaS change. Certificate [rules](../core-components/workflow/rule.md) can use this filter too.
 
 The detail of a certificate shows the purposes in a read-only **Trusted for** row. Trust is changed in [Trusted Certificates](../../settings/trusted-certificates.md), which also describes why a trusted certificate cannot be deleted from the inventory.
 

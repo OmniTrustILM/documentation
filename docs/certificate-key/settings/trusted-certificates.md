@@ -4,7 +4,7 @@ sidebar_position: 32
 
 # Trusted Certificates
 
-`Trusted Certificates` lists every certificate the platform trusts, and what it trusts each one for. Every trusted certificate is a certificate of the [inventory](../concept-design/modules/certificate-inventory.md), so its expiry, validation, history and audit records are kept there like those of any other certificate. Trust is changed here or through the trusted certificate API, by users holding the `trustedCertificates` permission. On self-hosted deployments, platform trust is set in the deployment configuration instead, see [Platform trust on self-hosted deployments](#platform-trust-on-self-hosted-deployments).
+Open **Settings > Trusted Certificates** to see which certificates ILM trusts and for what purpose. The list links each certificate to its record in the [inventory](../concept-design/modules/certificate-inventory.md). Managing trust requires the relevant [Trusted Certificates permission](#who-may-change-trust). Set platform trust for a [self-hosted deployment](#platform-trust-on-self-hosted-deployments) in its deployment configuration.
 
 ## Purposes
 
@@ -12,21 +12,21 @@ A trusted certificate has one purpose or both:
 
 | Purpose    | What it means                                                                                                                                                                                                                                                                                                                                |
 |------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Validation | The certificate is a trust anchor when the platform [validates](../concept-design/core-components/certificate.md#validation) inventory certificates. Validation accepts a CA, root or intermediate, only when the CA itself is trusted for validation: a CA without validation trust is `Invalid`, and so is every certificate whose chain contains one. Adding or removing validation trust revalidates the certificates that chain to the certificate at once. The inventory's **Trusted CA** column and filter show this purpose. |
-| Platform   | `Core`, `Auth` and the connectors trust the certificate when they connect to other systems over TLS. `Auth` and the ingress also check client certificates against platform trust, so certificates issued by a CA trusted for the platform are accepted for [certificate sign-in](../installation-guide/deployment/client-certificate-authentication.md). Sign-in still needs a user associated with the client certificate. |
+| Validation | The certificate is a trust anchor when the platform [validates](../concept-design/core-components/certificate.md#validation) inventory certificates. Validation accepts a CA, root or intermediate, only when the CA itself is trusted for validation: a CA without validation trust is `Invalid`, and so is every certificate whose chain contains one. Adding or removing validation trust queues revalidation for certificates that chain to it. The inventory's **Trusted CA** column and filter show this purpose. |
+| Platform   | ILM services and connectors can use this trust for TLS connections. A CA in the platform trust bundle can also be used for [certificate sign-in](../installation-guide/deployment/client-certificate-authentication.md). The TLS terminator must accept the client certificate, and the certificate must be associated with an enabled ILM user. |
 
-In this section, trust for outgoing connections and trust for certificate sign-in cannot be set apart: a CA trusted for the platform is trusted for both.
+Before adding platform trust, check which outgoing TLS connections and certificate sign-in paths will use that CA.
 
 ### What can be trusted
 
 The same rules apply to both purposes. A certificate can be trusted when it is:
 
-- an X.509 CA certificate or a self-signed certificate
-- not archived
-- not expired, and valid for at least one more hour
-- not trusted yet
+- an X.509 root CA, intermediate CA, or self-signed end-entity certificate
+- unarchived
+- at least one hour away from expiry
+- not already trusted, when using **Add**
 
-These rules apply when trust is added, and all but the last when an update adds a purpose. Trust that already exists is never removed by them: a certificate that expires stays trusted until someone removes it, and the list warns about it. On self-hosted deployments, the certificates of the deployment configuration are trusted for the platform whatever they are, see [Platform trust on self-hosted deployments](#platform-trust-on-self-hosted-deployments).
+Adding a purpose through **Update** checks the certificate type, archive status, and expiry again. Existing trust remains when a certificate is archived or expires. The [deployment bundle](#platform-trust-on-self-hosted-deployments) can include certificates that do not meet the **Add** rules.
 
 ## Who may change trust
 
@@ -42,7 +42,7 @@ Trust is guarded by the `Trusted Certificates` resource (`trustedCertificates`) 
 
 Adding a certificate from a file also needs the `create` action on certificates, since the file is added to the inventory like any upload.
 
-Owning, uploading or updating a certificate does not let a user change its trust. The certificate detail shows a read-only **Trusted for** row to everyone who can open the certificate: the purposes and, on the SaaS platform, the platform state. A user who may list trusted certificates also gets a **Manage** link to the section, and a user who may also add them gets a **Trust…** link on a CA or self-signed certificate that is not trusted and not archived, which opens [Add](#add-trusted-certificates) with the certificate selected.
+Changing trust requires the Trusted Certificates permission even if you own or can update the certificate. If you can open a CA, self-signed certificate, or certificate with a trust entry, its detail shows a read-only **Trusted for** row. With `list` permission, use **Manage** on an existing trust entry. With `list` and `create`, use **Trust…** on an eligible certificate to open [Add](#add-trusted-certificates) with it selected.
 
 ## The list
 
@@ -58,27 +58,23 @@ The list is paged, filtered and sorted over all trusted certificates, not only t
 
 Refreshing the list also updates the platform state of the rows that are in the middle of a change.
 
-{/* Screenshot placeholder: the Trusted Certificates list on a self-hosted deployment, with a certificate of the deployment configuration (locked Platform chip) and a certificate trusted for validation. */}
-
 ## Add trusted certificates
 
 **Add trusted certificates** opens a dialog with two tabs:
 
-- **From inventory** lists the X.509 CA and self-signed certificates of the inventory that are not archived and not trusted yet, and that the user may see. Search by subject, tick one or more certificates, also across pages and searches, and add them all at once.
-- **Upload file** adds one certificate from a file. The tab is shown only to users who may also create certificates. A certificate that is already in the inventory is trusted under the same rules as one picked from the inventory, so an archived one is refused. Any other is first uploaded to the inventory like any upload, so upload triggers run and, when the **Automatic Ownership** switch of [Certificates Settings](platform.md#certificates-settings) is on, the user becomes its owner. A file that cannot be trusted is refused before anything is stored, so it leaves nothing in the inventory.
+- **From inventory** uses your certificate inventory access to show unarchived X.509 CA and self-signed certificates with no recorded trust purpose. Search by subject and select one or more certificates, including across pages. ILM checks expiry and the other eligibility rules when you confirm. On SaaS, adding a certificate while its platform removal is pending can restore the existing trust entry.
+- **Upload file** accepts one X.509 certificate, for example in PEM or DER format. Use a file containing the certificate alone. You need permission to create certificates even if the file matches an inventory certificate. ILM links an existing certificate by fingerprint. For a new certificate, the normal inventory upload rules apply, including upload triggers and [automatic ownership](platform.md#certificates-settings) if enabled. A certificate refused during the eligibility check is not added to the inventory.
 
 On the SaaS platform, the dialog offers the purposes, with **Validation** ticked by default. Elsewhere it offers none, and every certificate added is trusted for validation.
 
-Each certificate is checked and added on its own. A certificate that cannot be trusted is listed in the dialog with the reason, and the others are added. Every change of trust is recorded in the audit log, under the `Trusted Certificates` resource.
-
-{/* Screenshot placeholder: the Add dialog, From inventory tab, with two certificates ticked and the purposes shown. */}
+ILM checks each certificate separately and reports refusals in the dialog. A refused certificate does not prevent other eligible certificates from being added. In SaaS, a platform apply failure can leave the trust entry and inventory certificate in ILM. Check [Platform states](#platform-states) before relying on the change. Trust changes are recorded in the audit log under the `Trusted Certificates` resource.
 
 ## Update purposes
 
 **Update purposes** sets the purposes of the selected certificates. When they have different purposes, only the purposes they share are ticked, and the purposes chosen are set on all of them.
 
 - Adding a purpose checks the certificate against [What can be trusted](#what-can-be-trusted), so an archived or expired certificate is refused.
-- Removing the validation purpose ends validation trust at once and revalidates the certificates that chain to the certificate.
+- Removing the validation purpose ends validation trust and queues revalidation for certificates that chain to it.
 - Unticking both purposes is refused: use [Remove trust](#remove-trust) instead.
 
 Update is offered where a certificate can have more than one purpose: on the SaaS platform, and on a self-hosted deployment whose deployment configuration has a trusted certificate bundle. Elsewhere every certificate is trusted for validation alone, and Remove trust is the way to change that.
@@ -87,11 +83,15 @@ Update is offered where a certificate can have more than one purpose: on the Saa
 
 **Remove trust** removes trust from the selected certificates. The certificates stay in the inventory.
 
-Validation trust ends at once, and the certificates that chain to a removed certificate are revalidated, so certificates that relied on it as their trust anchor become `Invalid`. On the SaaS platform, platform trust ends when the platform has applied the change; until then the row shows `Removing`, and it leaves the list once the platform no longer trusts the certificate.
+Removing validation trust queues revalidation. A certificate that relied on the removed trust anchor can become `Invalid`. For managed platform trust, check [Platform states](#platform-states) until the removal is applied. A row disappears when it has no trust purpose and the removal has completed.
 
 ## Rotate a trusted certificate
 
-Trust is never moved from one certificate to another. To rotate a trusted CA, add the new certificate with the same purposes, keep both trusted while certificates of both are in use, and remove the old one once nothing chains to it anymore or it has expired. Adding a certificate never changes the trust of any other, so there is no moment in which neither is trusted. The `Expires in N days` badge is the reminder to start. On a self-hosted deployment, platform trust is rotated in the deployment configuration instead, see [Rotate CAs](../installation-guide/deployment/client-certificate-authentication.md#rotate-cas).
+1. Add the replacement CA with the required purposes while the old CA is still trusted. For managed SaaS trust, check for **Applied**. For a self-hosted deployment, [roll out the updated bundle](../installation-guide/create-trusted-certificates.md#changing-trusted-certificates) to the affected services, including any separately configured TLS terminator.
+2. Verify the affected TLS connections and certificate sign-in with the new CA. Check that the certificates that depend on validation trust build a valid chain. Verify these paths directly if SaaS reports **Unknown**.
+3. Once the clients and services that depend on the old CA have switched, remove its trust. For managed SaaS trust, verify the removal completes. For a self-hosted deployment, roll out the bundle without the old CA and verify that the sync removes its platform purpose.
+
+See [Rotate CAs](../installation-guide/deployment/client-certificate-authentication.md#rotate-cas) for certificate sign-in and service restart order.
 
 ## Trusted certificates in the inventory
 
@@ -101,7 +101,7 @@ Trust is never moved from one certificate to another. To rotate a trusted CA, ad
 
 ## Expiry notifications
 
-The `Certificate expiring` [event](../concept-design/core-components/workflow/event.md#supported-events) is raised for a trusted certificate under the same conditions as for any other certificate of the inventory: it is not archived, it has no valid replacement, and its validation status is `Expiring`. A CA reaches that status only while it validates, which needs it and every CA above it to be trusted for validation, see [Purposes](#purposes).
+The `Certificate expiring` [event](../concept-design/core-components/workflow/event.md#supported-events) is raised for a trusted certificate under the same conditions as for any other certificate of the inventory: it is not archived, no replacement certificate has been issued, and its validation status is `Expiring`. A CA reaches that status only while it validates, which needs it and every CA above it to be trusted for validation, see [Purposes](#purposes).
 
 A CA or self-signed certificate trusted only for the platform is `Invalid` in validation, so the event is not raised for it. That includes the CAs of the deployment configuration, which are trusted only for the platform until someone also trusts them for validation. For them, the `Expires in N days` badge in this section is the expiry warning.
 
@@ -109,7 +109,7 @@ Certificates that the platform stored in the inventory on its own, from the SaaS
 
 ## Platform trust on the SaaS platform
 
-On the SaaS platform, platform trust is managed in this section. Each Add, Update, Remove or Re-apply that changes platform trust ends in one platform deployment, however many certificates it changes, and the list shows when the change is in effect.
+On SaaS, ILM manages platform trust in this section. When SaaS provisioning supports applying changes together, ILM submits the changes in an operation as one batch. If provisioning cannot report state, ILM shows **Unknown**. Verify that the change took effect before relying on it.
 
 ### Platform states
 
@@ -146,13 +146,13 @@ On a self-hosted deployment, platform trust is set in the deployment configurati
 - Their platform trust cannot be changed here. **Add** offers validation trust only. In **Update**, the **Platform** checkbox is disabled and shows the value of the selected rows, so only **Validation** can change. **Remove** keeps the rows with the platform purpose and lists them as kept, and it is disabled when every selected row has it.
 - Their validation trust is managed here like that of any other certificate, so a CA of the bundle can also be made a trust anchor for validation.
 
-The line under the list repeats where platform trust is changed: "Platform trust comes from the deployment configuration and cannot be changed here. Change it in your Helm values or the Platform resource; it applies at the next start." There is no platform state and no platform deployment on a self-hosted deployment.
+Use [Changing trusted certificates](../installation-guide/create-trusted-certificates.md#changing-trusted-certificates) to update the bundle for your deployment. The SaaS platform states and last platform deployment reference apply to managed SaaS trust.
 
-The list shows the bundle `Core` read at its last start. Another service can be given a bundle of its own, see [Helm](../installation-guide/create-trusted-certificates.md#helm), and the TLS terminator can have client CAs of its own; neither is shown here.
+The list reflects the last successful startup sync. During a rollout, individual instances can still be using an earlier bundle. Another service can be given a bundle of its own, see [Helm](../installation-guide/create-trusted-certificates.md#helm), and the TLS terminator can have client CAs of its own; neither is shown here.
 
-Each `Core` instance trusts the bundle it read at its own start. During a rolling update that removes a CA, the first `Core` instance to restart syncs the list, so the list can show the CA as no longer trusted for the platform while instances that have not restarted yet still trust it. When several `Core` instances start with different bundles, the last one to start decides what the list shows.
+Each `Core` instance trusts the bundle it read at its own start. During a rolling update that removes a CA, the first `Core` instance to restart syncs the list, so the list can show the CA as no longer trusted for the platform while instances that have not restarted yet still trust it. If Core instances start with different bundles, the last successful sync determines what the list shows. Verify rollout and connectivity independently of the list.
 
-The sync runs only while the `Core` property `provisioning.trusted-certificates.reconcile-on-startup` is on, which is the default. To turn it off, set the environment variable `PROVISIONING_TRUSTEDCERTIFICATES_RECONCILEONSTARTUP` of `Core` to `false`, see [Configuration and Settings](overview.md). With it off, a changed bundle still changes `Core`'s own trust at the next start, but the list keeps the previous set until `Core` starts with the property on.
+Startup sync is enabled by default. If you set `PROVISIONING_TRUSTEDCERTIFICATES_RECONCILEONSTARTUP=false` on Core, it still loads its runtime bundle at startup. The list retains the old platform purposes, which can still block inventory deletion. Re-enable startup sync and verify it completes before deleting certificates that have left the bundle.
 
 A banner above the list shows when the bundle could not be synced:
 
@@ -163,8 +163,8 @@ A banner above the list shows when the bundle could not be synced:
 
 ## API
 
-The section uses the trusted certificate API, `/v2/trustedCertificates`, which covers both purposes; see the [Trusted Certificate API](/api/core-trusted-certificate). The previous `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated, and are removed in the release after 2.21.0. Until then:
+The section uses the trusted certificate API, `/v2/trustedCertificates`, which covers both purposes; see the [Trusted Certificate API](/api/core-trusted-certificate). The previous `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated in 2.21.0 and scheduled for removal in the next release. Until then:
 
-- On the SaaS platform, v1 lists, adds and deletes platform trust under the identifiers clients already hold. Adding refuses what [Add](#add-trusted-certificates) refuses and a file with more than one certificate, stores the certificate in the inventory, and needs the permission to create certificates. Deleting removes platform trust only. Issuer and subject may be written differently than before. Right after the upgrade, v1 asks the client to try again later, until the platform's trust has been imported.
+- On SaaS, v1 still uses platform certificate identifiers. The list excludes entries missing on the platform and those pending removal. Adds accept one certificate, enforce the [Add rules](#add-trusted-certificates), and require permission to create certificates. Issuer and subject formatting can differ from earlier versions. Deleting removes only platform trust. Until ILM imports existing platform trust after an upgrade, v1 returns `503 Service Unavailable`.
 - On a self-hosted deployment, v1 lists no certificate, and adding is refused with "Platform trust is not managed in this deployment".
-- Setting `trustedCa` needs the `update` action on `trustedCertificates` besides the permission to update the certificate, and setting it to `true` refuses what Add refuses.
+- Writing `trustedCa` requires `trustedCertificates/update` and `certificates/update`. `true` adds Validation and checks eligibility when that purpose is absent. `false` clears Validation even for an archived certificate. The field leaves Platform unchanged.

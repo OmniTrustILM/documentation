@@ -19,16 +19,17 @@ Version 2.21.0 adds [renewal windows](../concept-design/core-components/renewal-
 
 ### Trusted certificates
 
-Validation trust and platform trust are now managed together in [Trusted Certificates](../settings/trusted-certificates.md), under the `trustedCertificates` permission. Existing trust is kept, and validation statuses do not change.
+Existing trusted CAs keep their validation trust. In [Settings > Trusted Certificates](../settings/trusted-certificates.md), administrators can manage validation trust and see platform trust. SaaS administrators can also manage platform trust there.
 
 Before you upgrade:
 
-- **Roles** — check which roles hold `create` or `delete` on `trustedCertificates`: they now add and remove validation trust too. A role that grants the actions one by one does not get the new `update` action; add it where users should change purposes or use Re-apply and Retry. Users who marked trusted CAs in the certificate detail need these actions now, because that switch is gone. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
-- **API clients** — `/v1/trustedCertificates` and the `trustedCa` field of the certificate update call are deprecated and removed in the release after 2.21.0, and v1 already behaves differently in 2.21.0. A client that sets `trustedCa` now also needs the `update` action on `trustedCertificates`. Move clients to `/v2/trustedCertificates`, see [API](../settings/trusted-certificates.md#api).
+- **Roles.** Review `create` and `delete` grants on `trustedCertificates`. They now also cover validation trust. Roles that grant all resources or all actions for `trustedCertificates` include `update`. Add `update` explicitly to individually configured roles that should change purposes or use **Re-apply** and **Retry**. The certificate detail now shows trust as read-only. See [Who may change trust](../settings/trusted-certificates.md#who-may-change-trust).
+- **API clients.** Move integrations to `/v2/trustedCertificates`. The v1 endpoint and the `trustedCa` certificate-update field are deprecated in 2.21.0 and scheduled for removal in the next release. Clients that still write `trustedCa` need `trustedCertificates/update` as well as `certificates/update`. Review the [compatibility changes](../settings/trusted-certificates.md#api) for clients that still use v1.
+- **Self-hosted Helm deployments.** Keep `global.provisioning.trustedCertificates.enabled` at its default, `false`, to sync platform trust from your deployment bundle. See [The bundle in the platform](create-trusted-certificates.md#the-bundle-in-the-platform).
 
 After you upgrade:
 
-- **Trusted Certificates** — check that the section lists the CAs you trusted before, with the **Validation** purpose, and the certificates of your trusted certificate bundle, with the **Platform** purpose. On a self-hosted deployment, the first start adds the bundle's certificates to the inventory, without an owner. A banner above the list shows when the bundle could not be synced.
+- **Trusted Certificates.** Check that previously trusted CAs show **Validation**. On a self-hosted deployment, also check that the certificates in your deployment bundle show **Platform**. The first successful sync adds missing certificates to the inventory without an owner and links certificates that already exist, keeping their associations. Check the banner for sync issues. Use the list’s expiry warning for platform-only CAs. See [The bundle in the platform](create-trusted-certificates.md#the-bundle-in-the-platform) and [Expiry notifications](../settings/trusted-certificates.md#expiry-notifications).
 
 ## Upgrading to 2.20.0
 
