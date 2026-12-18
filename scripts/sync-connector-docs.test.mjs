@@ -302,23 +302,28 @@ test('reports a connector the catalog reader refuses and ranks it by its existin
     assert.deepEqual(snapshot(path.join(site.root, PAGES)), before);
 });
 
-test('fails a pinned connector whose documentation is not public and removes its pages', (t) => {
+test('fails a pinned connector whose documentation is not public and keeps other pages', (t) => {
     const site = setUp(t, [AUTHORITY, HIDDEN]);
     const handWritten = path.join(site.root, PAGES, HIDDEN, 'index.md');
     mkdirSync(path.dirname(handWritten), {recursive: true});
     writeFileSync(handWritten, '# Hand-written\n');
-    assert.deepEqual(site.run().output, [
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 2);
+    assert.deepEqual(output, [
         `added ${AUTHORITY} 1.1.0`,
         `failed ${HIDDEN}: its documentation is not public; unpin it`,
     ]);
     assert.equal(readFileSync(handWritten, 'utf8'), '# Hand-written\n');
-    const unpin = `its documentation is not public, its pages are removed; unpin it`;
+});
 
+test('fails a pinned connector whose documentation is withdrawn and removes its pages', (t) => {
+    const site = setUp(t, [AUTHORITY]);
+    site.run();
     editRecord(site.catalogs.public, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
         manifest.descriptor.spec.docs.visibility = 'private';
     });
-    const pins = {[AUTHORITY]: '1.1.0'};
-    assert.deepEqual(site.run({pins}), {exitCode: 2, output: [`failed ${AUTHORITY}: ${unpin}`]});
+    const unpin = 'its documentation is not public, its pages are removed; unpin it';
+    assert.deepEqual(site.run(), {exitCode: 2, output: [`failed ${AUTHORITY}: ${unpin}`]});
     assert.ok(!existsSync(path.join(site.root, PAGES, AUTHORITY)));
     assert.equal(site.read(STATE), '[]\n');
 });
