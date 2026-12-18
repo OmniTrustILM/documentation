@@ -1,0 +1,72 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-external-connector
+version: 1.0.0
+source:
+  repository: https://git.example.com/example/example-external-connector
+  commit: f1e613ccd4cb47d4d5c6bfdadcf062e63c41679f
+  tag: v1.0.0
+  date: "2026-03-04T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-external-connector
+    name: Example External Connector
+    description: Example External Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: active
+  spec:
+    capabilities:
+      v1:
+        functionGroups:
+          - code: authorityProvider
+            kinds: [EXAMPLE_HOST_CA]
+    compatibility:
+      platform: "^2.20.0"
+    sizing:
+      basis: estimated
+      host: { cpu: 2, memory: 4Gi, disk: 20Gi, os: windows }
+    docs:
+      path: docs/site
+    deployment:
+      external:
+        description: Installed on a host that can reach the target service.
+        port: 8443
+        parameters:
+          - name: TargetUrl
+            title: Target URL
+            description: Base URL of the certificate authority API.
+            type: string
+            required: true
+            group: Target
+            bind: { configKey: { key: "Target:Url", file: settings.json } }
+          - name: TargetPassword
+            type: string
+            secret: true
+            bind: { secretStore: { name: example-external-connector/target-password } }
+        requirements:
+          - The host is joined to the domain of the target service.
+        artifacts:
+          - name: installer
+            type: msi
+            os: windows
+            arch: amd64
+            url: https://downloads.example.com/example-external-connector/installer.msi
+            sha256: 9c0d294c05fc1d88d698034609bb81c0c69196327594e4c69d2915c80fd9850c
+            signed: true
+artifacts:
+  external:
+    - name: installer
+      url: https://downloads.example.com/example-external-connector/installer.msi
+      sha256: 9c0d294c05fc1d88d698034609bb81c0c69196327594e4c69d2915c80fd9850c
+      signed: true
+signatures: {}
+docs:
+  commit: f1e613ccd4cb47d4d5c6bfdadcf062e63c41679f
+  path: docs/site
+createdBy: connector-check 1.1.0
