@@ -10,7 +10,7 @@ User can be associated with the X.509 certificate. In such case, the user can be
 
 User can be assigned with multiple roles. In this case, permissions from all assigner roles will be merged to form authorization token for the user.
 
-A user can be disabled. A disabled user cannot authenticate. Disabling a user does not delete the account or remove its role assignments.
+A user can be disabled. A disabled user cannot authenticate; other `Core` instances apply the change when their cached sign-in expires, see [Effective time of changes](../caching.md#effective-time-of-changes). Disabling a user does not delete the account or remove its role assignments.
 
 ## System users
 
