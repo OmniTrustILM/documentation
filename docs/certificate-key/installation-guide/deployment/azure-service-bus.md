@@ -29,9 +29,9 @@ To use another platform topic name, set `BROKER_EXCHANGE` to it on Core, the sch
 | Entra ID, workload identity | The Kubernetes service account of their pod, federated with an Entra application or a user-assigned managed identity | `BROKER_AZURE_CREDENTIAL_TYPE=workload-identity` |
 | Entra ID, managed identity | The managed identity of the Azure host they run on | `BROKER_AZURE_CREDENTIAL_TYPE=managed-identity` |
 
-Workload identity and managed identity need Core 2.21.0 or later and a scheduler build that supports those credential types. Scheduler 1.2.0 supports client-secret authentication. Check the scheduler image selected by your deployment. On AKS, workload identity avoids storing or rotating a client secret.
+Workload identity and managed identity need Core 2.21.0 or later and a scheduler image that includes [workload and managed identity support](https://github.com/OmniTrustILM/scheduler/pull/145). Scheduler 1.2.0 supports client-secret authentication and predates that change. Check the scheduler image selected by your deployment. On AKS, workload identity avoids storing or rotating a client secret.
 
-On Core and the scheduler, `BROKER_AZURE_CREDENTIAL_TYPE` takes precedence over the client-secret variables. If you leave the credential type unset and supply all three client-secret variables, they select client-secret authentication. When switching to SAS, clear the Entra credential settings on Core, the scheduler, and the time-quality monitor sidecar. Select `credentials` in the Helm chart or operator messaging authentication settings, then configure the SAS policy name and key.
+On Core and the scheduler, `BROKER_AZURE_CREDENTIAL_TYPE` takes precedence over the client-secret variables. If you leave the credential type unset and supply all three client-secret variables, they select client-secret authentication. Either Entra ID configuration takes precedence over the SAS policy name and key, even when the Helm chart or operator messaging authentication setting is `credentials`. When switching to SAS, clear the Entra credential settings on Core, the scheduler, and the time-quality monitor sidecar. Select `credentials` in the Helm chart or operator messaging authentication settings, then configure the SAS policy name and key.
 
 The time-quality monitor sidecar on Core takes the same authentication method with settings of its own; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar). After rotating a client secret supplied through a Kubernetes Secret environment variable, restart the affected pods to load the new value.
 
@@ -254,7 +254,7 @@ Set them in `timeQualityMonitor.additionalEnv` with the Helm chart, or in `spec.
 
 ## Connection and token expiry
 
-When the Entra ID token expires, Service Bus closes the connection. Core and the scheduler use failover to reconnect and obtain a token. Token lifetime varies, and the managed identity endpoint can return a cached token until it renews the token. Core 2.21.0 and compatible scheduler builds add these options unless `BROKER_URL` overrides them:
+When the Entra ID token expires, Service Bus closes the connection. Core and the scheduler use failover to reconnect and obtain a token. Token lifetime varies, and the managed identity endpoint can return a cached token until it renews the token. Core 2.21.0 and scheduler builds that include [automatic failover for plain broker URLs](https://github.com/OmniTrustILM/scheduler/pull/143) add these options unless `BROKER_URL` overrides them:
 
 | Option | Value | Effect |
 |---|---|---|
