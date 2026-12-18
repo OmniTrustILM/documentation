@@ -35,7 +35,7 @@ component "TSP Profile" as TSP #F7F7F7
 component "Time Quality\nConfiguration" as TQC #F7F7F7
 
 Client -[#1573B5]-> Core : signing request
-Core -[#1573B5]-> Formatter : format signature
+Core -[#1573B5,dashed]-> Formatter : format signature\n(not raw signing)
 Core -[#1573B5]-> Token : sign
 Core -[#1573B5,dashed]-> TSP : timestamping
 Core -[#1573B5,dashed]-> TQC : timestamping
@@ -46,7 +46,7 @@ Core -[#1573B5,dashed]-> TQC : timestamping
 
 **Cryptography Provider** holds and operates the signing key. This is the same connector concept you already know from key management — nothing new here.
 
-**Signature Formatting Provider** assembles the correct data structures before and after Core performs the cryptographic operation. The specific connector implementation depends on the workflow — see the workflow-specific section for details.
+**Signature Formatting Provider** assembles the correct data structures before and after Core performs the cryptographic operation. The specific connector implementation depends on the workflow — see the workflow-specific section for details. Raw signing uses none: the client builds the signature structure itself.
 
 :::note
 Workflow-specific capabilities are documented separately. Timestamping, for example, includes clock-accuracy enforcement. See the [Timestamping overview](./timestamping/overview.md) for details.
@@ -65,6 +65,8 @@ A **workflow** defines the type of signing operation the platform performs.
 **Timestamping** — Issues RFC 3161 timestamp tokens. The input is a message imprint (hash) from the client; the output is a signed token that cryptographically binds that hash to a trusted point in time. See the [Timestamping overview](./timestamping/overview.md).
 
 **Content signing** — Signs documents in the format of a signature family, such as PAdES for PDF documents. The input is the document; the output is the document signed at the level the Signing Profile fixes. See the [Content signing overview](./content-signing/overview.md).
+
+**Raw signing** — Signs digests the client computes. The input is a digest; the output is the bare signature value, which the client puts into its own signature format. See the [Raw signing overview](./raw-signing/overview.md).
 
 ---
 
@@ -90,3 +92,4 @@ The platform currently supports the following workflow and scheme combinations:
 |---|---|
 | **Timestamping** | **Managed · Static Key** |
 | **Content signing** | **Managed · Static Key** |
+| **Raw signing** | **Managed · Static Key** |
