@@ -8,11 +8,17 @@ sidebar_position: 30
 
 ## OAuth 2.0 provider management
 
-OAuth 2.0 providers can be managed using [OAuth2 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}).
+Manage providers in **Settings → Authentication** or through the [OAuth 2.0 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). See [Configure an OAuth 2.0 provider in Keycloak](../integration-guides/keycloak/provider-settings.md) for a setup example.
 
-Example of how to set a provider can be found in [Keycloak Integration Guide](../integration-guides/keycloak/provider-settings).
+In **Authentication schemes**, choose **OAuth2 Flow** for browser sign-in, **JWT Bearer** for API requests with access tokens, or **Application** to [publish sign-in settings for applications](#sign-in-for-applications). You can use more than one scheme on a provider.
 
-OAuth 2.0 providers support both sessions, that are useful for browser-based authentication, and also token-based authentication using `Authorization: Bearer` header that is useful for system-based integration.
+### Concurrent changes
+
+If another administrator changes the provider while the edit form is open, a save may be refused. Reload the provider, review the current settings, and reapply your changes.
+
+When using the API, read the [provider settings](/api/core-other#tag/settings/GET/v1/settings/authentication/oauth2Providers/{providerName}) and send the returned `ETag` value, including its quotes, in the `If-Match` header of the [update request](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). If the tag has changed or the provider has been deleted, the API returns `412 Precondition Failed`. `If-Match: *` requires the provider to exist. An update without `If-Match` can overwrite concurrent changes.
+
+The update replaces the provider's writable configuration. Include the settings you want to keep, such as allowed delegates. Omitting `applications` disables application sign-in. A provider read omits the client secret. Leave `clientSecret` out of the update to retain the stored secret. Changing only the secret leaves the `ETag` unchanged.
 
 ## Username resolution
 
@@ -34,6 +40,73 @@ The resolved username is the user's identity. Changing `usernameClaim` (or switc
 :::
 
 Issuer URLs must be unique across configured OAuth 2.0 providers — the provider is selected by the token's `iss` claim. If multiple providers share the same issuer URL, authentication is rejected.
+
+## Sign-in for applications
+
+Applications such as desktop clients and command-line tools can discover where users sign in from the platform address. The platform publishes OAuth 2.0 Protected Resource Metadata ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html)) at a public URL for the API. An application can discover an authorization server there, sign the user in, and send the access token in the `Authorization: Bearer` header. The user's existing permissions still control what the application can do.
+
+### Enable a provider for applications
+
+1. Register a public client with your identity provider. Use the authorization code flow with PKCE and register the application's redirect URIs. For Keycloak, follow [Sign-in for applications](../integration-guides/keycloak/provider-settings.md#sign-in-for-applications).
+2. In **Settings → Authentication**, open the OAuth 2.0 provider and select **Edit**. Under **Authentication schemes**, add **Application**. This also adds **JWT Bearer**. Keep the other schemes you use.
+3. In **Sign-in for applications**, enter the public settings your applications need and select **Save**.
+
+| Setting | API field | What to enter |
+|---|---|---|
+| **Application** | `enabled` | Publishes the provider when selected. The issuer must be an absolute HTTP or HTTPS URL with a valid host and without credentials, a query, or a fragment. In production, use the public HTTPS issuer that applications can reach. |
+| **Display name** | `name` | The name applications display. The provider name is used by default. |
+| **Public client Id** | `clientId` | The client ID that applications use, if you want to publish one. It must differ from the confidential client ID used for the platform's browser sign-in. |
+| **Application scopes** | `scopes` | The scopes applications should request. Empty entries are rejected and duplicates are removed. |
+| **Resource** | `resource` | Set this [RFC 8707 resource indicator](https://www.rfc-editor.org/rfc/rfc8707.html) only when the identity provider expects it. Use an absolute HTTP or HTTPS URI without credentials or a fragment. |
+
+In the API, these fields are part of the provider's `applications` object. A provider with the object absent or disabled stays out of the public document. To disable discovery in the administrator interface, remove **Application** from the provider's schemes and save.
+
+The provider's issuer and the application settings you enter are public. Use the issuer URL that the identity provider publishes and keep credentials and private addresses out of the published fields. The access token must satisfy the provider's audience checks and supply the [username claim](#username-resolution).
+
+### Check the published metadata
+
+Fetch the document from the platform's public address. This request needs no credentials:
+
+```bash
+curl --fail-with-body --silent --show-error \
+  https://ilm.example.com/.well-known/oauth-protected-resource/api
+```
+
+With the example Keycloak provider enabled for applications, the response looks like this:
+
+```json
+{
+  "resource": "https://ilm.example.com/api",
+  "resource_name": "OmniTrust ILM",
+  "authorization_servers": ["https://identity.example.com/realms/ILM"],
+  "bearer_methods_supported": ["header"],
+  "otilm_authorization_servers": [
+    {
+      "issuer": "https://identity.example.com/realms/ILM",
+      "name": "Keycloak",
+      "client_id": "ilm-applications",
+      "scopes": ["openid"]
+    }
+  ]
+}
+```
+
+`authorization_servers` and `otilm_authorization_servers` list the providers with application sign-in enabled, ordered by provider name. Both are empty when none is enabled. Applications that understand the ILM extension `otilm_authorization_servers` can also read the sign-in settings for each provider. It omits `client_id` and `resource` when they are unset and always includes the `scopes` list. The top-level `resource` uses the request's scheme, host, and port to identify the API.
+
+### Discover the metadata from the API
+
+When the platform's main API authentication layer refuses a request with HTTP `401 Unauthorized`, it includes the metadata URL in the `WWW-Authenticate` challenge. Try a protected API request without an access token:
+
+```bash
+curl --include https://ilm.example.com/api/v1/auth/profile
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer resource_metadata="https://ilm.example.com/.well-known/oauth-protected-resource/api"
+```
+
+If a bearer token was sent and refused, the challenge also retains the [RFC 6750 error parameters](https://www.rfc-editor.org/rfc/rfc6750.html#section-3) that describe the refusal. If the reported metadata URL uses an unexpected host or scheme, check the public address forwarded by your gateway.
 
 ## Allowed delegates
 
