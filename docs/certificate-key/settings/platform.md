@@ -9,6 +9,7 @@ Platform settings represent general configuration of the platform.
 Currently there are following platform settings categories:
 - [Util](#util-settings)
 - [Certificates](#certificates-settings)
+- [Signing](#signing-settings)
 - [Request Attributes](request-attributes.md) — stored in the certificates category
 - [Appearance](appearance.md) — logos, brand colors and the default theme, stored in the branding category
 
@@ -69,20 +70,40 @@ The **Registration** section of the Certificates tab holds the platform defaults
 
 ### Upload
 
-The **Upload** section of the Certificates tab holds the setting for certificates that are added by hand, through an upload or a [file import](../quick-start/certificate-management/import-certificates-and-keys.mdx):
+In **Settings → Platform**, open the **Certificates** tab. Under **Upload**, turn on **Automatic Ownership** and save to make the importing or uploading user the owner of each new certificate. The switch is off by default.
 
-| Name                    | Description                                                                          | Default Value |
-|-------------------------|--------------------------------------------------------------------------------------|---------------|
-| **Automatic Ownership** | Makes the user who uploads a certificate, or imports it from a file, its owner       | `disabled`    |
+- The setting covers manual uploads and [file imports](../quick-start/certificate-management/import-certificates-and-keys.mdx), including any new issuer certificates added with an imported chain. When an administrator uploads a certificate for another user in user management, the administrator is the uploader.
+- If a [Certificate Uploaded trigger](../concept-design/core-components/workflow/event.md#certificate-uploaded-event) assigns or clears the owner, the trigger decides who owns the certificate. With the switch off, an upload starts without an owner unless a trigger assigns one.
+- Certificates already in the inventory keep their owners. Certificates added through discovery or issuance follow their existing ownership rules.
 
-While it is disabled, an uploaded or imported certificate has no owner until someone assigns one. With **Automatic Ownership** enabled:
-
-- The uploading user becomes the owner of each certificate added by an upload, in the web interface or through the API, and of each certificate a file import creates. A file import also creates the issuer certificates of a chain, and the importing user owns those too. A certificate that an administrator uploads for a user in the user management is owned by that administrator.
-- A certificate that is already in the inventory keeps its owner.
-- An owner that a trigger of the [Certificate Uploaded event](../concept-design/core-components/workflow/event.md#certificate-uploaded-event) sets takes precedence. A trigger that sets the owner, to a user or to nobody, decides the owner, and automatic ownership leaves the certificate as the trigger left it. Use such a trigger to exclude certain certificates.
-
-The administrator who saves a change is served by the new value at once. With several `Core` replicas, a replica other than the one that saved the change applies it after its next settings cache refresh, which runs every 30 seconds by default and is set in seconds by the `Core` environment variable `SETTINGS_CACHE_REFRESH_INTERVAL`. A certificate uploaded on such a replica in that time follows the previous value of the setting.
+In a deployment with multiple Core replicas, the replica that saves the change applies it immediately. Other replicas use the new value after their next settings refresh, which runs every 30 seconds by default. The `SETTINGS_CACHE_REFRESH_INTERVAL` environment variable sets this interval in seconds. Uploads processed before a refresh can still use the previous setting.
 
 :::warning[Owner rights]
-An owner has full rights over the certificate, such as updating, archiving and deleting it and switching its RA profile, and can open it without the permission to see other certificates. Enable the setting only when everyone who may upload certificates should have these rights over what they upload.
+An owner can open and manage their certificate without general access to the inventory. This includes actions such as editing or archiving the certificate and deleting it when the inventory permits deletion. Enable **Automatic Ownership** only if uploaders should have these rights over the certificates they add.
 :::
+
+### Renewal Information
+
+The **Renewal Information** section of the Certificates tab controls how often the platform refreshes the [renewal windows](../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority) that certificate authorities suggest. The refresh itself is turned on per `RA Profile`, in its [renewal settings](../concept-design/core-components/ra-profile.md#renewal-settings); these values apply to every `RA Profile` that uses it. The web interface edits the intervals in hours and days; the API (`certificates.renewalInfo`) takes seconds.
+
+| Name | API key | Description | Default Value |
+|---|---|---|---|
+| **Refresh Minimum Interval** | `refreshMinInterval` | Lower bound for the delay between two refreshes of a renewal window, from 60 to 604800 seconds | 1 hour |
+| **Refresh Maximum Interval** | `refreshMaxInterval` | Upper bound for the delay between two refreshes of a renewal window, from 60 to 604800 seconds | 24 hours |
+| **Refresh Default Interval** | `refreshDefaultInterval` | Delay between refreshes when the certificate authority gives no retry-after time, from 60 to 604800 seconds. The first refreshes of the certificates of an `RA Profile` are also spread over it | 6 hours |
+| **Refresh Batch Size** | `refreshBatchSize` | How many certificates are asked about in one request to the connector, from 1 to 50 | 20 |
+| **Refresh Re-check Interval** | `refreshRecheckInterval` | How long to wait before asking again about a certificate that the certificate authority does not know or has no advice for, from 3600 to 31536000 seconds | 7 days |
+
+The minimum must not exceed the default, and the default must not exceed the maximum.
+
+:::note
+An [Update platform settings](/api/core-other#tag/settings/PUT/v1/settings/platform) request that carries the `renewalInfo` section replaces it as a whole: a value left out returns to its default. A request without the section leaves it unchanged.
+:::
+
+## Signing settings
+
+The **Signing** tab holds the limits of the ILM Native API, the same for every Signing Profile.
+
+| Name                                                  | Description                                                                                                                                                                                                                   | Default Value |
+|-------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
+| **Max Items per Request**<br/>`maxItemsPerRequest`    | How many items one request of the ILM Native API may carry, from 1 to 1000: the documents of a [content-signing](../../signing/content-signing/native-signing-api.md) request or the digests of a [raw-signing](../../signing/raw-signing/native-signing-api.md) request | 100           |

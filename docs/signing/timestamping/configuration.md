@@ -22,6 +22,8 @@ Timestamping is configured through a [`Signing Profile`](/docs/signing/signing-p
 
 The certificate selected under [Signing Scheme](/docs/signing/signing-profile#signing-scheme) determines the TSA key. Any cryptography provider can hold it. The key can be RSA or ECDSA, or post-quantum: ML-DSA, SLH-DSA with a SHA2 parameter set, or FALCON-1024.
 
+The key must not sign, or have signed, for a raw-signing profile. See [A key serves raw signing only](../raw-signing/configuration.md#a-key-serves-raw-signing-only).
+
 ---
 
 ## Linking to a TSP Profile

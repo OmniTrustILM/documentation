@@ -38,6 +38,8 @@ A file with certificates and keys can be imported into the inventory in one step
 | **Certificate added to an existing key** | The key was already in the inventory, and its certificate is new.     |
 | **Not imported**                         | The entry failed, and the result shows the reason the platform gives. |
 
+Select **Open certificate** in the result to go directly to the certificate detail. Your account needs access to the certificate. If a result points you to the [Certificate Uploaded event history](../../concept-design/core-components/workflow/event.md#rejected-uploads) and you cannot open it, ask an administrator to check the event.
+
 **Retry failed entries** imports the failed entries again, after the file password is entered again for a protected file. **Back to edit** returns to the selection.
 
 ## What an import does
@@ -48,7 +50,7 @@ A file with certificates and keys can be imported into the inventory in one step
 - Key pairs and secret keys are imported separately: for a selection that mixes them, the import button stays disabled.
 - An imported key is registered disabled, and a key completed from its public key keeps its public key's state. Click **Enable** on the key before it signs, is exported, or is downloaded with its certificate.
 - The selected certificates are registered in the inventory, and each leaf certificate is associated with its key.
-- With **Automatic Ownership** enabled in the [platform settings](../../settings/platform.md#upload), the importing user becomes the owner of every certificate the import creates, including the issuer certificates of a chain, unless a trigger of the [Certificate Uploaded event](../../concept-design/core-components/workflow/event.md#certificate-uploaded-event) sets the owner. A certificate already in the inventory keeps its owner.
+- With [**Automatic Ownership**](../../settings/platform.md#upload) enabled, you own each new certificate the import adds, including new issuer certificates in a chain. A [Certificate Uploaded trigger](../../concept-design/core-components/workflow/event.md#certificate-uploaded-event) can assign the owner to someone else or leave it empty.
 
 ## Limits
 
