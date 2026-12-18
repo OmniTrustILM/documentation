@@ -65,7 +65,7 @@ When the recipient type is **Default**, the recipients depend on the [event](../
 
 For a reply, the author of the answered comment is left out when they wrote the reply, when they already receive the notification as the owner, or when they can no longer read the object.
 
-The [e-mail notification provider](../../integration-guides/email-notification-provider/configure-instance.md#use-in-a-notification-profile) uses each user account’s e-mail address and each group or role’s own address. It also sends to mapped e-mail addresses when configured. The provider skips any group or role without an address of its own, even if it has mapped addresses.
+The e-mail notification provider uses each user account’s e-mail address and each group or role’s own address. If you [map **Recipient email address** to a custom attribute](../../integration-guides/email-notification-provider/configure-instance.md#mapping-attributes), the provider also sends to the addresses in that attribute. A group or role still needs an e-mail address of its own to receive e-mail.
 
 An event can resolve to an empty recipient list, for example when a certificate has no owner or groups. E-mail delivery fails if no recipient has a usable address. A [webhook](../../integration-guides/webhook-notification-provider/configure-instance.md#use-in-a-notification-profile) can deliver the event with an empty recipient list. To address a notification to specific recipients, choose **User**, **Group** or **Role** and select the recipients in the profile.
 
