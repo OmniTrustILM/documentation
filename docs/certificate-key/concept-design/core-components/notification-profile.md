@@ -44,7 +44,7 @@ The [Event Viewer](workflow/event-viewer.md) shows each trigger evaluation and a
 
 ## Reminders for non-compliant certificates
 
-Follow [Send notifications on events](#send-notifications-on-events) and attach the trigger to [Certificate not compliant](workflow/event.md#certificate-not-compliant-event). In the notification profile, set **Frequency**, **Repetitions**, or both. For internal delivery, enable **Send internal notifications** and choose **Owner**, **User**, **Group**, or **Role**. If you choose **Default** for external delivery, it resolves to the [certificate owner and groups](../architecture/notifications.md#default-recipients).
+Follow [Send notifications on events](#send-notifications-on-events) and attach the trigger to [Certificate not compliant](workflow/event.md#certificate-not-compliant-event). In the notification profile, set **Frequency**, **Repetitions**, or both. For internal delivery, enable **Send internal notifications** and choose **Owner**, **User**, **Group**, or **Role**. For external delivery, choose a [recipient type](../architecture/notifications.md#notification-recipients). **Default** resolves to the [certificate owner and groups](../architecture/notifications.md#default-recipients).
 
 For example, set **Frequency** to `1d` and **Repetitions** to `3` for one initial attempt and up to two reminders at least one day apart. A failed delivery attempt also counts toward the limit and starts the next interval. The hourly check can raise a reminder once the interval has elapsed.
 
