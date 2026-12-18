@@ -101,7 +101,7 @@ Submitting an `afterSequence` acknowledges every item at or below it, and the co
 
 A drain that acknowledges the last sequence after the run reaches a terminal state is the **full acknowledgement**. `Core` sends it after moving a completed run to processing. An ordinary drain can acknowledge the latest sequence while the run is still active, so check the run state before releasing it. In buffered delivery, keep terminal state and any unacknowledged items until full acknowledgement. If it never arrives, retain them for at least 24 hours after the run ended. In checkpointed delivery, answer from the replayed checkpoint.
 
-In buffered delivery, if the connector can rebuild a run but no longer holds the items a drain asks for, it answers `404` rather than serving a later page. `Core` advances the cursor to the highest sequence of the items it received. The response’s `highestSequence` describes the whole run. Serving items past a gap skips the missing items.
+In buffered delivery, `/results` drains items the connector has already collected. `Core` treats a `422` response as an unanswered drain and uses the ordinary retry budget. If the connector can rebuild a run but no longer holds the items a drain asks for, it answers `404` rather than serving a later page. `Core` advances the cursor to the highest sequence of the items it received. The response’s `highestSequence` describes the whole run. Serving items past a gap skips the missing items.
 
 ### Checkpointed delivery
 

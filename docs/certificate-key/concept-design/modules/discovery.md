@@ -49,7 +49,7 @@ Set these Core environment variables in the [Helm chart](../../installation-guid
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `DISCOVERY_DELIVERY_MODES` | `checkpointed,buffered` | The delivery modes the platform offers, in preference order. The connector chooses the mode. If you omit `checkpointed`, connectors that require it refuse new starts and resumes. An ongoing checkpointed run keeps its mode while it keeps running. Resuming a stopped run uses a new offer. |
-| `DISCOVERY_SLICE_MAX_CONCURRENT_PER_NODE` | `8` | Maximum concurrent checkpointed scan requests per Core instance. Set a positive value below the upper end of `messaging.concurrency.provider-discovery-work`. The default listener range is `1-12`, so the largest scan limit is 11. |
+| `DISCOVERY_SLICE_MAX_CONCURRENT_PER_NODE` | `8` | Maximum concurrent checkpointed scan requests per Core instance. Core refuses to start if the value is zero, negative, or at least the upper bound of `messaging.concurrency.provider-discovery-work`. The default listener range is `1-12`, so the largest scan limit is 11. |
 | `DISCOVERY_SLICE_MAX_BUSY_WAIT` | `PT30M` | How long a checkpointed discovery can receive consecutive busy responses before further busy responses use its retry budget. Use a duration such as `PT30M` or `30m`. |
 | `DISCOVERY_DRAIN_MAX_ITEMS`, `DISCOVERY_DRAIN_MAX_BYTES` | `500`, `5242880` | Limits the items and bytes the platform requests per results page. Core requires at least 100 items and 1 MiB when it offers checkpointed delivery. Keep both limits at or above these minimums while checkpointed runs are still active, even if you stop offering the mode. |
 
