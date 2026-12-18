@@ -13,7 +13,7 @@ For an external broker, choose an AMQP 1.0 listener and a virtual host. ILM uses
 | Resource | Configuration |
 |---|---|
 | Platform exchange | Durable `ilm` exchange of type `direct`, with auto-delete disabled. |
-| Platform queues | Create the durable queues in the [platform destinations table](overview.md#platform-destinations), with auto-delete disabled. Bind each queue to `ilm` with the exact routing key in the table. Include the three time-quality destinations when you enable time-quality messaging. |
+| Platform queues | Create durable queues for all [required Core destinations](overview.md#required-core-destinations), with auto-delete disabled. Bind each queue to `ilm` with the listed routing key. Include the [three time-quality destinations](overview.md#optional-time-quality-destinations) when you enable time-quality messaging. |
 | Proxy exchange and shared queue | When you use the [proxy](overview.md#proxy-messaging), create a durable `ilm-proxy` exchange of type `topic` and a durable `core` queue, with auto-delete disabled on both. The provisioner binds `core` to `ilm-proxy` with `proxymessage.<proxyId>` when each proxy registers. It also creates the separate queues and bindings for each Core instance and proxy. A custom provisioner needs to create equivalent resources. |
 
 Set `x-max-length: 1` and `x-overflow: drop-head` on `time-quality.config` and `time-quality.config-request` so each retains only its latest message. `time-quality.results` keeps its normal queue policy.
@@ -140,9 +140,9 @@ The bundled and Operator-managed 2.21 topologies use durable quorum queues and s
 rabbitmqctl list_queues --vhost / name type members
 ```
 
-For an external HA broker, use a stable cluster endpoint and durable quorum queues with three healthy members. Set quorum as the virtual host’s default when your provisioner relies on it and check the membership of its queues as well. Choose a [delivery limit](https://www.rabbitmq.com/docs/quorum-queues#poison-message-handling) that fits your retry and retention policy. ILM’s 2.21 bundled and managed definitions set `x-delivery-limit: -1` on the 11 platform queues and the shared proxy queue `core`. Runtime queues retain provisioner arguments such as `x-expires` and use the broker’s delivery-limit default or policy. Existing external classic queues continue to work. Follow the [external RabbitMQ migration guide](https://github.com/OmniTrustILM/operator/blob/d9434b2a994a9891a279acd5876434c1c7bdcd82/docs/site/upgrading.md#external-rabbitmq-convert-to-quorum-queues) if you choose to convert them.
+For an external HA broker, use a stable cluster endpoint and durable quorum queues with three healthy members. Set quorum as the virtual host’s default when your provisioner relies on it and check the membership of its queues as well. Choose a [delivery limit](https://www.rabbitmq.com/docs/quorum-queues#poison-message-handling) that fits your retry and retention policy. ILM’s 2.21 bundled and managed definitions set `x-delivery-limit: -1` on the 11 platform queues and the shared proxy queue `core`. Runtime queues retain provisioner arguments such as `x-expires` and use the broker’s delivery-limit default or policy. Existing external classic queues continue to work. If you choose to convert them, use the external RabbitMQ procedure in the [Operator upgrade guide](../deployment-operator/upgrading.md) for the corresponding 2.21 release.
 
-When upgrading an existing bundled or managed broker to 2.21, use the matching upgrade procedure before changing queue types. See the [Helm quorum queue upgrade](https://github.com/OmniTrustILM/helm-charts/blob/17d42bf5a93fd8db678faf8ff672a14e5a7801bf/charts/ilm/docs/upgrading.md#bundled-rabbitmq) or the [Operator quorum queue upgrade](https://github.com/OmniTrustILM/operator/blob/d9434b2a994a9891a279acd5876434c1c7bdcd82/docs/site/upgrading.md#worked-example-2200-to-2210-quorum-queues).
+When upgrading an existing bundled or managed broker to 2.21, follow the quorum queue migration procedure for the corresponding Helm chart or Operator release before changing queue types. See the [Helm upgrade guide](../deployment-helm/upgrading.md) or [Operator upgrade guide](../deployment-operator/upgrading.md).
 
 Broker quorum and client recovery are separate. Use the broker service or cluster endpoint for ILM connections. After a broker node restarts, check queue membership and confirm that the scheduler publishes and Core consumes messages before restarting another member.
 
@@ -151,5 +151,5 @@ Broker quorum and client recovery are separate. Use the broker service or cluste
 | Symptom | Check |
 |---|---|
 | ILM cannot connect to the broker | The AMQP listener, endpoint, virtual host, and broker credentials. For the Operator-managed broker, check the Platform's `MessagingReady` condition. |
-| Messages are published but Core does not receive them | The platform exchange and the exact queue bindings in the [destinations table](overview.md#platform-destinations). |
+| Messages are published but Core does not receive them | The platform exchange and the exact queue bindings listed in [Platform destinations](overview.md#platform-destinations). |
 | A queue becomes unavailable when a broker node stops | The queue type, member count, and whether a majority of its members are online. |

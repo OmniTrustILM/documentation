@@ -13,7 +13,7 @@ This page describes how to choose an authentication method, grant the identity a
 ## Set up the namespace and topics
 
 1. Create a Standard or Premium namespace. ILM connects to `amqps://<namespace>.servicebus.windows.net:5671` using TLS.
-2. Create the platform topic `ilm` and the durable subscriptions in the [platform destinations table](overview.md#platform-destinations). Include the time-quality subscriptions when you enable that integration. Disable message sessions and keep the fixed subscriptions in place when idle. See [Azure Service Bus message sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions).
+2. Create the platform topic `ilm` and the durable subscriptions for the [required Core destinations](overview.md#required-core-destinations). Include the [time-quality subscriptions](overview.md#optional-time-quality-destinations) when you enable that integration. Disable message sessions and keep the fixed subscriptions in place when idle. See [Azure Service Bus message sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions).
 3. Add a SQL filter rule on `sys.Label` to each subscription and delete its match-all `$Default` rule. Each subscription then receives only the messages intended for it. See [Azure Service Bus topic filters](https://learn.microsoft.com/azure/service-bus-messaging/topic-filters).
 
 For example, in the Azure portal, open the namespace and go to **Entities → Topics**. Create or select `ilm`, add a subscription named `core.events`, then open the subscription’s **Filters** and set this SQL filter:
@@ -48,7 +48,7 @@ Set `BROKER_AZURE_CREDENTIAL_TYPE` to one of the values below to select a creden
 - **Workload identity (`workload-identity`)**. On AKS, the workload identity webhook supplies the tenant ID, client ID, and federated token file. Follow [Set up AKS workload identity](#set-up-aks-workload-identity). On Core and the scheduler, `BROKER_AZURE_TENANT_ID` and `BROKER_AZURE_CLIENT_ID` can override the injected IDs.
 - **Managed identity (`managed-identity`)**. Use the Azure host's managed identity. Set `BROKER_AZURE_CLIENT_ID` to select a user-assigned managed identity. On an AKS pod configured for workload identity, select `workload-identity` to use the pod's federated identity.
 
-Workload identity and managed identity require Core 2.21.0 or later and a scheduler image with [support for those credential types](https://github.com/OmniTrustILM/scheduler/pull/145). Scheduler 1.2.0 supports client-secret authentication. Configure the [time-quality monitor sidecar](#time-quality-monitor-sidecar) separately if you use it.
+Workload identity and managed identity require Core 2.21.0 or later and a scheduler image that supports those credential types. Use client-secret authentication with scheduler 1.2.0. Configure the [time-quality monitor sidecar](#time-quality-monitor-sidecar) separately if you use it.
 
 ## Grant access to the topics
 
@@ -241,11 +241,9 @@ spec:
             envVar: BROKER_AZURE_CLIENT_SECRET
 ```
 
-The operator's sample [`platform_servicebus_entra_id.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/platform_servicebus_entra_id.yaml) shows the complete client secret shape.
-
 ## Time-quality monitor sidecar
 
-The time-quality monitor sidecar in Core's pod also connects to the namespace. To deploy it with Helm, enable `global.messaging.timeQuality.enabled` and `timeQualityMonitor.enabled`. With the operator, enable `spec.messaging.timeQuality.enabled` and `spec.core.timeQualityMonitor.enabled`. With SAS, it uses a shared access policy of its own. With `entraId`, it uses Entra ID and reads the same `BROKER_AZURE_*` variables as Core, but neither Core's environment settings nor those for every component reach it, so give it its own:
+The time-quality monitor sidecar in Core's pod also connects to the namespace. Enable both Core time-quality messaging and the sidecar using the [time-quality settings](overview.md#optional-time-quality-destinations). With SAS, it uses a shared access policy of its own. With `entraId`, it uses Entra ID and reads the same `BROKER_AZURE_*` variables as Core, but neither Core's environment settings nor those for every component reach it, so give it its own:
 
 - **Workload identity:** Set `BROKER_AZURE_CREDENTIAL_TYPE` to `workload-identity` when Core’s pod is configured for workload identity. Core and the sidecar share the same federated identity and topic roles when both select this type.
 - **Client secret:** the three client secret variables, with the client secret taken from a Kubernetes Secret.
@@ -261,7 +259,7 @@ After an outage, check that the scheduler publishes again and Core drains the re
 
 ## Connection and token expiry
 
-Service Bus closes the connection when the Entra ID token expires. Core and the scheduler reconnect through failover and obtain a token. Core 2.21.0 and scheduler builds with [automatic failover support](https://github.com/OmniTrustILM/scheduler/pull/143) handle this with the plain `amqps://` URL supplied by the Helm chart or Operator.
+Service Bus closes the connection when the Entra ID token expires. Core and the scheduler reconnect through failover and obtain a token. Core 2.21.0 and scheduler versions that support automatic failover handle this with the plain `amqps://` URL supplied by the Helm chart or Operator.
 
 For Entra client-secret authentication with Core earlier than 2.21.0 or scheduler 1.2.0, use an explicit failover URL:
 
