@@ -17,26 +17,19 @@ The `Notification Profile` represents configuration how notifications are handle
 | Name                  | The distinctive label assigned to the `Notification Profile`                                                                                                                                 |
 | UUID                  | The universally unique identifier uniquely representing the `Notification Profile`                                                                                                           |
 | Description           | A concise yet informative explanation detailing the purpose and characteristics of the `Notification Profile`                                                                                |
-| Recipient type        | Which [notification recipient](../architecture/notifications.md#notification-recipients) type should be used                                                                                 |
+| Recipient type        | Which [notification recipient](../architecture/notifications.md#notification-recipients) type should be used. For **Default**, the recipients of each event are listed in [Default recipients](../architecture/notifications.md#default-recipients) |
 | Recipients            | List of specific recipients of chosen type. Applicable with user, groups and roles                                                                                                           |
 | Notification instance | Defines which notification provider and instance should be used. It represents notification channel                                                                                          |
 | Internal notification | Indicates if internal notification should be executed or not                                                                                                                                 |
-| Frequency             | Used when notifying in context of monitoring events. It specifies interval between consecutive notifications and controls how often to repeat notification from the time when it was created |
-| Repetitions           | Used when notifying in context of monitoring events. It specifies maximum number of notification repetitions                                                                                 |
+| Frequency             | Minimum interval between notifications for a monitoring event, measured from the event that triggered the previous notification. |
+| Repetitions           | Maximum number of notifications for a monitoring event, including the first. |
 | Event data            | Categories of data about the event's object to include in external notifications. All disabled by default. See [Event data](#event-data)                                                    |
 
 :::note
 `Notification Profile` is versioned to ensure that already pending notifications are not influenced by configuration changes. The description and the [event data](#event-data) categories belong to the profile rather than to a version: changing them creates no new version and applies at once, also to pending notifications.
 :::
 
-In case of notifying in context of monitoring events, notification system controls how often and how many notifications are sent to prevent spamming user with notifications carrying the same information.
-Frequency and maximum repetitions are checked per notification profile, object and event that defines notification event.
-
-What a profile that sets neither frequency nor repetitions does depends on the **single notification without reminders** property of the event, shown in the [supported events](workflow/event.md#supported-events).
-
-:::note[Example of monitoring event]
-When certificate expiring event is raised for certificate X, notification system will mark the time of lst notification of the event for certificate X through notification profile X and increment notification counter.
-:::
+The platform tracks **Frequency** and **Repetitions** separately for each notification profile, object, and [monitoring event](workflow/event.md#supported-events). Leave both fields empty to send one notification attempt per period of non-compliance for **Certificate not compliant**. For **Certificate expiring** and **Certificate renewal due**, a profile with both fields empty can send a notification each time a matching trigger runs.
 
 ## Send notifications on events
 
@@ -48,6 +41,18 @@ A notification profile is used only when an event trigger sends it. To send noti
 4. Associate the trigger with the event: in the [platform events settings](../../settings/events.md) for every object of the event, or on an RA profile, a group or a discovery for its objects only. The [supported events](workflow/event.md#supported-events) list which objects can carry triggers for each event.
 
 The [Event Viewer](workflow/event-viewer.md) shows each trigger evaluation and any notification that failed to send. A notification held back by the frequency or repetitions of the profile still shows as sent.
+
+## Reminders for non-compliant certificates
+
+Follow [Send notifications on events](#send-notifications-on-events) and attach the trigger to [Certificate not compliant](workflow/event.md#certificate-not-compliant-event). In the notification profile, set **Frequency**, **Repetitions**, or both. For internal delivery, enable **Send internal notifications** and choose a recipient type that supports it, such as **Owner** or **Group**. For external delivery, **Default** resolves to the [certificate owner and groups](../architecture/notifications.md#default-recipients).
+
+For example, set **Frequency** to `1d` and **Repetitions** to `3` for one initial attempt and up to two reminders at least one day apart. Failed delivery attempts also count toward the limit. The hourly check can raise a reminder once the interval has elapsed.
+
+### Existing profiles and upgrades
+
+Review any profile already used for **Certificate not compliant** before upgrading to 2.21.0. A trigger using a profile with **Frequency** or **Repetitions** set can start sending reminders after upgrade. Certificates that are already **Not compliant** become eligible for reminders after their next transition to that status.
+
+If you edit a profile during a period of non-compliance, existing reminders keep the frequency and repetition limit from the first notification attempt. The updated settings apply when the certificate next becomes non-compliant.
 
 ## Event data
 

@@ -1,0 +1,153 @@
+{
+  "apiVersion": "catalog.otilm.com/v1",
+  "kind": "CatalogIndex",
+  "catalog": "example-catalog",
+  "visibility": "public",
+  "serial": 1,
+  "keys": [
+    {
+      "id": "catalog-2026",
+      "path": "keys/catalog-2026.pub",
+      "sha256": "305e6d50eeea57142f4fed0b423f3fbd88c1869a88d014009ef101cb1ba4165b",
+      "validFrom": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "publishers": [
+    {
+      "publisher": "example",
+      "path": "publishers/example.yaml",
+      "sha256": "4e830dead402f431abdcde1fd7a5d61e2ab3a9ae5d9eb265aa885a2524894c53"
+    }
+  ],
+  "products": [
+    {
+      "publisher": "example",
+      "id": "example-authority-connector",
+      "name": "Example Authority Connector",
+      "support": "official",
+      "lifecycle": "active",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-authority-connector/releases/1.0.0.yaml",
+          "sha256": "7024b7ca061d4ca43decfc5d1f1fe447bc93efcec7f0931f8421121de44d0d89"
+        },
+        {
+          "version": "1.1.0",
+          "path": "products/example/example-authority-connector/releases/1.1.0.yaml",
+          "sha256": "df28307b70ca49d7ed38cbfd71da568ee38491692a66214a090160ee00a1398d"
+        },
+        {
+          "version": "1.2.0",
+          "path": "products/example/example-authority-connector/releases/1.2.0.yaml",
+          "sha256": "b26e6a3d07315bcf75600c4576f9a0bbe7421fae068f323eeeb90e887d951ccc"
+        }
+      ],
+      "advisories": [
+        {
+          "number": 1,
+          "revision": 1,
+          "path": "products/example/example-authority-connector/advisories/1.yaml",
+          "sha256": "119c975fd63ea33711ca6e1075ff43ad423dea46a8e71031e6ef7391b871e9ca"
+        },
+        {
+          "number": 2,
+          "revision": 1,
+          "path": "products/example/example-authority-connector/advisories/2.yaml",
+          "sha256": "767381180ae8aa52ccaac09f8deee7e8fc711eae534c435b29a412520533314a"
+        },
+        {
+          "number": 3,
+          "revision": 1,
+          "path": "products/example/example-authority-connector/advisories/3.yaml",
+          "sha256": "a169249e1bbc44ab494b5a5df162e1ed0878ca93eab2cb69e112e735b805ce30"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-discovery-connector",
+      "name": "Example Discovery Connector",
+      "support": "official",
+      "lifecycle": "active",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-discovery-connector/releases/1.0.0.yaml",
+          "sha256": "b29aa45bfe734f7095503621b16816f5309a7780ab2ac8d9f33bf61ac07c0ed3"
+        },
+        {
+          "version": "1.1.0-rc.1",
+          "path": "products/example/example-discovery-connector/releases/1.1.0-rc.1.yaml",
+          "sha256": "59c8d2711dcbde6278ecf70db06d94280df377dd259e24933cb530d0b157d6c0"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-dual-connector",
+      "name": "Example Dual Connector",
+      "support": "official",
+      "lifecycle": "preview",
+      "releases": [
+        {
+          "version": "0.9.0",
+          "path": "products/example/example-dual-connector/releases/0.9.0.yaml",
+          "sha256": "d583509f7628bfa81d2a7db6304d735073b47dbb00aedf23642244ca375d50d5"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-external-connector",
+      "name": "Example External Connector",
+      "support": "official",
+      "lifecycle": "active",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-external-connector/releases/1.0.0.yaml",
+          "sha256": "f94b881b796f85bbb4ad51197bf6618ececc0fb2b81c434cb5faa539ed30de2b"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-legacy-connector",
+      "name": "Example Legacy Connector",
+      "support": "official",
+      "lifecycle": "deprecated",
+      "replacedBy": "example-authority-connector",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-legacy-connector/releases/1.0.0.yaml",
+          "sha256": "c66f9da339b0a09f2898d8399129688fc0751f3f9650c98b6aee157d27b1b1cb"
+        }
+      ],
+      "advisories": [
+        {
+          "number": 1,
+          "revision": 1,
+          "path": "products/example/example-legacy-connector/advisories/1.yaml",
+          "sha256": "bf74d139c33c40f25c6c12b9f2a0eb141c9d8cc2623c9b8c5727ade03149d82a"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-retired-connector",
+      "name": "Example Retired Connector",
+      "support": "official",
+      "lifecycle": "retired",
+      "tombstone": true,
+      "releases": [
+        {
+          "version": "0.9.0",
+          "path": "products/example/example-retired-connector/releases/0.9.0.yaml",
+          "sha256": "e8a1de34d589e4049c56bf1a6e9a9a9eb0e957fb83c727b59095f0f8c5b34ece"
+        }
+      ]
+    }
+  ]
+}
