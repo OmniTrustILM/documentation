@@ -42,7 +42,7 @@ Create all eight destinations on an external broker before you start Core. Core 
 | `core.notifications` | `notification` | Delivers internal notifications and sends notifications through configured external channels. |
 | `core.scheduler` | `scheduler` | Executes jobs sent by the scheduler. See [Scheduler](../../../concept-design/architecture/scheduler.md#task-execution-mechanism). |
 | `core.validation` | `validation` | Validates selected certificates, including recently discovered certificates and certificates associated with a location. |
-| `provider.status-poll` | `provider.status-poll` | Checks the certificate authority for the status of pending issuance, renewal, and revocation requests. See [Asynchronous operations](../../../concept-design/core-components/certificate.md#asynchronous-operations). |
+| `provider.status-poll` | `provider.status-poll` | Checks the certificate authority for the status of pending issuance, renewal, and revocation requests. See [Asynchronous operations](../../../concept-design/core-components/certificate/certificate.md#asynchronous-operations). |
 | `provider.discovery-work` | `provider.discovery-work` | Checks the progress of a Discovery v2 run, fetches result batches, and processes discovered items. See [Discovery Provider v1 and v2](../../../concept-design/modules/discovery.md#discovery-provider-v1-and-v2). |
 
 ### Optional time-quality destinations

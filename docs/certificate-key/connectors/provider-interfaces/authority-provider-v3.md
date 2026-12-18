@@ -12,7 +12,7 @@ Authority Provider v3 is the current interface between the `Core` and a certific
 - **Capability-driven.** Optional behavior (pre-registration, status polling, structured requests, identity override, renewal information) is advertised per connector and enforced by the platform.
 - **Synchronous or asynchronous.** Any operation may complete immediately or be accepted for later completion, which the platform polls to a terminal state.
 
-The v3 certificate states and transitions (`Pending Registration`, `Registered`, the async `Pending Issue` / `Pending Revoke` states, and their restore paths) are documented on the [Certificate state](../../concept-design/core-components/certificate.md#certificate-state) page; this page describes the connector interface itself and does not repeat the state diagram.
+The v3 certificate states and transitions (`Pending Registration`, `Registered`, the async `Pending Issue` / `Pending Revoke` states, and their restore paths) are documented on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state) page; this page describes the connector interface itself and does not repeat the state diagram.
 
 ## Relationship to Legacy and v2
 
@@ -36,6 +36,7 @@ v3 has **no authority-instance lifecycle**. There is no create, read, update, or
 - `checkAuthorityConnection` — validate the supplied authority attributes by reaching the CA (a `204` means reachable).
 - `listRaProfileAttributes` — the RA-profile attribute schema, given authority context.
 - `getCrl`, `getCaCertificates` — fetch a CRL (full or delta) and the CA chain.
+- `listCertificateTypes` — optionally report the [certificate types](#certificate-types) the authority issues.
 
 Because nothing is stored connector-side, **every** certificate request carries the full context the connector needs to reconstruct the upstream-CA session: two attribute lists, `authorityAttributes` and `raProfileAttributes`. The platform assembles them from the authority and RA-profile configuration on each call (dereferencing any secret or credential references as the system identity) and the connector rebuilds its CA session per request. There is no session or instance handle to keep in sync.
 
@@ -45,7 +46,7 @@ Optional v3 behavior is gated by capabilities a connector advertises in its inte
 
 | Capability | Code | What it enables |
 |------------|------|-----------------|
-| Certificate registration | `certificateRegistration` | Pre-register an identity with the CA before a CSR exists (the `/register` endpoints). |
+| Certificate registration | `certificateRegistration` | Pre-register an identity with the CA before a certificate request exists (the `/register` endpoints). |
 | Certificate status polling | `certificateStatusPolling` | The connector can be polled for asynchronous completion. Without it, the platform will not poll even if the connector accepts an operation with `202`. |
 | Structured certificate request | `certificateRequestStructured` | The connector accepts the structured request-content model on register / issue / renew. |
 | Certificate identity override | `certificateIdentityOverride` | The connector applies a platform-supplied identity to a forwarded CSR (e.g. an End Entity override) instead of stripping and re-signing it. |
@@ -61,13 +62,13 @@ All v3 certificate operations are `POST` requests under `/v3/authorityProvider/c
 |-----------|------|---------|
 | List request attributes | `/request/attributes` | Optional. Schema of the certificate request identity (subject, SANs, extensions). |
 | List issue attributes | `/issue/attributes` | Dynamic attribute schema for issuance. |
-| Issue | `/issue` | Issue a certificate from a CSR. |
+| Issue | `/issue` | Issue a certificate from a certificate request. |
 | List renew attributes | `/renew/attributes` | Optional. Dynamic attribute schema for renewal and rekey. |
 | Renew / rekey | `/renew` | Renew or rekey. Status and cancel reuse the `issue` endpoints. |
 | List revoke attributes | `/revoke/attributes` | Dynamic attribute schema for revocation. |
 | Revoke | `/revoke` | Revoke a certificate. |
 | List register attributes | `/register/attributes` | Dynamic attribute schema for registration. |
-| Register | `/register` | Pre-register an identity (no CSR). |
+| Register | `/register` | Pre-register an identity (no request). |
 | List identify attributes | `/identify/attributes` | Optional. Dynamic attribute schema for identifying a certificate. |
 | Identify | `/identify` | Identify an uploaded certificate at the CA. |
 | Status | `/issue/status`, `/revoke/status`, `/register/status` | Poll a parked operation. |
@@ -77,6 +78,24 @@ All v3 certificate operations are `POST` requests under `/v3/authorityProvider/c
 Renew and rekey do not have their own status or cancel endpoints — they reuse the `issue` ones.
 
 Unlike v2, v3 has **no connector-side attribute validation** round-trip. The platform validates request attributes structurally against the schema returned by the `…/attributes` endpoints; the connector is not asked to re-validate.
+
+### Certificate types
+
+Implement `listCertificateTypes` to report which types an authority can issue. The optional operation has no feature flag. It receives `POST /v3/authorityProvider/authorities/certificateTypes` with `authorityAttributes` and, for an RA Profile lookup, `raProfileAttributes`.
+
+Return each supported type once. Include X.509 only if the authority can issue it in that context. This example advertises X.509 only:
+
+```json
+[
+  { "certificateType": "X.509" }
+]
+```
+
+- A valid non-empty response defines the available types. Core ignores unrecognized codes when the list also contains a recognized type. It rejects duplicates, entries without a type and lists that contain only unrecognized codes.
+- Core assumes X.509 only when the response is empty, the status is `404` with no body, no error code or `RESOURCE_NOT_FOUND`, the status is `501`, or the problem code is `OPERATION_NOT_SUPPORTED`. Other authentication, transport and connector errors fail the lookup.
+- Core rejects a request for a type the authority does not offer. The request delivered to the connector identifies its format, for example `pkcs10` or `crmf` for X.509.
+
+See [Certificate type](../../concept-design/core-components/certificate/certificate.md#certificate-type) for the operator and client guidance.
 
 ### Optional attribute schemas
 
@@ -99,7 +118,7 @@ A v3 connector may complete an operation immediately or accept it for later comp
 
 When a connector accepts an operation asynchronously, it returns a connector-owned **`meta`** tracking handle in the body. `meta` is a single opaque bag — the platform never interprets it; it stores it against the certificate and replays it verbatim on every subsequent status, cancel, or register-bound issue call. The connector decides what to put in it (an order ID, a transaction reference, multi-field state).
 
-The platform then resolves the operation by **polling** the matching `…/status` endpoint, provided the authority advertises `certificateStatusPolling`. If it does not, the platform does not poll and the operation is completed out-of-band. (The pending certificate states the platform tracks meanwhile are described on the [Certificate state](../../concept-design/core-components/certificate.md#certificate-state) page.)
+The platform then resolves the operation by **polling** the matching `…/status` endpoint, provided the authority advertises `certificateStatusPolling`. If it does not, the platform does not poll and the operation is completed out-of-band. (The pending certificate states the platform tracks meanwhile are described on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state) page.)
 
 ### Polling
 
@@ -125,7 +144,7 @@ The status response reports one of `inProgress`, `completed`, or `failed`. For a
 ```plantuml
 @startuml
 autonumber
-Core -> Connector : POST /v3/authorityProvider/certificates/issue\n(authorityAttributes, raProfileAttributes, CSR)
+Core -> Connector : POST /v3/authorityProvider/certificates/issue\n(authorityAttributes, raProfileAttributes, request)
 Connector -> CA : Submit issue request
 alt Synchronous
   CA --> Connector : Certificate
@@ -149,17 +168,17 @@ The connector reports the outcome; the platform decides the resulting certificat
 
 ## Certificate registration (pre-registration)
 
-When an authority advertises `certificateRegistration`, the connector supports **pre-registration** — registering an identity with the CA before any CSR exists. The connector exposes two endpoints for it:
+When an authority advertises `certificateRegistration`, the connector can pre-register an X.509 identity with the CA before the client submits a certificate request. The connector exposes two endpoints:
 
 - `/register/attributes` — the attribute schema for registration.
-- `/register` — register an identity. The request carries the registration identity (the subject and, when `certificateRequestStructured` is advertised, the structured request content) but **no CSR**. Like issue, it completes synchronously (`200`) or asynchronously (`202` with a `meta` handle, resolved through `/register/status` and `/register/cancel`).
+- `/register` — register an identity. The request carries the registration identity (the subject and, when `certificateRequestStructured` is advertised, the structured request content) but **no certificate request**. Like issue, it completes synchronously (`200`) or asynchronously (`202` with a `meta` handle, resolved through `/register/status` and `/register/cancel`).
 
-Registration returns no certificate — it establishes the identity at the CA. When the certificate is later issued, the connector receives an ordinary `/issue` call that **replays the registration's `meta` handle**, so it can link the issuance to the earlier registration. Accepting that replayed handle is the connector's only obligation at completion; how the platform drives completion (attaching the CSR, verifying any challenge) is on the [Certificate state](../../concept-design/core-components/certificate.md#registration-lifecycle) page.
+Registration returns no certificate — it establishes the identity at the CA. When the certificate is later issued, the connector receives an ordinary `/issue` call that **replays the registration's `meta` handle**, so it can link the issuance to the earlier registration. Accepting that replayed handle is the connector's only obligation at completion; how the platform drives completion (submitting the certificate request and verifying any challenge) is on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle) page.
 
 ```plantuml
 @startuml
 autonumber
-Core -> Connector : POST /v3/authorityProvider/certificates/register\n(identity, no CSR)
+Core -> Connector : POST /v3/authorityProvider/certificates/register\n(identity, no request)
 Connector -> CA : Register identity
 alt Synchronous
   CA --> Connector : Registered
@@ -177,7 +196,7 @@ Two aspects of registration are handled entirely by the platform and do not invo
 - **Platform-level pre-registration** — when an authority does not advertise `certificateRegistration`, the platform registers the identity itself, with no `/register` call.
 - **Authorization secret (challenge)** — an operator may protect a registration with a secret that must be presented again to complete the issuance. It is a control between the operator and the platform; no connector request or response carries it.
 
-Both, along with the certificate states through registration and completion, are described on the [Certificate state](../../concept-design/core-components/certificate.md#registration-lifecycle) page.
+Both, along with the certificate states through registration and completion, are described on the [Certificate state](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle) page.
 
 ## Renewal information
 
@@ -244,7 +263,7 @@ The connector answers errors as `application/problem+json`, following [Error Han
 
 | Code | Status | Operations | Answered when |
 |------|--------|------------|---------------|
-| [`CSR_MALFORMED`](/problems/connector/authority/CSR_MALFORMED) | `422` | Issue, renew | The CSR cannot be parsed |
+| [`CSR_MALFORMED`](/problems/connector/authority/CSR_MALFORMED) | `422` | Issue, renew | The request cannot be parsed, as a CSR for an X.509 certificate |
 | [`CSR_SUBJECT_MISMATCH`](/problems/connector/authority/CSR_SUBJECT_MISMATCH) | `422` | Issue against a registration | The subject of the CSR differs from the registered identity |
 | [`REGISTRATION_NOT_FOUND`](/problems/connector/authority/REGISTRATION_NOT_FOUND) | `422` | Any call that replays a registration's `meta` | The CA no longer tracks the registration |
 | [`RENEWAL_SOURCE_NOT_FOUND`](/problems/connector/authority/RENEWAL_SOURCE_NOT_FOUND) | `404` | Renew | The CA has no record of the certificate being renewed |
@@ -255,7 +274,7 @@ The connector answers errors as `application/problem+json`, following [Error Han
 
 A v3 connector reconstructs the CA session from `authorityAttributes` + `raProfileAttributes` on every call. The **base contract** it must implement is the attribute-list endpoints (`/issue/attributes`, `/revoke/attributes`), `issue`, `renew`, `revoke`, `identify`, and the authority-level `listAuthorityAttributes`, `checkAuthorityConnection`, `listRaProfileAttributes`, `getCrl`, `getCaCertificates`.
 
-**Optional by endpoint** — `/request/attributes`, `/renew/attributes` and `/identify/attributes`; see [Optional attribute schemas](#optional-attribute-schemas).
+**Optional by endpoint** — see [Optional attribute schemas](#optional-attribute-schemas) for `/request/attributes`, `/renew/attributes` and `/identify/attributes`, and [Certificate types](#certificate-types) for `listCertificateTypes`.
 
 **Optional, capability-advertised** behavior (only used when the corresponding flag is advertised):
 

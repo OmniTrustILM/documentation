@@ -10,6 +10,10 @@ Request attributes build on the platform attribute engine — see the [attribute
 
 ## Why request attributes
 
+:::note[Certificate types]
+Request attributes that map subject components, SAN entries and extensions describe an `X.509` request, and an `RA Profile` configures them for `X.509` only.
+:::
+
 Certificate requests are technical. They speak in subject components, SAN entries, and extension OIDs. Request attributes let you offer a friendly, policy-controlled request form instead — the requester fills in "Server FQDN" rather than composing a Common Name, and the platform places the value where it belongs.
 
 The same definitions apply everywhere. They work the same whether the platform builds the request, a client supplies its own CSR, or the certificate is pre-registered before any key exists.

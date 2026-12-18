@@ -19,7 +19,7 @@ Certificate dashboard offers the following visualizations:
 | `Certificate` By Status       | Distribution of certificates by validation status.                 |
 | `Certificate` By `Group`      | Distribution of certificates Group.                                |
 | `Certificate` By `RA Profile` | Distribution of certificates by RA Profile.                        |
-| `Certificate` Types           | Distribution of certificates by the certificate type (i.e. X.509). |
+| `Certificate` Types           | Distribution of certificates by the certificate type (for example `X.509`). |
 | `Certificate` Expiry In Days  | Distribution of certificates by expiration days.                   |
 | Key Size                      | Distribution of the certificates by its public key size.           |
 | Constraints                   | Distribution of certificates by constraint attribute.              |

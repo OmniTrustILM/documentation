@@ -35,7 +35,7 @@ SCEP and CMP profiles have a **Challenge Source** that decides how a client is a
 
 EST profiles have no Challenge Source; they complete registrations with the Certificate Registration authentication policy.
 
-How a request is matched to a registration is described on the [SCEP Profile](scep/scep-profile.md#challenge-source), [CMP Profile](cmp/cmp-profile.md#challenge-source) and [EST Profile](est/est-profile.md#certificate-registration-certificateregistration) pages. A request that does not match, or whose challenge is wrong, is refused with a generic error that does not say which check failed. The reason is in the platform log and, when a registration was identified, in the event history of its certificate. A wrong challenge counts as a failed attempt toward [locking the registration](../concept-design/core-components/certificate.md#authorization-secret-challenge).
+How a request is matched to a registration is described on the [SCEP Profile](scep/scep-profile.md#challenge-source), [CMP Profile](cmp/cmp-profile.md#challenge-source) and [EST Profile](est/est-profile.md#certificate-registration-certificateregistration) pages. A request that does not match, or whose challenge is wrong, is refused with a generic error that does not say which check failed. The reason is in the platform log and, when a registration was identified, in the event history of its certificate. A wrong challenge counts as a failed attempt toward [locking the registration](../concept-design/core-components/certificate/certificate.md#authorization-secret-challenge).
 
 ## Request attribute validation
 

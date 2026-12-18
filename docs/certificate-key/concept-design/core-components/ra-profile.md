@@ -98,6 +98,8 @@ The set the profile actually uses is the **resolved set**. The profile's **merge
 
 ## External CSR validation
 
+Request-attribute validation applies to [X.509 certificate requests](./certificate/certificate.md#certificate-type).
+
 When a client supplies its own CSR (an external CSR), the `RA Profile` validates it against the resolved request-attribute set. The legacy client issue operation of the [legacy authority provider](../../connectors/provider-interfaces/authority-provider-legacy.md) is the exception: it passes the CSR to the connector unchecked, whichever mode is set. Two modes exist:
 
 - **Strict** — non-compliant external CSRs are rejected.

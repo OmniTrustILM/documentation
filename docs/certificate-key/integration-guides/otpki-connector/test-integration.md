@@ -46,7 +46,7 @@ The chain comes from OTPKI for that certification authority, and confirms that t
 
 Register a certificate for a subject that has no certificate request yet.
 
-Registration creates a placeholder in the platform and the matching end entity in OTPKI, without issuing anything. The placeholder reaches the `Registered` state, and is completed later through the normal issuance path against that same end entity. See [Registration lifecycle](../../concept-design/core-components/certificate.md#registration-lifecycle).
+Registration creates a placeholder in the platform and the matching end entity in OTPKI, without issuing anything. The placeholder reaches the `Registered` state, and is completed later through the normal issuance path against that same end entity. See [Registration lifecycle](../../concept-design/core-components/certificate/certificate.md#registration-lifecycle).
 
 ## 8. Existing certificates
 

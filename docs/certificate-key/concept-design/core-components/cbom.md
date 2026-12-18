@@ -166,5 +166,5 @@ core --> user: CBOM detail
 - [CycloneDX v1.7 specification](https://cyclonedx.org/docs/1.7/json/)
 - [Cryptographic Asset Inventory](../modules/cryptographic-asset-inventory.md)
 - [Post-Quantum Readiness](../architecture/post-quantum-readiness.md)
-- [Certificate](certificate.md)
+- [Certificate](certificate/certificate.md)
 - [Key](key.md)
