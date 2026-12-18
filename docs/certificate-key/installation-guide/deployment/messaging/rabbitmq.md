@@ -27,6 +27,17 @@ rabbitmqadmin --vhost / exchanges bind --source ilm --destination-type queue \
   --destination core.events --routing-key event
 ```
 
+For time-quality messaging, declare and bind `time-quality.config` with the latest-message arguments:
+
+```bash
+rabbitmqadmin --vhost / queues declare --name time-quality.config --type quorum --durable true \
+  --arguments '{"x-max-length":1,"x-overflow":"drop-head"}'
+rabbitmqadmin --vhost / exchanges bind --source ilm --destination-type queue \
+  --destination time-quality.config --routing-key time-quality.config
+```
+
+Use the same queue arguments for `time-quality.config-request` and bind it with the routing key in the table.
+
 ## Grant broker access
 
 Grant ILM accounts permissions on their virtual host and the resources they use. Use separate credentials where your deployment supports them.
@@ -36,7 +47,7 @@ Grant ILM accounts permissions on their virtual host and the resources they use.
 | Core | Publish to `ilm` and consume the Core queues. With the proxy enabled, also publish to `ilm-proxy` and consume `core` and Core's per-instance queue. |
 | Scheduler | Publish to `ilm`. |
 | Time-quality monitor | Publish to `ilm` and consume `time-quality.config`. |
-| Provisioning service | With the proxy enabled, create and bind the proxy and per-instance queues. |
+| Provisioning service | With the proxy enabled, create and bind the proxy and per-instance queues, and bind the shared `core` queue to `ilm-proxy`. |
 
 For external broker accounts, see [RabbitMQ access control](https://www.rabbitmq.com/docs/access-control). The bundled Helm broker and the Operator-managed topology configure their own broker permissions.
 

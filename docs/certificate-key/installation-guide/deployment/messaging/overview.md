@@ -21,7 +21,7 @@ To set up an external broker:
 
 1. Prepare the RabbitMQ broker and virtual host or the Azure Service Bus namespace. Create the broker credentials or Entra identity ILM will use.
 2. Create the platform exchange or topic and the [platform destinations](#platform-destinations). Follow the [RabbitMQ](rabbitmq.md#set-up-the-broker-and-queues) or [Azure Service Bus](azure-service-bus.md#set-up-the-namespace-and-topics) example to apply the right bindings or filters, and grant the workloads access.
-3. If you use time-quality messaging or the proxy, create their fixed destinations and grant access. For the proxy, also configure the provisioning service before enrolling proxies.
+3. If you use time-quality messaging or the proxy, create their fixed destinations and grant access before starting Core. For the proxy, create the shared exchange and queue in RabbitMQ or the shared topic and subscription in Azure Service Bus. Configure the provisioning service before enrolling proxies.
 4. Configure Core and the scheduler to use the same broker and platform destination. Configure the time-quality monitor separately when it uses its own settings.
 5. Verify scheduler publishing and Core consumption. Check queue or subscription depth after deployment, and inspect Azure dead-letter queues when messages need attention.
 

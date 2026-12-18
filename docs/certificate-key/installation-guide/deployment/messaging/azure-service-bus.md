@@ -14,13 +14,15 @@ This page describes how to choose an authentication method, grant the identity a
 
 1. Create a Standard or Premium namespace. ILM connects to `amqps://<namespace>.servicebus.windows.net:5671` using TLS.
 2. Create the platform topic `ilm` and the durable subscriptions in the [platform destinations table](overview.md#platform-destinations). Include the time-quality subscriptions when you enable that integration. Disable message sessions and keep the fixed subscriptions in place when idle. See [Azure Service Bus message sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions).
-3. Replace each subscription’s match-all `$Default` rule with a SQL filter on `sys.Label`. Remove any remaining match-all `$Default` rule so each subscription gets only its intended messages. See [Azure Service Bus topic filters](https://learn.microsoft.com/azure/service-bus-messaging/topic-filters).
+3. Add a SQL filter rule on `sys.Label` to each subscription and delete its match-all `$Default` rule. Each subscription then receives only the messages intended for it. See [Azure Service Bus topic filters](https://learn.microsoft.com/azure/service-bus-messaging/topic-filters).
 
 For example, in the Azure portal, open the namespace and go to **Entities → Topics**. Create or select `ilm`, add a subscription named `core.events`, then open the subscription’s **Filters** and set this SQL filter:
 
 ```sql
 sys.Label = 'event'
 ```
+
+After saving the SQL rule, delete the match-all `$Default` rule from `core.events`.
 
 See [Create topics and subscriptions in the Azure portal](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-tutorial-topics-subscriptions-portal#create-a-topic-by-using-the-azure-portal) and [Azure Service Bus filter examples](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-filter-examples).
 
@@ -223,7 +225,7 @@ spec:
       - { name: BROKER_AZURE_CREDENTIAL_TYPE, value: workload-identity }
 ```
 
-With a client secret, leave out the service account annotations and pod labels. Set the variables below on `spec.core`, and the same on `spec.scheduler`, with the client secret mapped from a Kubernetes Secret through `secretRefs`:
+For client-secret authentication, omit the workload identity pod labels and service account annotations. Supply the tenant and client IDs and read the secret from a Kubernetes Secret through `secretRefs`. Duplicate the `core` block within `spec` and name the copy `scheduler` so both workloads get the variables and the Secret reference.
 
 ```yaml
 spec:
