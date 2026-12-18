@@ -1,0 +1,48 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-retired-connector
+version: 0.9.0
+source:
+  repository: https://git.example.com/example/example-retired-connector
+  commit: 97cbcc481cc035caa712982bcdad174d9989e237
+  tag: v0.9.0
+  date: "2026-01-15T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-retired-connector
+    name: Example Retired Connector
+    description: Example Retired Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: retired
+  spec:
+    capabilities:
+      v2:
+        interfaces:
+          - { code: notification, version: v1, features: [] }
+    compatibility:
+      platform: "^2.20.0"
+    docs:
+      path: docs/site
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-retired-connector
+        port: 8080
+artifacts:
+  image:
+    ref: registry.example.com/example/example-retired-connector
+    tag: 0.9.0
+    digest: "sha256:9be99e23eb53a368f6f52ca6ac1364e2db805f90c636a6c325a6e7d02f0a82d6"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:f687c39d47c1882f9f8e236d98cf99dc185a7e0d875543d064061b2238990f16" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: 97cbcc481cc035caa712982bcdad174d9989e237
+  path: docs/site
+createdBy: connector-check 1.1.0

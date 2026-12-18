@@ -6,7 +6,7 @@ sidebar_position: 1
 
 Enrollment over Secure Transport (EST) lets devices, network equipment and registration authorities obtain and renew certificates over HTTPS. The client sends a PKCS#10 certification request and receives the issued certificate, without the message-level cryptography that SCEP and CMP add on top of the transport. TLS protects the exchange, and the client authenticates with HTTP Basic credentials or a TLS client certificate.
 
-The platform implements an EST server according to [RFC 7030 - Enrollment over Secure Transport](https://datatracker.ietf.org/doc/html/rfc7030), with the CSR attributes of [RFC 9908](https://datatracker.ietf.org/doc/html/rfc9908) and the base64 rules of [RFC 8951](https://datatracker.ietf.org/doc/html/rfc8951). An [EST Profile](est-profile.md) holds the server settings: the authentication policy, renewal and rekey rules, server-side key generation, and the RA Profile that issues the certificates. EST can also be [activated](enable-est-ra-profile.md) on an [RA Profile](../../concept-design/core-components/ra-profile.md), which then serves EST under its own name.
+The platform implements the operations below from [RFC 7030 - Enrollment over Secure Transport](https://datatracker.ietf.org/doc/html/rfc7030), with the CSR attributes of [RFC 9908](https://datatracker.ietf.org/doc/html/rfc9908) and the base64 rules of [RFC 8951](https://datatracker.ietf.org/doc/html/rfc8951). An [EST Profile](est-profile.md) holds the server settings: the authentication policy, renewal and rekey rules, server-side key generation, and the RA Profile that issues the certificates. EST can also be [activated](enable-est-ra-profile.md) on an [RA Profile](../../concept-design/core-components/ra-profile.md), which then serves EST under its own name.
 
 :::info
 The wire operations are described in the [EST protocol API](/api/protocol-est), the management of EST Profiles in the [EST Profile API](/api/core-est), and their activation on RA Profiles in the [RA Profile API](/api/core-ra-profile).
@@ -14,7 +14,7 @@ The wire operations are described in the [EST protocol API](/api/protocol-est), 
 
 ## Supported operations
 
-Every operation is available without a label and with one label, as described in [URLs and labels](#urls-and-labels). Request and response bodies are base64-encoded DER. Error responses are `text/plain` with a fixed sentence. Only for a request attribute policy violation is it followed by the policy message of the platform, which names the RA Profile and the rejected values of the request.
+Every operation is available without a label and with one label, as described in [URLs and labels](#urls-and-labels). Enrollment requests and certificate payloads use base64-encoded DER. A server key generation response carries two separately encoded parts inside a MIME envelope. Errors use `text/plain`. A request attribute policy error can include the RA Profile and rejected values, so treat error output as potentially sensitive.
 
 | Operation         | Method | Request             | Response                                                                                     | Authentication                           | RFC 7030                                                                 |
 |-------------------|--------|---------------------|----------------------------------------------------------------------------------------------|------------------------------------------|--------------------------------------------------------------------------|
@@ -49,7 +49,7 @@ The request is answered with `404 Not found.` and never falls back to another ro
 - no EST Profile is the system default (for a request without a label);
 - the EST Profile or the RA Profile is disabled;
 - the EST Profile has no default RA Profile (for a request without a label or with the EST Profile name);
-- the authority of the RA Profile has no connector.
+- the RA Profile's authority has no connector.
 
 The reason is logged by the platform only. A label consists of RFC 3986 unreserved characters (letters, digits, `-`, `.`, `_`, `~`) and is neither an operation name nor `.` or `..`, which is why the name of an EST Profile cannot be changed after it is created.
 
@@ -81,7 +81,7 @@ A refused renewal or rekey, or a certificate that is not yet due for renewal, is
 
 `/simpleenroll` and `/simplereenroll` are answered in the same exchange when the authority issues quickly. The platform waits while issuance is under way, up to the **Issue wait** of the EST Profile, 10 seconds by default. When the certificate is still pending after the wait, for example because an approval profile requires an approval, the response is `202 Accepted` with no body and the **Retry-After** of the EST Profile, 30 seconds by default. The client repeats the identical request after that delay. [Response timing](est-profile.md#response-timing) describes how to choose both values.
 
-The platform recognizes a repeated request by the SHA-256 fingerprint of the certification request, together with the EST Profile and the RA Profile of the route. A repeated request does not create another certificate. It is answered from the certificate that the first request created:
+Poll using the same client credentials, route and request body. The platform correlates the authenticated client and certification request with the EST Profile and RA Profile, so a matching retry uses the original enrollment or renewal. The response depends on the certificate's state:
 
 | State of that certificate                                       | Response to the repeated request                                      |
 |-----------------------------------------------------------------|-----------------------------------------------------------------------|
@@ -90,7 +90,9 @@ The platform recognizes a repeated request by the SHA-256 fingerprint of the cer
 | Rejected                                                        | `403 The certificate request was rejected.`                           |
 | Failed, revoked or expired                                      | A new request                                                         |
 
-A request that the same client repeats is answered at once, without the wait; the same request from another client is a new request and gets a certificate of its own. Identical requests from one client that arrive at the same time, on one `Core` instance or on several, create one certificate: one of them submits it, and the others wait for it within the issue wait and are answered from its state, so they receive the same certificate, the same `202`, or the same error, `503` when the certificate could not be issued. Under the Certificate Registration policy, a repeated request is answered from the registration it completed without checking its password again, so a client that missed the answer can still collect its certificate. For such a `/simpleenroll`, a rejected, failed, revoked or expired certificate is answered with `401` instead of the table above. `/serverkeygen` does not answer `202`: every request generates a new key, and a certificate that is not issued in time is answered with `503`.
+Concurrent requests from the same client for the same enrollment are handled together, including across Core replicas. With **Certificate Registration**, retry with the same registration and request to collect its issued certificate. A rejected, failed, revoked or expired certificate on that registration returns `401`.
+
+`/serverkeygen` is synchronous and generates a new key on each accepted request. If issuance times out, the response is `503`. See [Server-side key generation](est-profile.md#server-side-key-generation) before retrying after a timeout or losing a response.
 
 ```plantuml Enrollment with approval and polling
 @startuml
@@ -115,22 +117,25 @@ Core --> Client: 200 OK\ncerts-only CMS with the certificate
 @enduml
 ```
 
-## Conformance
+## Conformance and limitations
+
+Use this table to check the requirements of your EST client. In particular, RFC 7030 section 3.5 binds a certification request to its TLS session with `tls-unique`. The RFC requires the server to verify the binding when a client supplies it. That verification is unsupported. Enrollment and reenrollment still verify the PKCS#10 signature.
 
 | RFC 7030 feature                                              | Supported                                                                                      |
 |---------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| TLS, well-known URLs and HTTP framing (sections 3.1–3.3)      | HTTPS with TLS 1.2 or newer at the edge, with one optional URL label and base64 DER payloads per RFC 8951. See [Deployment and security](deployment-security.md). |
 | Distribution of CA certificates (`/cacerts`)                  | Yes                                                                                            |
-| CSR attributes (`/csrattrs`)                                  | Yes                                                                                            |
+| CSR attributes (`/csrattrs`) (section 4.5, RFC 9908)            | Yes. Returns the resolved CSR requirements, or HTTP 204 when there are none.                                                                                            |
 | Enrollment and re-enrollment (`/simpleenroll`, `/simplereenroll`) | Yes, with renewal and rekey                                                                |
-| Delayed responses (`202` with `Retry-After`)                  | Yes                                                                                            |
-| HTTP Basic and TLS client certificate authentication          | Yes, one policy per EST Profile                                                                |
+| Delayed responses (`202` with `Retry-After`) (section 4.2.3)  | Yes, for enrollment and reenrollment. Clients repeat the same request.                                                                                            |
+| HTTP Basic and TLS client certificate authentication (sections 3.3.2 and 3.3.3) | Yes, under the selected EST Profile policy                                                                |
 | Optional label in the URL                                     | Yes                                                                                            |
 | Server-side key generation (`/serverkeygen`)                  | Yes, with the private key as unencrypted PKCS#8 over TLS                                       |
 | Full CMC (`/fullcmc`)                                         | No, answered with `404`                                                                        |
 | Encrypted server-generated keys (CMS-wrapped)                 | No, a request asking for them is answered with `400`                                           |
 | Linking identity and proof of possession with tls-unique (section 3.5) | No                                                                                    |
 | `ChangeSubjectName` in re-enrollment                          | No, answered with `400`                                                                        |
-| EST over CoAP (RFC 9148)                                      | No                                                                                             |
+| HTTP Digest, TLS SRP and EST over CoAP (RFC 9148)               | Unsupported                                                                                             |
 
 ## Response statuses
 
@@ -148,4 +153,4 @@ Core --> Client: 200 OK\ncerts-only CMS with the certificate
 | `413`  | The request body is larger than 131072 bytes.                                                                                                                                             |
 | `415`  | The content type of a `POST` is not `application/pkcs10`.                                                                                                                                 |
 | `500`  | The request could not be processed.                                                                                                                                                       |
-| `503`  | The service is temporarily unavailable, the certificate could not be issued, or it could not be issued in time.                                                                           |
+| `503`  | The service is temporarily unavailable, revocation status could not be checked, or issuance failed or took too long.                                                                           |

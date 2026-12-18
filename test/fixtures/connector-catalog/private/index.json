@@ -1,0 +1,52 @@
+{
+  "apiVersion": "catalog.otilm.com/v1",
+  "kind": "CatalogIndex",
+  "catalog": "example-catalog-private",
+  "visibility": "private",
+  "serial": 1,
+  "keys": [
+    {
+      "id": "catalog-2026",
+      "path": "keys/catalog-2026.pub",
+      "sha256": "305e6d50eeea57142f4fed0b423f3fbd88c1869a88d014009ef101cb1ba4165b",
+      "validFrom": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "publishers": [
+    {
+      "publisher": "example",
+      "path": "publishers/example.yaml",
+      "sha256": "74e457650efb3fd451f1468d8a1a18219e4615ae79652944dbe8e88e1fa8d3c7"
+    }
+  ],
+  "products": [
+    {
+      "publisher": "example",
+      "id": "example-hidden-connector",
+      "name": "Example Hidden Connector",
+      "support": "official",
+      "lifecycle": "active",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-hidden-connector/releases/1.0.0.yaml",
+          "sha256": "9cf10682dea092c2919a4ce371fcec79dbff4984baceded531aea945210523d7"
+        }
+      ]
+    },
+    {
+      "publisher": "example",
+      "id": "example-private-connector",
+      "name": "Example Private Connector",
+      "support": "official",
+      "lifecycle": "active",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "path": "products/example/example-private-connector/releases/1.0.0.yaml",
+          "sha256": "41c0c5af0cd40983bd123167942b378ed0ffb259712a58f63d65b9cd4de941c8"
+        }
+      ]
+    }
+  ]
+}

@@ -9,41 +9,35 @@ EST can be served in two ways:
 - by an `EST Profile` with a default RA Profile, under the label of the EST Profile's name, and without a label when it is the system default;
 - by an `RA Profile` with EST activated, under the label of the RA Profile's name, with the settings of the activated `EST Profile` and the issue attributes of the activation.
 
-This page activates EST on the `RA Profile` with the name `ilm` and the UUID `e4d5552d-f1a6-4ac9-8c7c-7ec74c4b2739`, under the authority with the UUID `316720f9-ce67-4ccf-bdf6-a81f49b39147`. One `EST Profile` can be activated on many RA Profiles.
+One EST Profile can serve several RA Profiles. Each RA Profile needs an authority connector that issues X.509 certificates. The examples below use an RA Profile named `devices`.
 
 ## Configure the `EST Profile`
 
 Create the [`EST Profile`](est-profile.md) with the authentication policy and the other settings that the clients of the RA Profile need. It needs no default RA Profile when it serves only RA Profiles that activate it.
 
-We create the `EST Profile` named `Sample-EST-Profile`, which accepts vendor client certificates issued under a trusted CA certificate of the inventory, using the [EST Profile API](/api/core-est#tag/est-profile-management/POST/v1/estProfiles):
+In the administrator interface, create and enable the profile under **EST Profiles**. If you use the [EST Profile API](/api/core-est#tag/est-profile-management/POST/v1/estProfiles), replace the example host, certificate file paths and UUID placeholders. The following example uses a PEM client certificate to authenticate to the management API:
 
 ```bash
-curl -X POST \
-  --cacert [ca-cert] \
-  --cert [client-cert] \
-  --cert-type [type] \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  --data '
-  {
-    "name": "Sample-EST-Profile",
-    "description": "Sample EST Profile",
+ILM_URL=https://ilm.example.com
+ADMIN_CERT=/path/to/admin.pem
+ADMIN_KEY=/path/to/admin.key
+TLS_CA=/path/to/tls-ca.pem
+
+curl --fail-with-body --cacert "$TLS_CA" --cert "$ADMIN_CERT" --key "$ADMIN_KEY" \
+  --json '{
+    "name": "example-est",
     "authenticationPolicy": "vendorMtls",
-    "trustedCaCertificateUuids": ["72d7d882-9336-8a77-aa54-8d2fd83f7c37"]
+    "trustedCaCertificateUuids": ["<trusted-ca-uuid>"]
   }' \
-  https://[domain]:[port]/api/v1/estProfiles
+  "$ILM_URL/api/v1/estProfiles"
 ```
 
-The response holds the details of the new profile, among them its `uuid`, for example `26eea9d9-c5d5-4779-8a5d-117b1ce02aa5`.
-
-A new `EST Profile` is disabled, and every request routed to a disabled profile is answered with `404`. Enable it using the [EST Profile API](/api/core-est#tag/est-profile-management/PATCH/v1/estProfiles/{uuid}/enable):
+Copy the `uuid` from the response and [enable the profile](/api/core-est#tag/est-profile-management/PATCH/v1/estProfiles/{uuid}/enable). New profiles start disabled. Their EST routes return `404` until enabled.
 
 ```bash
-curl -X PATCH \
-  --cacert [ca-cert] \
-  --cert [client-cert] \
-  --cert-type [type] \
-  https://[domain]:[port]/api/v1/estProfiles/26eea9d9-c5d5-4779-8a5d-117b1ce02aa5/enable
+EST_PROFILE_UUID='<est-profile-uuid>'
+curl --fail-with-body --cacert "$TLS_CA" --cert "$ADMIN_CERT" --key "$ADMIN_KEY" \
+  --request PATCH "$ILM_URL/api/v1/estProfiles/$EST_PROFILE_UUID/enable"
 ```
 
 ## Activate EST on the `RA Profile`
@@ -53,40 +47,36 @@ The name of the RA Profile becomes its EST label, so the activation is accepted 
 - consists of letters, digits, `-`, `.`, `_` and `~`, and is not an operation name (`cacerts`, `csrattrs`, `simpleenroll`, `simplereenroll`, `serverkeygen`, `fullcmc`, in any letter case), `.` or `..`;
 - is not the name of an `EST Profile`, since EST Profile names and the names of RA Profiles with EST activated share one namespace of labels. Once EST is activated, no `EST Profile` can be created with the name of the RA Profile.
 
-The authority of the RA Profile must have a connector. The issue attributes of the activation are validated by that connector and added to every certificate issued through the RA Profile's label. List them with [Get issue Attributes](/api/core-ra-profile#tag/ra-profile-management/GET/v1/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/attributes/issue).
+Issue attributes are validated by the authority connector and applied to certificates issued through the RA Profile's label. Use [Get issue attributes](/api/core-ra-profile#tag/ra-profile-management/GET/v1/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/attributes/issue) to find what the connector expects.
 
-Activate EST on the `ilm` RA Profile with the [RA Profile API](/api/core-ra-profile), `PATCH /v1/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/protocols/est/activate/{estProfileUuid}`:
+Open the RA Profile in the administrator interface and choose **Activate** on the **EST** protocol row. Select the enabled EST Profile and enter any issue attributes. To do the same through the [RA Profile API](/api/core-ra-profile), replace the authority and RA Profile UUIDs:
 
 ```bash
-curl -X PATCH \
-  --cacert [ca-cert] \
-  --cert [client-cert] \
-  --cert-type [type] \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  --data '
-  {
-    "issueCertificateAttributes": []
-  }' \
-  https://[domain]:[port]/api/v1/authorities/316720f9-ce67-4ccf-bdf6-a81f49b39147/raProfiles/e4d5552d-f1a6-4ac9-8c7c-7ec74c4b2739/protocols/est/activate/26eea9d9-c5d5-4779-8a5d-117b1ce02aa5
+AUTHORITY_UUID='<authority-uuid>'
+RA_PROFILE_UUID='<ra-profile-uuid>'
+RA_URL="$ILM_URL/api/v1/authorities/$AUTHORITY_UUID/raProfiles/$RA_PROFILE_UUID"
+
+curl --fail-with-body --cacert "$TLS_CA" --cert "$ADMIN_CERT" --key "$ADMIN_KEY" \
+  --request PATCH --json '{"issueCertificateAttributes":[]}' \
+  "$RA_URL/protocols/est/activate/$EST_PROFILE_UUID"
 ```
 
-The response names the activated `EST Profile` and the EST URL of the RA Profile:
+The response identifies the activated EST Profile and includes the RA Profile's EST URL:
 
 ```json
 {
-    "uuid": "26eea9d9-c5d5-4779-8a5d-117b1ce02aa5",
-    "name": "Sample-EST-Profile",
+    "uuid": "<est-profile-uuid>",
+    "name": "example-est",
     "estAvailable": true,
-    "label": "ilm",
-    "estUrl": "https://[domain]:[port]/.well-known/est/ilm",
+    "label": "devices",
+    "estUrl": "https://ilm.example.com/.well-known/est/devices",
     "issueCertificateAttributes": []
 }
 ```
 
-EST clients append the operation to this URL, for example `https://[domain]:[port]/.well-known/est/ilm/simpleenroll`. The URL is built from the host and scheme of the request that read it, so read it through the platform's public address. Requests to the label are answered with `404` while the RA Profile or the `EST Profile` is disabled. Activating EST again replaces the `EST Profile` and the issue attributes of the activation. The current activation is returned by `GET /v1/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/protocols/est`.
+EST clients append the operation to the URL, for example `https://ilm.example.com/.well-known/est/devices/simpleenroll`. Read the URL through the platform's public address so it has the correct scheme and host. The label returns `404` while either profile is disabled. To change the attached EST Profile or issue attributes, activate EST again with the new settings. Use `GET` on `$RA_URL/protocols/est` to read the current activation.
 
-In the administrator interface, EST is activated with **Activate** in the **EST** row of the RA Profile's protocols, which selects the `EST Profile` and the issue attributes. Once EST is active, the row's details show the **Label** and the **EST URL**.
+The active **EST** row shows the **Label** and **EST URL**.
 
 ## Deactivate EST
 

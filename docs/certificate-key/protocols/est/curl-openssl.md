@@ -4,172 +4,184 @@ sidebar_position: 5
 
 # curl and OpenSSL
 
-EST is plain HTTPS with base64-encoded DER bodies, so `curl` and `openssl` are enough to run every operation. This guide shows each operation with `curl`, followed by the `openssl` commands that check the result. It is also a quick way to test an [EST Profile](est-profile.md) before devices use it.
+Use `curl` and OpenSSL to check an [EST Profile](est-profile.md) before deploying it to clients. The examples retrieve the issuing CA certificates, enroll a certificate, and verify the result.
 
 ## Prerequisites
 
-- `curl` 7.84 or later, OpenSSL 3, and Python 3 for [server-side key generation](#server-side-key-generation).
+- Bash, `curl` 7.84 or later, and OpenSSL 3. The server-side key generation example also uses Python 3. The examples use `base64 -d`; use your system's decode option if it differs.
 - An enabled EST Profile with a default RA Profile, or an RA Profile with [EST activated](enable-est-ra-profile.md).
-- The CA certificate that issued the TLS server certificate of the platform, saved as `tls-ca.pem`. The examples pass it with `--cacert`; leave the option out when the operating system already trusts that CA.
+- A trusted CA certificate for the server's TLS certificate. Set `TLS_CA` to its absolute path.
 
-Set the EST URL of the profile, as the EST Profile or the RA Profile activation shows it. For a profile with an authentication policy based on HTTP Basic, also set the credentials:
+In a dedicated shell, create a private working directory before running commands that write keys. Use the EST URL shown in the EST Profile or RA Profile:
 
 ```bash
+umask 077
+WORK_DIR=$(mktemp -d) || exit 1
+cd "$WORK_DIR" || exit 1
 EST=https://ilm.example.com/.well-known/est/devices
-EST_USER=device-001
-EST_PASSWORD=change-me
+TLS_CA=/path/to/tls-ca.pem
+EST_USER='<registration-uuid-or-ra-username>'
 ```
 
-For the Certificate Registration policy, `EST_USER` is the UUID of the registration (or any value, to find the registration by the request's subject) and `EST_PASSWORD` is its authorization secret. See [Authentication policies](est-profile.md#authentication-policies).
+For Basic authentication, `curl` prompts for the password when you supply only the username. Enter the registration's authorization secret for **Certificate Registration**, or the password of the matching Basic authentication Secret for **RA Basic Credential**. See [Authentication policies](est-profile.md#authentication-policies).
+
+The working directory can hold private keys and server responses. Move the keys you need into your approved key store and remove the temporary files when you finish.
 
 ## Get the CA certificates
 
-`/cacerts` needs no authentication and returns the certificate chain of the issuing authority as base64-encoded certs-only CMS:
+`/cacerts` returns the issuing authority's certificate chain as base64-encoded certs-only CMS:
 
 ```bash
-curl -sS --fail-with-body --cacert tls-ca.pem -o cacerts.p7b "$EST/cacerts"
+curl -sS --fail-with-body --cacert "$TLS_CA" -o cacerts.p7b "$EST/cacerts"
 base64 -d < cacerts.p7b | openssl pkcs7 -inform DER -print_certs -out ca-chain.pem
 awk '/BEGIN CERTIFICATE/ {n++} n {print > ("ca-" n ".pem")}' ca-chain.pem
 for f in ca-*.pem; do openssl x509 -in "$f" -noout -subject -fingerprint -sha256; done
 ```
 
-:::warning[Verify the CA certificates]
-Compare the fingerprints with the CA certificates of the authority, as the platform shows them for the RA Profile, before you trust `ca-chain.pem`. The response is not authenticated beyond the TLS connection (RFC 7030, section 4.1.1).
-:::
-
-The following steps use `ca-chain.pem` to verify the issued certificates.
+Verify the CA fingerprints against the issuing authority using a trusted source before using `ca-chain.pem`. Use the verified chain in the remaining examples.
 
 ## Get the CSR attributes
 
-`/csrattrs` returns the attributes that the RA Profile asks for, or `204` with no body when it asks for none:
+`/csrattrs` returns the required CSR attributes or HTTP `204` with an empty body:
 
 ```bash
-curl -sS --fail-with-body --cacert tls-ca.pem -o csrattrs.b64 -w '%{http_code}\n' "$EST/csrattrs"
+curl -sS --fail-with-body --cacert "$TLS_CA" -o csrattrs.b64 -w '%{http_code}\n' "$EST/csrattrs"
 if test -s csrattrs.b64; then base64 -d < csrattrs.b64 | openssl asn1parse -inform DER; fi
 ```
 
 ## Enroll with HTTP Basic credentials
 
-Create a key and a certification request, and send the base64 body of the request to `/simpleenroll`. The subject must satisfy the RA Profile and, for the Certificate Registration policy, match the registration:
+Use a subject and request attributes that meet the RA Profile's policy. Under **Certificate Registration**, use the subject and subject alternative names from the registration.
 
 ```bash
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout device.key \
-  -subj "/CN=device-001" | sed '/-----/d' > device.b64
-curl -sS --fail-with-body --cacert tls-ca.pem -u "$EST_USER:$EST_PASSWORD" \
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout device.key \
+  -subj "/CN=device-001" -outform DER -out device.der
+openssl base64 -A -in device.der -out device.b64
+curl -sS --fail-with-body --cacert "$TLS_CA" --user "$EST_USER" \
   -H 'Content-Type: application/pkcs10' --data-binary @device.b64 \
-  -o device.p7b "$EST/simpleenroll"
+  -D headers.txt -o device.p7b -w '%{http_code}\n' "$EST/simpleenroll"
+```
+
+After HTTP `200`, decode and verify the issued certificate:
+
+```bash
 base64 -d < device.p7b | openssl pkcs7 -inform DER -print_certs -out device.pem
 openssl verify -CAfile ca-chain.pem device.pem
 ```
 
-Wrong or missing credentials are answered with `401` and the response text; `--fail-with-body` prints it and makes `curl` exit with an error. All statuses are listed in the [overview](overview.md#response-statuses).
+For HTTP `202`, see [Wait for a pending request](#wait-for-a-pending-request). On 4xx or 5xx, `curl` exits with an error and `--fail-with-body` retains the server's error text in the output file. See [Response statuses](overview.md#response-statuses).
 
 ## Enroll with a client certificate
 
-Under the Vendor Certificate and RA Certificate policies, the client authenticates with a TLS client certificate instead of credentials, for example the certificate that the manufacturer installed on the device (`vendor-id.pem` with its key `vendor-id.key`). Under the Vendor Certificate policy, the request must ask for the subject and the subject alternative names of that certificate. For a certificate without subject alternative names, take the subject from it:
+For **Vendor Certificate** or **RA Certificate**, authenticate with a client certificate and its private key. Set their absolute paths. **Vendor Certificate** also requires the same subject and subject alternative names in the CSR. This example uses a certificate without subject alternative names.
 
 ```bash
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout device.key \
-  -subj "$(openssl x509 -in vendor-id.pem -noout -subject -nameopt compat | sed 's/^subject=//')" \
-  | sed '/-----/d' > device.b64
-curl -sS --fail-with-body --cacert tls-ca.pem --cert vendor-id.pem --key vendor-id.key \
+CLIENT_CERT=/path/to/client.pem
+CLIENT_KEY=/path/to/client.key
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout device.key \
+  -subj "$(openssl x509 -in "$CLIENT_CERT" -noout -subject -nameopt compat | sed 's/^subject=//')" \
+  -outform DER -out device.der
+openssl base64 -A -in device.der -out device.b64
+curl -sS --fail-with-body --cacert "$TLS_CA" --cert "$CLIENT_CERT" --key "$CLIENT_KEY" \
   -H 'Content-Type: application/pkcs10' --data-binary @device.b64 \
-  -o device.p7b "$EST/simpleenroll"
-base64 -d < device.p7b | openssl pkcs7 -inform DER -print_certs -out device.pem
-openssl verify -CAfile ca-chain.pem device.pem
+  -D headers.txt -o device.p7b -w '%{http_code}\n' "$EST/simpleenroll"
 ```
 
-The certificate reaches the platform through the edge that terminates TLS; see [Deployment and security](deployment-security.md). A certificate that does not chain to a CA certificate the EST Profile trusts, or that is revoked, is answered with `403`.
+After HTTP `200`, decode and verify `device.p7b` as shown for [Basic authentication](#enroll-with-http-basic-credentials). If the edge cannot forward the client certificate, see [Deployment and security](deployment-security.md#tls-and-client-certificates).
 
 ## Wait for a pending request
 
-When the certificate is not issued within the request, for example because the RA Profile requires an approval, `/simpleenroll` answers `202` with no body and a `Retry-After` header set to the profile's **Retry-After**, 30 seconds by default. Repeat the identical request after that many seconds until the status is no longer `202`:
+An enrollment, renewal or rekey can return HTTP `202` with an empty body while issuance is pending. Read `Retry-After` in `headers.txt`, wait that many seconds, then repeat the same `curl` command using the same route, credentials and CSR file. Keep the CSR file unchanged across attempts.
 
-```bash
-while :; do
-  status=$(curl -sS --cacert tls-ca.pem -u "$EST_USER:$EST_PASSWORD" \
-    -H 'Content-Type: application/pkcs10' --data-binary @device.b64 \
-    -D headers.txt -o device.p7b -w '%{http_code}' "$EST/simpleenroll")
-  [ "$status" = 202 ] || break
-  sleep "$(awk 'tolower($1) == "retry-after:" {print $2 + 0}' headers.txt)"
-done
-echo "$status"
-base64 -d < device.p7b | openssl pkcs7 -inform DER -print_certs -out device.pem
-```
-
-The repeated request does not create another certificate; the platform answers it from the first one, as described in [Approval and polling](overview.md#approval-and-polling). Keep `device.b64` unchanged between the attempts. A rejected request ends with `403`, or with `401` under the Certificate Registration policy.
+Continue polling while the status is `202`. Decode the certificate after `200`. For an error status, read the response text instead. See [Approval and polling](overview.md#approval-and-polling).
 
 ## Renew or rekey a certificate
 
-`/simplereenroll` is authenticated with the current certificate and its key as the TLS client certificate, whatever the authentication policy. The request asks for the same subject and subject alternative names; the commands below are for a certificate without subject alternative names. Under the Certificate Registration policy, a certificate issued through a registration also needs `-u "$EST_USER:$EST_PASSWORD"`.
+Authenticate to `/simplereenroll` with the current certificate and its key. Preserve its subject and subject alternative names. The examples use a certificate without subject alternative names. If a registration authorization is still active, follow the [Certificate Registration reenrollment rules](est-profile.md#reenrollment) and add `--user "$EST_USER"` to enter the challenge.
 
-To **renew**, sign the request with the current key:
+To renew, sign the CSR with the current key:
 
 ```bash
 openssl req -new -key device.key \
   -subj "$(openssl x509 -in device.pem -noout -subject -nameopt compat | sed 's/^subject=//')" \
-  | sed '/-----/d' > renew.b64
-curl -sS --fail-with-body --cacert tls-ca.pem --cert device.pem --key device.key \
+  -outform DER -out renew.der
+openssl base64 -A -in renew.der -out renew.b64
+curl -sS --fail-with-body --cacert "$TLS_CA" --cert device.pem --key device.key \
   -H 'Content-Type: application/pkcs10' --data-binary @renew.b64 \
-  -o renewed.p7b "$EST/simplereenroll"
-base64 -d < renewed.p7b | openssl pkcs7 -inform DER -print_certs -out renewed.pem
-openssl verify -CAfile ca-chain.pem renewed.pem
+  -D headers.txt -o renewed.p7b -w '%{http_code}\n' "$EST/simplereenroll"
 ```
 
-To **rekey**, sign the request with a new key and still authenticate with the current certificate:
+To rekey, generate a new key and use it to sign the CSR. Still authenticate with the current certificate and key:
 
 ```bash
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout rekeyed.key \
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout rekeyed.key \
   -subj "$(openssl x509 -in device.pem -noout -subject -nameopt compat | sed 's/^subject=//')" \
-  | sed '/-----/d' > rekey.b64
-curl -sS --fail-with-body --cacert tls-ca.pem --cert device.pem --key device.key \
+  -outform DER -out rekey.der
+openssl base64 -A -in rekey.der -out rekey.b64
+curl -sS --fail-with-body --cacert "$TLS_CA" --cert device.pem --key device.key \
   -H 'Content-Type: application/pkcs10' --data-binary @rekey.b64 \
-  -o rekeyed.p7b "$EST/simplereenroll"
-base64 -d < rekeyed.p7b | openssl pkcs7 -inform DER -print_certs -out rekeyed.pem
-openssl x509 -in rekeyed.pem -noout -pubkey | cmp -s - <(openssl pkey -in rekeyed.key -pubout) && echo "new key"
+  -D headers.txt -o renewed.p7b -w '%{http_code}\n' "$EST/simplereenroll"
 ```
 
-The EST Profile decides whether renewal and rekey are allowed and from when; a refused or early request is answered with `403`. See [Renewal and rekey](overview.md#renewal-and-rekey).
+After HTTP `200`, verify the issued certificate. For a rekey, check that it pairs with the new key before installing it.
+
+```bash
+base64 -d < renewed.p7b | openssl pkcs7 -inform DER -print_certs -out renewed.pem
+openssl verify -CAfile ca-chain.pem renewed.pem
+# Run this comparison after a rekey.
+openssl x509 -in renewed.pem -noout -pubkey | cmp - <(openssl pkey -in rekeyed.key -pubout)
+```
+
+The EST Profile controls whether renewal and rekey are allowed and when a certificate becomes eligible. See [Renewal and rekey](overview.md#renewal-and-rekey).
 
 ## Server-side key generation
 
-When the EST Profile allows server-side key generation, `/serverkeygen` returns a new private key with the certificate. The request still has to be signed, but without key recovery the platform generates a key of the same type and size as the key that signed it, so that key can be thrown away:
+If the EST Profile allows it, `/serverkeygen` returns a private key and its certificate. Use the private working directory created above. The example uses Basic authentication. For a certificate policy, replace `--user "$EST_USER"` with `--cert "$CLIENT_CERT" --key "$CLIENT_KEY"`.
 
 ```bash
-old_umask=$(umask); umask 077
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout /dev/null \
-  -subj "/CN=device-002" | sed '/-----/d' > keygen.b64
-content_type=$(curl -sS --fail-with-body --cacert tls-ca.pem -u "$EST_USER:$EST_PASSWORD" \
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -keyout /dev/null \
+  -subj "/CN=device-002" -outform DER -out keygen.der
+openssl base64 -A -in keygen.der -out keygen.b64
+content_type=$(curl -sS --fail-with-body --cacert "$TLS_CA" --user "$EST_USER" \
   -H 'Content-Type: application/pkcs10' --data-binary @keygen.b64 \
   -o keygen.body -w '%header{content-type}' "$EST/serverkeygen")
 ```
 
-The response is `multipart/mixed`: the private key as `application/pkcs8`, then the certificate as certs-only CMS. Split it with the MIME parser of Python and convert both parts to PEM:
+After a successful request, use the `multipart/mixed` content type to decode the key and certificate. Keep all intermediate files in the private working directory.
 
 ```bash
 { printf 'Content-Type: %s\r\n\r\n' "$content_type"; cat keygen.body; } > keygen.mime
-python3 - keygen.mime <<'EOF'
-import email, sys
-key, certs = email.message_from_binary_file(open(sys.argv[1], "rb")).get_payload()
-open("server-key.der", "wb").write(key.get_payload(decode=True))
-open("server-cert.p7b", "wb").write(certs.get_payload(decode=True))
-EOF
+python3 - keygen.mime <<'PY'
+import sys
+from email.parser import BytesParser
+from pathlib import Path
+
+message = BytesParser().parsebytes(Path(sys.argv[1]).read_bytes())
+parts = message.get_payload()
+if not message.is_multipart() or len(parts) != 2:
+    raise SystemExit("Expected the EST key and certificate parts.")
+key, certificates = parts
+if key.get_content_type() != "application/pkcs8" or certificates.get_content_type() != "application/pkcs7-mime":
+    raise SystemExit("Unexpected EST response content types.")
+Path("server-key.der").write_bytes(key.get_payload(decode=True))
+Path("server-cert.p7b").write_bytes(certificates.get_payload(decode=True))
+PY
 openssl pkey -inform DER -in server-key.der -out server.key
 openssl pkcs7 -inform DER -in server-cert.p7b -print_certs -out server.pem
 openssl verify -CAfile ca-chain.pem server.pem
-openssl x509 -in server.pem -noout -pubkey | cmp -s - <(openssl pkey -in server.key -pubout) && echo "key matches"
+openssl x509 -in server.pem -noout -pubkey | cmp - <(openssl pkey -in server.key -pubout)
 rm keygen.body keygen.mime server-key.der
-umask "$old_umask"
 ```
 
-The `umask 077` keeps the response, the intermediate files and `server.key` readable by you only until the last line restores the previous umask. The key travels unencrypted inside the TLS connection. Store it like any private key and delete the intermediate files. See [Server-side key generation](est-profile.md#server-side-key-generation) and [Server-generated keys](deployment-security.md#server-generated-keys).
+The key is protected in transit by TLS. Store `server.key` in your approved key store. Before retrying a failed or interrupted key generation request, review [Server-side key generation](est-profile.md#server-side-key-generation), which explains what happens to the first key and certificate.
 
 ## URLs with and without a label
 
-The examples use the label of the profile in `EST`. The EST Profile marked as the system default is also served without a label, which suits clients that cannot be configured with a path:
+The examples use a labeled EST URL. If your client requires an unlabeled URL, verify that the system-default EST Profile serves the default route:
 
 ```bash
-curl -sS --fail-with-body --cacert tls-ca.pem -o default-cacerts.p7b https://ilm.example.com/.well-known/est/cacerts
+curl -sS --fail-with-body --cacert "$TLS_CA" \
+  -o default-cacerts.p7b https://ilm.example.com/.well-known/est/cacerts
 ```
 
-A label that matches no enabled profile is answered with `404` and never falls back to the default. See [URLs and labels](overview.md#urls-and-labels).
+See [URLs and labels](overview.md#urls-and-labels).

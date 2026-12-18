@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # EST Profile
 
-An `EST Profile` holds the settings of an EST service: how clients authenticate, whether they may renew and rekey, whether the platform generates keys for them, and the RA Profile that issues their certificates. EST Profiles are managed in the administrator interface and through the [EST Profile API](/api/core-est). How the requests reach a profile is described in the [Overview](overview.md).
+An `EST Profile` holds the settings of an EST service: how clients authenticate, whether they may renew and rekey, whether the platform generates keys for them, and the RA Profile that issues their certificates. In **EST Profiles**, select **Create EST Profile**, choose the client authentication policy, and save. Enable the profile before clients connect. You can also use the [EST Profile API](/api/core-est). How the requests reach a profile is described in the [Overview](overview.md).
 
 ## Settings
 
@@ -31,7 +31,7 @@ An `EST Profile` holds the settings of an EST service: how clients authenticate,
 | **Retry-After** (`retryAfter`)                                             | Seconds a client is told to wait after a `202`, from `1` to `86400` (one day). See [Response timing](#response-timing)                                                                | `30`                            | <span class="badge badge--danger">No</span>   |
 | **Key generation wait** (`serverKeyGenerationTimeout`)                     | Seconds that `/serverkeygen` waits for the certificate, from `1` to `300`. See [Response timing](#response-timing)                                                        | `30`                            | <span class="badge badge--danger">No</span>   |
 
-Saving checks every reference: the default RA Profile, the Secrets, the CA certificates and the token profile must be visible to the user who saves, and the issue attributes and key creation attributes are validated by their connectors. Issue attributes need a default RA Profile whose authority has a connector.
+Saving checks every reference: the default RA Profile, the Secrets, the CA certificates and the token profile must be visible to the user who saves, and the issue attributes and key creation attributes are validated by their connectors. The authority connector of the default RA Profile must support X.509 issuance. Select a default RA Profile before configuring its issue attributes.
 
 Without a default RA Profile, the profile has no EST URL of its own and serves only the RA Profiles that [activate it](enable-est-ra-profile.md). The default RA Profile can also be changed on its own through the API; while the profile holds issue attributes, it can change only to an RA Profile of the same connector, because the attributes belong to that connector. An RA Profile cannot be deleted while it is the default RA Profile of an EST Profile.
 
@@ -122,7 +122,7 @@ With **Allow server-side key generation**, a client can ask the platform to gene
 
 Every request generates a new key: requests are never matched as retries. If the response is lost, the client sends a new request, which creates another key and certificate. Under the Certificate Registration policy, the first request completes the registration, so a client whose response was lost needs a new registration.
 
-Without key recovery, the key is generated in memory and is gone once the response is sent. Nothing is stored.
+Without key recovery, the platform generates the private key in memory and discards it after the response. The issued certificate remains in the inventory.
 
 ### Key recovery
 

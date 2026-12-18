@@ -37,3 +37,7 @@ To create such provider, a request to the [Update OAuth2 Provider settings API](
     "sessionMaxInactiveInterval": 600
 }
 ```
+
+## Allow delegated integrations
+
+To let an integration act on behalf of a user, follow [Delegate access through token exchange](delegation.md). That guide covers setting up the actor client in Keycloak and [allowing it in ILM](../../settings/authentication.md#allowed-delegates).
