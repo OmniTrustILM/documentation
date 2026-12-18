@@ -8,6 +8,15 @@ How you upgrade the platform depends on how you deployed it. Upgrading should al
 
 ## Upgrading to 2.21.0
 
+### Certificate renewal
+
+Version 2.21.0 adds [renewal windows](../concept-design/core-components/renewal-window.md), ACME [renewal information](../protocols/acme/acme-profile.md#renewal-information) and [automatic renewal](../concept-design/core-components/workflow/execution.md#renew-certificate). Check the following before you upgrade:
+
+- **Opt-in renewal features** — policy windows, refresh from the certificate authority, automatic renewal and ACME renewal information start disabled. An administrator can [request early renewal](../concept-design/core-components/ra-profile.md#early-renewal) to set a window even with those features disabled. Without a window the **Certificate renewal due** event cannot fire. The ACME directory advertises renewal information and orders process `replaces` only when renewal information is enabled. `Expiring`, the expiring threshold and the **Certificate expiring** event are unchanged.
+- **ACME connector** — the version of the ACME connector that reports renewal information from the CA requires Core 2.21.0 or later. Upgrade Core first, or together with the connector. The connector no longer writes the `acmeAriWindow` metadata of issued certificates; values stored earlier remain as history.
+- **Updates through the API** — an `ACME Profile` update that leaves out `renewalInfoEnabled` or `renewalInfoRetryAfter` keeps their current values, see [ACME Profile](../protocols/acme/acme-profile.md). The `renewalInfo` section of the platform settings and the renewal settings of an `RA Profile` are replaced as a whole: a script that updates them without sending every value returns the missing ones to their defaults.
+- **Application properties** — the refresh of renewal information has its own [application properties](../concept-design/core-components/renewal-window.md#application-properties), `provider.renewal-info.*`. The refresh runs within Core and uses the defaults unless you configure it.
+
 ### Trusted certificates
 
 Validation trust and platform trust are now managed together in [Trusted Certificates](../settings/trusted-certificates.md), under the `trustedCertificates` permission. Existing trust is kept, and validation statuses do not change.
@@ -30,6 +39,10 @@ Whatever your deployment, check the following before you upgrade to 2.20.0:
 - **CBOM Repository** — if a CBOM Repository URL is set in [Platform Settings](../settings/platform.md#util-settings), upgrade the CBOM Repository to 1.2.0 or later, before the platform or together with it. On the virtual appliance, set `ilm_cbom_repository_version`, see [Kubernetes upgrades](deployment/deployment-appliance/upgrading.md#kubernetes-upgrades).
 - **Proxies** — upgrade every proxy to 1.0.1, which Core 2.20.0 relies on. A `Proxy` resource of the Kubernetes Operator takes its version from the operator, see the [Operator notes](deployment/deployment-operator/upgrading.md#worked-example-2190-to-2200).
 - **Pinned images** — an image whose tag or digest you set yourself stays at that version, and so does a connector deployed outside the Helm chart. Move each to its version in [Current Versions](../current-versions.md), including Auth 1.8.0. A Helm values file created with `helm show values` sets the `image.tag` of Core.
+
+After the upgrade, check the following:
+
+- **External CSR validation** — 2.20.0 validates a CSR that a client supplies itself against the request attributes of its `RA Profile`; only the legacy client issue operation passes it on unchecked. **Lenient**, the default, issues the certificate and reports what does not comply as warnings. **Strict** rejects the request instead, and not only for an unexpected SAN type: a subject component, Key Usage or Extended Key Usage request, or extension outside the request attributes is rejected too, and so is a CSR that lacks a value the request attributes require, such as the Common Name of the built-in set. Adding the missing SAN types is therefore often not enough. A profile is Strict only when Strict was saved for it or as the platform default, and its own setting overrides the platform default, so check both the [platform default](../settings/request-attributes.md#external-csr-validation-default) and the **Validation** tab of each `RA Profile`. Where clients are rejected, choose **Lenient**, which restores the behavior of earlier versions, and see [Before you choose Strict](../concept-design/core-components/ra-profile.md#before-you-choose-strict) before you switch back.
 
 ## Choose your upgrade path
 

@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # ILM Native API
 
-The ILM Native API signs documents through a content-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API.
+The ILM Native API signs documents through a content-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign digests and build the signature format yourself, see the [raw-signing ILM Native API](../raw-signing/native-signing-api.md).
 
 ---
 
@@ -86,7 +86,7 @@ A failed request can still leave traces:
 
 ### Limits
 
-**Items per request.** The signing setting `maxItemsPerRequest` caps the items of one request. An administrator changes it in the platform settings. A request over the limit is refused before any document is formatted or signed.
+**Items per request.** The platform setting **Max Items per Request** caps the items of one request. An administrator changes it in the [platform settings](/docs/certificate-key/settings/platform#signing-settings). A request over the limit is refused before any document is formatted or signed.
 
 **Document size.** The deployment property `connector.api-client.max-in-memory-size` caps each response Core reads into memory from a connector it reaches directly over REST. A document whose signed form exceeds the limit is refused with a message that names the limit.
 
