@@ -262,7 +262,7 @@ The following validation statuses are supported:
 | `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
 
-A validation status of `Failed` leaves an issued certificate in the `Issued` state. A revoked certificate stays revoked even if a later manual validation cannot confirm its revocation.
+A validation status of `Failed` leaves an issued certificate in the `Issued` state. A certificate in the `Revoked` state stays in that state, even when a later validation cannot confirm the revocation and changes its validation status to `Failed`.
 
 The diagram shows how the validation status can change on subsequent checks.
 
