@@ -247,22 +247,24 @@ Archived certificate can be unarchived to again allow all operations for the cer
 
 ## Certificate validation status
 
-Certificate validation status represents the result of the certificate validation process in time. It is periodically checked by system scheduled job to keep up-to-date certificate validation status. The validation status is calculated based on the validation result of the certificate and its chain.
+The platform stores the latest validation result for each certificate in the chain. Scheduled validation refreshes the result, and you can also run validation on demand.
 
 The following validation statuses are supported:
 
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
 | `NotChecked` | The `Certificate` validation was not run yet.                                        |
-| `Failed`     | The `Certificate` validation process failed.                                         |
+| `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
 | `Valid`      | The `Certificate` is valid according to validation described [below](#validation).   |
 | `Invalid`    | The `Certificate` is invalid according to validation described [below](#validation). |
 | `Revoked`    | The `Certificate` is revoked.                                                        |
-| `Expiring`   | The `Certificate` is marked as expiring when its expiry is in less than 30 days.     |
+| `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
 
-The `Certificate` status transition diagram is as follows:
+A validation status of `Failed` leaves an issued certificate in the `Issued` state. A certificate in the `Revoked` state stays in that state, even when a later validation cannot confirm the revocation and changes its validation status to `Failed`.
+
+The diagram shows how the validation status can change on subsequent checks.
 
 ```plantuml
 @startuml
@@ -286,18 +288,22 @@ Failed --> Expired
 Failed --> Revoked
 Inactive --> Valid
 Inactive --> Revoked
+Inactive --> Failed
 Valid --> Invalid
 Valid --> Revoked
 Valid --> Expiring
+Valid --> Failed
 Invalid --> Valid
 Invalid --> Revoked
 Invalid --> Expired
+Invalid --> Failed
 Revoked --> Invalid
 Revoked --> Expired
+Revoked --> Failed
 Expiring --> Invalid
 Expiring --> Revoked
 Expiring --> Expired
-Failed --> [*]
+Expiring --> Failed
 Expired --> [*]
 Invalid --> [*]
 Revoked --> [*]
@@ -356,9 +362,9 @@ Construct the certificate chain and validate certificates from root CA to subjec
 2. **Verify signature of certificate** using issuer public key - [Section 6.1.3 (a)(1)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3). If certificate has alternative signature, it is validated as well - according to tge [ITU-T X509 (10/2019) Clause 7.2.2](https://www.itu.int/rec/T-REC-X.509-201910-I/en). 
 3. **Check certificate validity** by comparing `notBefore` and `notAfter` dates with current date - [Section 6.1.3 (a)(2)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
 4. **Consult Revocation Authorities** - [Section 6.1.3 (a)(3)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
-   - if OCSP is available, then do the OCSP check
-   - if CRL information is available, then do the CRL check
-   - if no revocation information source is available, show warning that the revocation was not checked, was not available, or related reason.
+   - Check each OCSP responder until one confirms revocation or all have answered or failed.
+   - Check the CRL if the certificate has a CRL distribution points extension.
+   - If the certificate names no revocation source, both checks show `not_checked`. See [Validation result evaluation](#validation-result-evaluation) for how the checks affect the overall result.
 5. **Check if certificate issuer DN equals to issuer subject DN** - [Section 6.1.3 (a)(4)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
 6. **Check basic constraints**
    - if certificate is version 3 and not end certificate, check if basic constraint extension is present and CA flag is set to true - [Section 6.1.4 (k)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.4)
@@ -373,11 +379,11 @@ The following validation checks are performed for `Certificate`:
 
 | # | Validation check       | Description                                                                                                               | Result                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |---|------------------------|---------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1 | Certificate chain      | Check the completeness of chain (certificate validation path) and validity of issuer certificate                          | <span class="badge badge--success">VALID</span> if chain is complete.<br/><span class="badge badge--danger">INVALID</span> if certificate in validation path is missing or issuer certificate is invalid or revoked.                                                                                                                                                                                                                       |
+| 1 | Certificate chain | Check the chain, issuer names and trust. | <span class="badge badge--success">VALID</span> for a complete, trusted chain. <span class="badge badge--danger">INVALID</span> for a missing or untrusted issuer, an issuer name mismatch, or an invalid or revoked issuer. <span class="badge badge--danger">FAILED</span> if validation of an issuer was inconclusive and the chain otherwise passes. |
 | 2 | Signature verification | Check the signature of `Certificate` using public key of the issuer certificate.                                          | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing.<br/><span class="badge badge--success">VALID</span> if signature verified and if applicable, alternative signature is verified.<br/><span class="badge badge--danger">FAILED</span> if signature verification fails or, if applicable, alternative signature validation fails.                                                                               |
-| 3 | Certificate validity   | Check certificate validity based on `notBefore` and `notAfter` dates of the certificate.                                  | <span class="badge badge--secondary">INACTIVE</span> in case `notBefore` >= current date.<br/><span class="badge badge--danger">EXPIRED</span> in case `notAfter` \<= current date.<br/><span class="badge badge--warning">EXPIRING</span> in case the `notAfter` is less than 30 days from current date.<br/><span class="badge badge--success">VALID</span> if `notBefore` < current date.                                               |
-| 4 | OCSP check             | Check status using OCSP URL available in the certificate extension `AuthorityInformationAccess`.                          | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing or certificate does not contain AIA extension or OCSP URL is not present.<br/><span class="badge badge--danger">FAILED</span> if not possible to retrieve OCSP URL or valid content from URL.<br /><span class="badge badge--success">VALID</span> if OCSP returns `good`.<br/><span class="badge badge--danger">REVOKED</span> if the OCSP return `revoked`. |
-| 5 | CRL check              | Check status using CRL URL available in the certificate attribute `CRLDistributionPoints` or from CRL stored in database. | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing or certificate does not contain its extension.<br/><span class="badge badge--success">VALID</span> in case CRL is available, valid, and the certificate is not on the list.<br/><span class="badge badge--danger">REVOKED</span> in case CRL is available, valid, and the certificate is on the list.                                                         |
+| 3 | Certificate validity | Compare the current time with `notBefore` and `notAfter`. | <span class="badge badge--secondary">INACTIVE</span> before the validity period, <span class="badge badge--danger">EXPIRED</span> after it, <span class="badge badge--warning">EXPIRING</span> within the configured warning period, and <span class="badge badge--success">VALID</span> otherwise. |
+| 4 | OCSP check | Query the OCSP responders in the `authorityInfoAccess` extension. | <span class="badge badge--danger">REVOKED</span> if any trusted answer reports revocation. Otherwise, one trusted `good` answer gives <span class="badge badge--success">VALID</span>. <span class="badge badge--danger">FAILED</span> if the extension is malformed or no queried responder gives a conclusive, trusted answer. <span class="badge badge--secondary">NOT CHECKED</span> if the issuer or an OCSP URL is absent. |
+| 5 | CRL check | Check the certificate serial number against the CRL published by the issuer. | <span class="badge badge--danger">REVOKED</span> if the CRL lists the certificate. <span class="badge badge--success">VALID</span> if a current, verified CRL clears it. <span class="badge badge--danger">FAILED</span> if the platform cannot retrieve or verify the required CRL. <span class="badge badge--secondary">NOT CHECKED</span> if no distribution point URL is available or the issuer is missing from an incomplete chain. |
 | 6 | Basic Constraints      | Check the basic constraints if extension is present.                                                                      | <span class="badge badge--danger">INVALID</span> if certificate is version 3, not end certificate and does not have CA flag set or path length is greater than its issuer.<br/><span class="badge badge--danger">FAILED</span> if cannot check if certificate is CA (not version 3)<br/><span class="badge badge--success">VALID</span> otherwise.                                                                                         |
 | 7 | Certificate Key Usage  | Check if certificate key can be used to verify signatures. Applicable for CA certificates.                                | <span class="badge badge--secondary">NOT CHECKED</span> if certificate is not CA.<br/><span class="badge badge--success">VALID</span> if certificate has `keyCertSign` bit set in key usage extension.<br/><span class="badge badge--danger">INVALID</span> otherwise.                                                                                                                                                                     |
 
@@ -385,42 +391,48 @@ The above is true for a single `Certificate`, but all certificates in the certif
 
 ### Validation result evaluation
 
-After certificate is checked with individual validation check types, check results are then used as input for calculating result certificate validation status.
-Certificate validation checks results and result validation status are then stored and saved.
+The platform evaluates each X.509 certificate from the root to the requested certificate. The validation response includes the overall `resultStatus` and the individual `validationChecks`.
 
-Calculation of result status is as follows:
+For each certificate, **one conclusive revocation source is sufficient**. For example, if the CRL exceeds the download limit but a trusted OCSP responder reports `good`, the CRL check still shows `failed` and the certificate can be valid. A confirmed revocation takes precedence over a good answer. If both checks are `not_checked`, the platform uses the other checks to determine the overall status.
+
+If the platform cannot determine an intermediate CA’s revocation status after a failed check, the next certificate’s chain check reports `failed`. A successful check on the child cannot resolve the issuer’s status.
+
+An explicitly trusted, self-signed root CA is the trust anchor. If its own CRL cannot be verified, the CRL check still shows `failed`, but that failure alone does not affect the overall result for the root or its descendants. A verified CRL that lists the root as revoked still invalidates the chain.
 
 ```plantuml
 @startuml
-
+!pragma useVerticalIf on
 start
-
-if (chain check VALID?) then (yes)
-  if (signature check VALID?) then (yes)
-    if (validity check INACTIVE or EXPIRED?) then (yes)
-      if (OCSP or CRL check REVOKED?) then (yes)
-        if (validity check EXPIRING?) then (yes)
-          :**Expiring**;
-        else (no)
-          :**Valid**;
-        endif
-      else (no)
-        :**Revoked**;
-      endif
-    else (no)
-      :**Inactive** or **Expired**;
-    endif
-  else (no)
-    :**Invalid**;
-  endif
+if (Invalid chain or signature?) then (yes)
+  :**Invalid**;
+elseif (Outside the validity period?) then (yes)
+  :**Inactive** or **Expired**;
+elseif (OCSP or CRL confirms revocation?) then (yes)
+  :**Revoked**;
+elseif (Issuer validation inconclusive?) then (yes)
+  :**Failed**;
+elseif (Revocation check failed with no\nconclusive answer on a certificate\nother than the trust anchor?) then (yes)
+  :**Failed**;
+elseif (Within the expiry warning period?) then (yes)
+  :**Expiring**;
 else (no)
- :**Invalid**;
+  :**Valid**;
 endif
-
 stop
-
 @enduml
 ```
+
+When revocation is inconclusive, the overall result can be `failed` while the validity check shows `expiring`. The certificate remains eligible for expiry reminders.
+
+### Effects of failed validation on enrollment and signing
+
+SCEP and CMP can deliver a newly issued end-entity certificate when only its own revocation check is inconclusive. The certificate keeps its `failed` validation status. This exception does not apply to a failed issuer check or a validation error with no individual results.
+
+For example, SCEP and CMP withhold a newly issued subordinate CA certificate while its validation status is `failed`, even when only its own revocation check is inconclusive.
+
+SCEP rejects a CA chain that contains a certificate with a `failed` status. CMP rejects affected response signing chains and client protection certificates. A managed signing or timestamping service cannot use a signing certificate with this status.
+
+Check the individual results for the affected certificate and its issuers. Make sure Core can reach a usable CRL distribution point or OCSP responder for each certificate that requires a revocation check. After restoring access, run validation on demand for the affected certificate to refresh its chain. Scheduled validation uses the configured interval, which defaults to one day and can be overridden by the RA profile.
 
 ### Certificate revocation lists handling
 
