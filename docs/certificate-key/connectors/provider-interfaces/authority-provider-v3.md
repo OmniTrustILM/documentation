@@ -36,7 +36,7 @@ v3 has **no authority-instance lifecycle**. There is no create, read, update, or
 - `checkAuthorityConnection` — validate the supplied authority attributes by reaching the CA (a `204` means reachable).
 - `listRaProfileAttributes` — the RA-profile attribute schema, given authority context.
 - `getCrl`, `getCaCertificates` — fetch a CRL (full or delta) and the CA chain.
-- `listCertificateTypes` — the certificate types the authority issues, see [Certificate types](#certificate-types).
+- `listCertificateTypes` — optionally report the [certificate types](#certificate-types) the authority issues.
 
 Because nothing is stored connector-side, **every** certificate request carries the full context the connector needs to reconstruct the upstream-CA session: two attribute lists, `authorityAttributes` and `raProfileAttributes`. The platform assembles them from the authority and RA-profile configuration on each call (dereferencing any secret or credential references as the system identity) and the connector rebuilds its CA session per request. There is no session or instance handle to keep in sync.
 
@@ -83,16 +83,16 @@ Unlike v2, v3 has **no connector-side attribute validation** round-trip. The pla
 
 Implement `listCertificateTypes` to report which types an authority can issue. The optional operation has no feature flag. It receives `POST /v3/authorityProvider/authorities/certificateTypes` with `authorityAttributes` and, for an RA Profile lookup, `raProfileAttributes`.
 
-Return each supported type once. Include X.509 only if the authority can issue it in that context. For example, a CVC-only profile returns:
+Return each supported type once. Include X.509 only if the authority can issue it in that context. This example advertises X.509 only:
 
 ```json
 [
-  { "certificateType": "CVC" }
+  { "certificateType": "X.509" }
 ]
 ```
 
 - A valid non-empty response defines the available types. Core ignores unrecognized codes when the list also contains a recognized type. It rejects duplicates, entries without a type and lists that contain only unrecognized codes.
-- Core assumes X.509 only for an empty response, a bare `404`, a `404` problem with no error code or with `RESOURCE_NOT_FOUND`, a `501`, or an explicit `OPERATION_NOT_SUPPORTED` problem. Other authentication, transport and connector errors fail the lookup.
+- Core assumes X.509 only when the response is empty, the status is `404` with no body, no error code or `RESOURCE_NOT_FOUND`, the status is `501`, or the problem code is `OPERATION_NOT_SUPPORTED`. Other authentication, transport and connector errors fail the lookup.
 - Core rejects a request for a type the authority does not offer. The request delivered to the connector identifies its format, for example `pkcs10` or `crmf` for X.509.
 
 See [Certificate type](../../concept-design/core-components/certificate/certificate.md#certificate-type) for the operator and client guidance.

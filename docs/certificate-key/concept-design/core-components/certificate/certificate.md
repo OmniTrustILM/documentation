@@ -37,7 +37,7 @@ Choose an [RA Profile](../ra-profile.md) when you request a certificate. In the 
 For API requests, see the [Core Certificate API](/api/core-certificate) and [Core RA Profile API](/api/core-ra-profile).
 
 - Use **List supported Certificate types** to check what the profile can issue before submitting a request.
-- On issue, set `certificateType` to choose a type. Omit it to request X.509. Renew and rekey use the existing certificate's type.
+- On issue, set `certificateType` to choose a type. Omitting it requests X.509 and fails if the profile cannot issue X.509. Renew and rekey use the existing certificate's type.
 - Set `format` when you supply a request in a format other than the default for its type. For example, an X.509 CRMF request uses `"format": "crmf"`. The platform rejects an unsupported type or format before forwarding the request to the authority.
 - The certificate detail response identifies its type in `certificateType`. It includes details for that type and lists the operations it supports in `supportedOperations`. The certificate's state and your permissions still determine whether you can perform an operation.
 
@@ -269,22 +269,24 @@ Archived certificate can be unarchived to again allow all operations for the cer
 
 ## Certificate validation status
 
-Certificate validation status represents the result of the certificate validation process in time. It is periodically checked by system scheduled job to keep up-to-date certificate validation status. The validation status is calculated based on the validation result of the certificate and its chain.
+The platform stores the latest validation result for each certificate in the chain. Scheduled validation refreshes the result, and you can also run validation on demand.
 
 The following validation statuses are supported:
 
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
 | `NotChecked` | The `Certificate` validation was not run yet.                                        |
-| `Failed`     | The `Certificate` validation process failed.                                         |
+| `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
-| `Valid`      | The `Certificate` is valid according to validation described on the [X.509](./x509.md#validation) page. |
-| `Invalid`    | The `Certificate` is invalid according to validation described on the [X.509](./x509.md#validation) page. |
+| `Valid`      | The `Certificate` is valid according to validation described [on the X.509 page](./x509.md#validation).   |
+| `Invalid`    | The `Certificate` is invalid according to validation described [on the X.509 page](./x509.md#validation). |
 | `Revoked`    | The `Certificate` is revoked.                                                        |
-| `Expiring`   | The `Certificate` is marked as expiring when its expiry is in less than 30 days.     |
+| `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
 
-The `Certificate` status transition diagram is as follows:
+A validation status of `Failed` leaves an issued certificate in the `Issued` state. A certificate in the `Revoked` state stays in that state, even when a later validation cannot confirm the revocation and changes its validation status to `Failed`.
+
+The diagram shows how the validation status can change on subsequent checks.
 
 ```plantuml
 @startuml
@@ -308,18 +310,22 @@ Failed --> Expired
 Failed --> Revoked
 Inactive --> Valid
 Inactive --> Revoked
+Inactive --> Failed
 Valid --> Invalid
 Valid --> Revoked
 Valid --> Expiring
+Valid --> Failed
 Invalid --> Valid
 Invalid --> Revoked
 Invalid --> Expired
+Invalid --> Failed
 Revoked --> Invalid
 Revoked --> Expired
+Revoked --> Failed
 Expiring --> Invalid
 Expiring --> Revoked
 Expiring --> Expired
-Failed --> [*]
+Expiring --> Failed
 Expired --> [*]
 Invalid --> [*]
 Revoked --> [*]
@@ -335,6 +341,7 @@ Revoked --> [*]
 - <span id="validation-algorithm"></span>[Validation algorithm](./x509.md#validation-algorithm)
 - <span id="validation-check-types"></span>[Validation check types](./x509.md#validation-check-types)
 - <span id="validation-result-evaluation"></span>[Validation result evaluation](./x509.md#validation-result-evaluation)
+- <span id="effects-of-failed-validation-on-enrollment-and-signing"></span>[Effects of failed validation on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing)
 - <span id="certificate-revocation-lists-handling"></span>[Certificate revocation lists](./x509.md#certificate-revocation-lists-handling)
 
 ## Attributes
