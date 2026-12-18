@@ -428,6 +428,8 @@ When revocation is inconclusive, the overall result can be `failed` while the va
 
 SCEP and CMP can deliver a newly issued end-entity certificate when only its own revocation check is inconclusive. The certificate keeps its `failed` validation status. This exception does not apply to a failed issuer check or a validation error with no individual results.
 
+For example, SCEP and CMP withhold a newly issued subordinate CA certificate while its validation status is `failed`, even when only its own revocation check is inconclusive.
+
 SCEP rejects a CA chain that contains a certificate with a `failed` status. CMP rejects affected response signing chains and client protection certificates. A managed signing or timestamping service cannot use a signing certificate with this status.
 
 Check the individual results for the affected certificate and its issuers. Make sure Core can reach a usable CRL distribution point or OCSP responder for each certificate that requires a revocation check. After restoring access, run validation on demand for the affected certificate to refresh its chain. Scheduled validation uses the configured interval, which defaults to one day and can be overridden by the RA profile.
