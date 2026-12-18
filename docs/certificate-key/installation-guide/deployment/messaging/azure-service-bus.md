@@ -4,7 +4,7 @@ sidebar_label: Azure Service Bus
 slug: /certificate-key/installation-guide/deployment/azure-service-bus
 ---
 
-# Azure Service Bus Messaging
+# Azure Service Bus
 
 Core and the scheduler can exchange their messages through an Azure Service Bus namespace instead of RabbitMQ. They authenticate to the namespace either with a shared access signature (SAS), using the name and key of a shared access policy, or with Microsoft Entra ID. Entra ID replaces the shared access key. [AKS workload identity](https://learn.microsoft.com/azure/aks/workload-identity-overview) and managed identity also avoid storing a client secret.
 
@@ -12,9 +12,17 @@ This page describes how to choose an authentication method, grant the identity a
 
 ## Set up the namespace and topics
 
-1. Create a Standard or Premium namespace.
-2. Create the platform topic `ilm` and the subscriptions in the [platform destinations table](overview.md#platform-destinations). Use `sys.Label = '<routing key>'` as the SQL filter for each subscription. For example, `core.events` uses `sys.Label = 'event'`.
-3. For each subscription, replace the match-all `$Default` rule with its SQL filter. When you add a named rule, remove the match-all rule so the subscription receives only its intended messages. See [Azure Service Bus topic filters](https://learn.microsoft.com/azure/service-bus-messaging/topic-filters).
+1. Create a Standard or Premium namespace. ILM connects to `amqps://<namespace>.servicebus.windows.net:5671` using TLS.
+2. Create the platform topic `ilm` and the durable subscriptions in the [platform destinations table](overview.md#platform-destinations). Include the time-quality subscriptions when you enable that integration. Disable message sessions and keep the fixed subscriptions in place when idle. See [Azure Service Bus message sessions](https://learn.microsoft.com/azure/service-bus-messaging/message-sessions).
+3. Replace each subscription’s match-all `$Default` rule with a SQL filter on `sys.Label`. Remove any remaining match-all `$Default` rule so each subscription gets only its intended messages. See [Azure Service Bus topic filters](https://learn.microsoft.com/azure/service-bus-messaging/topic-filters).
+
+For example, in the Azure portal, open the namespace and go to **Entities → Topics**. Create or select `ilm`, add a subscription named `core.events`, then open the subscription’s **Filters** and set this SQL filter:
+
+```sql
+sys.Label = 'event'
+```
+
+See [Create topics and subscriptions in the Azure portal](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-tutorial-topics-subscriptions-portal#create-a-topic-by-using-the-azure-portal) and [Azure Service Bus filter examples](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-filter-examples).
 
 If you use the [proxy](overview.md#proxy-messaging), create the proxy topic and the shared `core` subscription. Use this SQL filter to match messages initiated by proxies and exclude replies directed to individual Core instances:
 
@@ -218,6 +226,7 @@ spec:
 With a client secret, leave out the service account annotations and pod labels. Set the variables below on `spec.core`, and the same on `spec.scheduler`, with the client secret mapped from a Kubernetes Secret through `secretRefs`:
 
 ```yaml
+spec:
   core:
     env:
       - { name: BROKER_AZURE_TENANT_ID, value: <tenant-id> }
@@ -242,6 +251,12 @@ The time-quality monitor sidecar in Core's pod also connects to the namespace. T
 
 Set them in `timeQualityMonitor.additionalEnv` with the Helm chart, or in `spec.core.timeQualityMonitor.env`, `secretRefs` and `configMapRefs` with the operator. Under `entraId`, both refuse an enabled sidecar that has none. An identity of its own needs the roles in [Grant access to the topics](#grant-access-to-the-topics). A sidecar that cannot authenticate when it starts keeps Core's pod from becoming ready. The monitor supports Entra ID client-secret authentication from 1.0.2 and workload or managed identity from 1.0.3. Check the selected image. To choose a compatible image tag, set `timeQualityMonitor.image.tag` with Helm or `spec.core.timeQualityMonitor.image.tag` with the operator.
 
+## Availability and recovery
+
+Azure enables zone redundancy when you create a Service Bus namespace in a supported region. Choose a supported region when your deployment needs zone resilience. Configure ILM to reconnect to the namespace endpoint as described in [Connection and token expiry](#connection-and-token-expiry). If you require recovery across regions, plan and test the Service Bus recovery options separately. See [Azure Service Bus reliability](https://learn.microsoft.com/azure/reliability/reliability-service-bus).
+
+After an outage, check that the scheduler publishes again and Core drains the relevant subscriptions. Monitor the subscriptions’ [dead-letter queues](https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues) for messages that need operator attention.
+
 ## Connection and token expiry
 
 Service Bus closes the connection when the Entra ID token expires. Core and the scheduler reconnect through failover and obtain a token. Core 2.21.0 and scheduler builds with [automatic failover support](https://github.com/OmniTrustILM/scheduler/pull/143) handle this with the plain `amqps://` URL supplied by the Helm chart or Operator.
@@ -252,7 +267,7 @@ For Entra client-secret authentication with Core earlier than 2.21.0 or schedule
 failover:(amqps://<servicebus-namespace>.servicebus.windows.net:5671)?failover.maxReconnectAttempts=20&failover.maxReconnectDelay=10000&failover.startupMaxReconnectAttempts=1&jms.sendTimeout=15000&jms.requestTimeout=15000
 ```
 
-Set `BROKER_URL` on the affected component in the Helm `additionalEnv.variables` list or the Operator component's `env`. Keep credentials in their dedicated fields or Secrets because Core logs its effective broker URL at startup.
+Set `BROKER_URL` on Core or the scheduler in that component’s Helm `additionalEnv.variables` list or Operator `env`. The time-quality monitor uses the plain AMQPS endpoint and reconnects separately. `jms.sendTimeout` and `jms.requestTimeout` bound individual sends and other synchronous broker requests respectively. Outage recovery follows its own reconnect attempts. Keep credentials in their dedicated fields or Secrets because Core logs its effective broker URL at startup.
 
 ## Startup checks
 
