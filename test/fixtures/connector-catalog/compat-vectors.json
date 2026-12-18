@@ -1,0 +1,10 @@
+[
+  {"range": "^2.20.0", "version": "2.20.0", "satisfies": true},
+  {"range": "^2.20.0", "version": "2.99.3", "satisfies": true},
+  {"range": "^2.20.0", "version": "3.0.0", "satisfies": false},
+  {"range": "^2.20.0", "version": "2.19.9", "satisfies": false},
+  {"range": "^2.20.0", "version": "2.21.0-rc.1", "satisfies": true},
+  {"range": "^2.20.0", "version": "3.0.0-alpha.1", "satisfies": false},
+  {"range": ">=1.29.0", "version": "1.37.1", "satisfies": true},
+  {"range": "~1.1.0", "version": "1.2.0", "satisfies": false}
+]

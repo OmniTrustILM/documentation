@@ -25,6 +25,7 @@ const config = {
   url: 'https://docs.otilm.com',
   baseUrl: '/',
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   favicon: 'img/ot-sign-color.svg',
   organizationName: 'OmniTrustILM', // Usually your GitHub org/user name.
   projectName: 'documentation', // Usually your repo name.

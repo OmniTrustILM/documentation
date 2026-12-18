@@ -1,0 +1,49 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-hidden-connector
+version: 1.0.0
+source:
+  repository: https://git.example.com/example/example-hidden-connector
+  commit: 6eff67c2c480b452d4f30d061d7f3e4654f04cd5
+  tag: v1.0.0
+  date: "2026-03-06T10:00:00Z"
+  visibility: private
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-hidden-connector
+    name: Example Hidden Connector
+    description: Example Hidden Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: active
+  spec:
+    capabilities:
+      v2:
+        interfaces:
+          - { code: compliance, version: v1, features: [] }
+    compatibility:
+      platform: "^2.20.0"
+    docs:
+      path: docs/site
+      visibility: private
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-hidden-connector
+        port: 8080
+artifacts:
+  image:
+    ref: registry.example.com/example/example-hidden-connector
+    tag: 1.0.0
+    digest: "sha256:abb362bd3241ea57dbadc664fbff40959cd82f2d6a36533f80d89b775fe233e8"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:f530b3d4004ee944961693392cc3294a0bd569be8d7f30bd82455931cbffb704" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: 6eff67c2c480b452d4f30d061d7f3e4654f04cd5
+  path: docs/site
+createdBy: connector-check 1.1.0
