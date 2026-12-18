@@ -280,8 +280,12 @@ function syncConnector({connector, position, names, previous, target, staged, en
     }
 }
 
-/** @returns {Result} */
-/** A pinned connector that is not shown fails, so that its pin is removed too. */
+/**
+ * A pinned connector that is not shown fails, so that its pin is removed too.
+ * @param {string} id
+ * @param {Record<string, string>} pins
+ * @returns {Result}
+ */
 function removal(id, pins) {
     if (!Object.hasOwn(pins, id)) return {id, line: `removed ${id}`, entry: null, staged: null};
     const line = `failed ${id}: its documentation is not public, its pages are removed; unpin it`;
