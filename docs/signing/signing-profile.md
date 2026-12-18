@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Signing Profile
 
-A Signing Profile is the central configuration object for a signing operation in the platform. It declares **what** is being signed (the workflow) and **how** the signing key is used (the scheme). It also binds the `TSP Profile` that accepts inbound timestamp requests, the `Time Quality Configuration` that governs time-source evaluation, and the signing records to retain.
+A Signing Profile is the central configuration object for a signing operation in the platform. It declares **what** is being signed (the workflow) and **how** the signing key is used (the scheme). It also binds the workflow's own references, such as the `TSP Profile` that accepts inbound timestamp requests or the timestamp source of a content-signing profile, and the signing records to retain.
 
 ---
 
@@ -26,14 +26,16 @@ hide empty members
 rectangle "Signing Profile" #1573B5
 rectangle "TSP Profile" #E8E8E8
 rectangle "Time Quality Configuration" #E8E8E8
+rectangle "Timestamp source" #E8E8E8
 rectangle "Signature Formatting Connector"
 rectangle "Certificate"
 rectangle "Token"
 
 "Signing Profile" -[dashed]-> "TSP Profile" : exposes signing profile\nto RFC 3161 compatible clients\n(timestamping only)
 "Signing Profile" -[dashed]-> "Time Quality Configuration" : defines required clock accuracy\n(timestamping only)
+"Signing Profile" -[dashed]-> "Timestamp source" : issues the signature timestamp\n(content signing at TIMESTAMPED only)
 "Signing Profile" --> "Signature Formatting Connector" : formats the signature
-"Signing Profile" --> "Certificate" : TSA signing certificate
+"Signing Profile" --> "Certificate" : signing certificate
 "Certificate" --> "Token" : signing key held in
 
 @enduml
@@ -51,15 +53,15 @@ A Signing Profile is configured across several tabs. The tabs shown depend on th
 |---|---|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Name** | Yes | Unique identifier for the profile. Appears in the profile list and is used as part of the signing URL.                                                                         |
 | **Description** | No | Free-text description of the profile.                                                                                                                                          |
-| **Signing Workflow Type** | Yes | The type of signing operation this profile performs. Currently, Timestamping is the only available workflow. The selected workflow determines which additional tabs are shown. |
+| **Signing Workflow Type** | Yes | The type of signing operation this profile performs: Timestamping or Content Signing. The selected workflow determines which additional tabs are shown. |
 
 ### Signing Scheme
 
 | Field | Required | Description |
 |---|---|---|
-| **Signing Scheme** | Yes | The scheme that determines how the signing key is held and used. Currently only Managed is available. |
+| **Signing Scheme** | Yes | The scheme that determines how the signing key is held and used. [Concepts](./concepts.md#available-configuration) lists the schemes each workflow supports. |
 | **Managed Signing Scheme Type** | Yes | The type of managed signing scheme. Currently only Static Key is available — the same long-lived key is reused for every signing operation. |
-| **Certificate** | Yes | The certificate linked to the key used to produce the signature. The list is filtered based on the current profile settings — only certificates that conform to the selected workflow are shown. For example, when Timestamping is selected, only certificates eligible for timestamping are listed — per RFC 3161, the extended key usage must contain only `id-kp-timeStamping` and the extension must be marked critical. |
+| **Certificate** | Yes | The certificate linked to the key used to produce the signature. The list is filtered based on the current profile settings — only certificates that conform to the selected workflow are shown. For Timestamping, per RFC 3161, the extended key usage must contain only `id-kp-timeStamping` and the extension must be marked critical. For Content Signing, see [Signing scheme and certificate](./content-signing/configuration.md#signing-scheme-and-certificate). |
 
 #### Signing Operation Attributes
 
@@ -78,6 +80,7 @@ The same fields appear whichever cryptography provider holds the key. When the p
 The workflow properties tab contains options specific to the selected workflow. Refer to the documentation for your workflow:
 
 - **Timestamping** — see [Timestamping Configuration](./timestamping/configuration.md)
+- **Content Signing** — see [Content signing configuration](./content-signing/configuration.md)
 
 ### Record Policy
 
@@ -105,7 +108,7 @@ The active version is always the most recent one.
 A Signing Profile cannot be deleted while it is referenced by other objects or has signing records linked to it. To delete a Signing Profile you must first:
 
 1. Remove all [signing records](./signing-records.md) linked to the profile.
-2. Unlink the profile from all objects that reference it — for example, remove it as the default Signing Profile from any [TSP Profile](./timestamping/tsp-profile.md) that references it.
+2. Unlink the profile from all objects that reference it — for example, remove it as the default Signing Profile from any [TSP Profile](./timestamping/tsp-profile.md) that references it, or release it as the [timestamp source](./content-signing/configuration.md#timestamp-source) of every content-signing profile that names it.
 
 Once all references and records are cleared, the profile can be deleted.
 
@@ -119,3 +122,4 @@ Once all references and records are cleared, the profile can be deleted.
 - [Signing records](./signing-records.md) — record structure and retention
 - [Timestamping request flow](./timestamping/timestamping-flow.md) — how a profile is resolved and used per request
 - [Limitations](./timestamping/limitations.md) — dependent-resource deletion behavior
+- [Content signing configuration](./content-signing/configuration.md) — the content-signing workflow properties

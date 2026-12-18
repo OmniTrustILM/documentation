@@ -1,0 +1,14 @@
+apiVersion: catalog.otilm.com/v1
+kind: Advisory
+publisher: example
+id: example-legacy-connector
+number: 1
+revision: 1
+affects: "*"
+action:
+  type: lifecycle
+  lifecycle: deprecated
+  replacedBy: example-authority-connector
+reason: Superseded by the authority connector.
+reader: [warn]
+published: "2026-06-01T08:00:00Z"
