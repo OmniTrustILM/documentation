@@ -91,9 +91,9 @@
       "lifecycle": "preview",
       "releases": [
         {
-          "version": "0.9.0-rc.1",
-          "path": "products/example/example-dual-connector/releases/0.9.0-rc.1.yaml",
-          "sha256": "0831d0a2886bf577b4d527acfa3156835160234c218c3f9ff49080b7e1bc019b"
+          "version": "0.9.0",
+          "path": "products/example/example-dual-connector/releases/0.9.0.yaml",
+          "sha256": "d583509f7628bfa81d2a7db6304d735073b47dbb00aedf23642244ca375d50d5"
         }
       ]
     },

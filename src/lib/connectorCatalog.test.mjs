@@ -15,6 +15,7 @@ import {
 } from '../../test/support/connectorCatalogs.mjs';
 import {
     CatalogError,
+    affects,
     publicRepository,
     readCatalogs,
     repositoryName,
@@ -61,19 +62,18 @@ test('lists the connectors of both catalogs by id and leaves out the hidden one'
     assert.deepEqual(fixtures.failures, []);
 });
 
-test('shows the newest release that is not yanked and keeps the yanked one in the history', () => {
+test('shows the newest release that is not yanked, and the releases up to it', () => {
     const {version, manifest, releases} = connector(AUTHORITY);
     assert.equal(version, '1.1.0');
     assert.equal(manifest.version, '1.1.0');
     assert.deepEqual(releases.map((r) => [r.version, r.yanked]), [
-        ['1.2.0', true],
         ['1.1.0', false],
         ['1.0.0', false],
     ]);
 });
 
 test('describes each release for a changelog', () => {
-    const [, shown, first] = connector(AUTHORITY).releases;
+    const [shown, first] = connector(AUTHORITY).releases;
     const repository = 'https://github.com/example/example-authority-connector';
     assert.deepEqual(shown, {
         version: '1.1.0',
@@ -152,9 +152,41 @@ test('ignores advisories for other releases, unknown targets and unknown actions
     assert.deepEqual(compatibility, {platform: '^2.21.0'});
 });
 
-test('shows a pre-release only when there is no other release', () => {
-    assert.equal(connector(DISCOVERY).version, '1.0.0');
-    assert.equal(connector('example-dual-connector').version, '0.9.0-rc.1');
+test('shows only released versions, and no connector without one', (t) => {
+    const {version, releases} = connector(DISCOVERY);
+    assert.equal(version, '1.0.0');
+    assert.deepEqual(releases.map((r) => r.version), ['1.0.0']);
+    const dir = copyCatalog(t, 'public');
+    editIndex(dir, (index) => {
+        product(index, DISCOVERY).releases.splice(0, 1);
+    });
+    assert.ok(readCatalogs([dir]).hidden.some(({id}) => id === DISCOVERY));
+});
+
+test('shows the pinned release of each pinned connector and hides the others', (t) => {
+    const dir = copyCatalog(t, 'public');
+    const pinned = (pins) => readCatalogs([dir], pins);
+    const result = pinned({[AUTHORITY]: '1.0.0'});
+    assert.deepEqual(result.connectors.map(({id}) => id), [AUTHORITY]);
+    assert.equal(result.connectors[0].version, '1.0.0');
+    assert.deepEqual(result.connectors[0].releases.map((r) => r.version), ['1.0.0']);
+    assert.ok(result.hidden.some(({id}) => id === DISCOVERY));
+    const reason = (id, version) => pinned({[id]: version}).failures[0].reason;
+    assert.equal(reason(AUTHORITY, '1.2.0'), 'the pinned version 1.2.0 is yanked');
+    assert.equal(reason(AUTHORITY, '9.0.0'), 'the pinned version 9.0.0 is not a released version');
+    assert.equal(
+        reason(DISCOVERY, '1.1.0-rc.1'),
+        'the pinned version 1.1.0-rc.1 is not a released version',
+    );
+    editRecord(dir, releasePath(AUTHORITY, '1.2.0'), (manifest) => {
+        manifest.descriptor.spec.docs.visibility = 'private';
+    });
+    // A newer release withdraws the docs of the pinned one.
+    assert.ok(pinned({[AUTHORITY]: '1.0.0'}).hidden.some(({id}) => id === AUTHORITY));
+    assert.throws(
+        () => pinned({'example-unknown-connector': '1.0.0'}),
+        /example-unknown-connector is pinned but in no catalog/,
+    );
 });
 
 test('takes name, lifecycle, successor and tombstone from the index', () => {
@@ -262,7 +294,7 @@ test('decides the repository of each release on its own', (t) => {
         older = manifest.source.repository;
     });
     const {releases, repository, hiddenRepositories} = connector(AUTHORITY, readCatalogs([dir]));
-    assert.deepEqual(releases.map((r) => r.repository === null), [false, false, true]);
+    assert.deepEqual(releases.map((r) => r.repository === null), [false, true]);
     assert.notEqual(repository, null);
     assert.deepEqual(hiddenRepositories, [older]);
 });
@@ -466,7 +498,7 @@ test('fails a connector whose releases are all yanked', (t) => {
     const [failure, ...others] = readCatalogs([dir]).failures;
     assert.deepEqual(others, []);
     assert.equal(failure.id, AUTHORITY);
-    assert.equal(failure.reason, 'every release is yanked');
+    assert.equal(failure.reason, 'no released version is offered');
 });
 
 test('fails a connector with a version that is not semantic', (t) => {
@@ -482,25 +514,12 @@ test('fails a connector with a version that is not semantic', (t) => {
     assert.match(failures[0].reason, /latest/);
 });
 
-test('agrees with the shared version range vectors', (t) => {
+test('agrees with the shared version range vectors', () => {
     const vectors = JSON.parse(
         readFileSync(path.join(fixtureCatalog('public'), '../compat-vectors.json'), 'utf8'),
     );
-    const dir = copyCatalog(t, 'public');
-    const releaseFile = releasePath(LEGACY, '1.0.0');
     for (const {range, version, satisfies} of vectors) {
-        editIndex(dir, (index) => {
-            product(index, LEGACY).releases[0].version = version;
-        });
-        editRecord(dir, releaseFile, (manifest) => {
-            manifest.version = version;
-        });
-        editRecord(dir, advisoryPath(LEGACY, 1), (advisory) => {
-            advisory.affects = range;
-            advisory.action = {type: 'yank'};
-        });
-        const yanked = readCatalogs([dir]).failures.some((f) => f.id === LEGACY);
-        assert.equal(yanked, satisfies, `${version} in ${range}`);
+        assert.equal(affects({affects: range}, version), satisfies, `${version} in ${range}`);
     }
 });
 

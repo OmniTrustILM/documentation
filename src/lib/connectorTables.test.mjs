@@ -274,7 +274,7 @@ test('shows what a connector states about sizing', () => {
 
 function changelog(release) {
     const edited = connector('example-authority-connector', (c) => {
-        c.releases = [{...c.releases[1], ...release}];
+        c.releases = [{...c.releases[0], ...release}];
     });
     return changelogTable(edited);
 }
