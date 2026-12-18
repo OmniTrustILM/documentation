@@ -60,7 +60,9 @@ Unlike most certificate events, **Certificate Uploaded cannot be overridden per 
 
 Custom attribute values supplied in the upload request take precedence: they are applied after the action triggers run and override any conflicting values the triggers set.
 
-The administrator interface uploads certificates asynchronously. A `202 Accepted` response confirms submission for processing. An ignore trigger can still prevent the certificate from entering the inventory. A synchronous API request waits for processing to finish and reports an error if the certificate was not added.
+With [Automatic Ownership](../../../settings/platform.md#upload) enabled, the platform sets the uploader as owner after the upload is stored and the action triggers have run. If a trigger assigns or clears the owner, its choice takes precedence. An automatic assignment appears under **Event History** in the certificate detail. The [default internal notification](../../architecture/notifications.md#default-recipients) goes to the certificate's owner and groups, so the uploader receives it when they become the owner.
+
+In the certificate inventory, [Import certificates and keys](../../../quick-start/certificate-management/import-certificates-and-keys.mdx) waits for processing and shows the result for each entry, including a single-certificate import. For an asynchronous API upload, `202 Accepted` confirms submission for processing. An ignore trigger can still prevent the certificate from entering the inventory. A synchronous API upload waits for processing and reports an error if the certificate was not added.
 
 #### Why a certificate was not added {/* #rejected-uploads */}
 
