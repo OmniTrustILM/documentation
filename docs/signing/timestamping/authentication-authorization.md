@@ -28,7 +28,7 @@ The client certificate header and its setup are described in [Client Certificate
 
 ### Delegation tokens
 
-When the `TSP Profile` accepts bearer tokens, the timestamping endpoint applies the same [delegation validation](../../certificate-key/concept-design/architecture/access-control/identification.md#delegation-tokens) as the API. Configure [allowed delegates](../../certificate-key/settings/authentication.md#allowed-delegates) on the OAuth 2.0 provider that issues the token.
+When the TSP Profile enables [Bearer Token authentication](./tsp-profile.md#bearer-token), the timestamping endpoint applies the same [delegation validation](../../certificate-key/concept-design/architecture/access-control/identification.md#delegation-tokens) as the API. Configure [allowed delegates](../../certificate-key/settings/authentication.md#allowed-delegates) on the OAuth 2.0 provider that issues the token.
 
 The user still needs the permissions listed below. The [audit record](../../certificate-key/logging/audit-logs.md#delegated-requests) names both the user and the immediate delegate.
 
