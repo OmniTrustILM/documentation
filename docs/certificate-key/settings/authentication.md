@@ -8,25 +8,17 @@ sidebar_position: 30
 
 ## OAuth 2.0 provider management
 
-OAuth 2.0 providers can be managed using [OAuth2 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}).
+Manage providers in **Settings → Authentication** or through the [OAuth 2.0 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). See [Configure an OAuth 2.0 provider in Keycloak](../integration-guides/keycloak/provider-settings.md) for a setup example.
 
-Example of how to set a provider can be found in [Keycloak Integration Guide](../integration-guides/keycloak/provider-settings).
-
-OAuth 2.0 providers support both sessions, that are useful for browser-based authentication, and also token-based authentication using `Authorization: Bearer` header that is useful for system-based integration.
+In **Authentication schemes**, choose **OAuth2 Flow** for browser sign-in, **JWT Bearer** for API requests with access tokens, or **Application** to [publish sign-in settings for applications](#sign-in-for-applications). Selecting **Application** also adds **JWT Bearer**. Keep the existing schemes you still use when editing the provider.
 
 ### Concurrent changes
 
-When two administrators edit the same provider, the later save does not silently overwrite the earlier one. In the administrator interface, a save is refused when the provider was changed since its form was opened; reload the provider to see the current settings and make the change again.
+If another administrator changes the provider while the edit form is open, a save may be refused. Reload the provider, review the current settings, and reapply your changes.
 
-The API offers the same protection. The [provider's settings](/api/core-other#tag/settings/GET/v1/settings/authentication/oauth2Providers/{providerName}) are returned with an `ETag` header. Send that value in the `If-Match` header of the [update](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}), and the update is refused with `412 Precondition Failed` when the provider changed since it was read, or no longer exists:
+When using the API, read the [provider settings](/api/core-other#tag/settings/GET/v1/settings/authentication/oauth2Providers/{providerName}) and send the returned `ETag` value, including its quotes, in the `If-Match` header of the [update request](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). If the tag has changed or the provider has been deleted, the API returns `412 Precondition Failed`. `If-Match: *` requires the provider to exist. An update without `If-Match` can overwrite concurrent changes.
 
-```json
-{
-  "message": "OAuth2 provider 'keycloak' was changed since it was read. Reload it and try again."
-}
-```
-
-`If-Match: *` matches any existing provider. An update without `If-Match` applies unconditionally. The client secret does not contribute to the tag, so a change of the secret alone does not refuse an update.
+The update replaces the provider's writable configuration. Include the settings you want to keep, such as allowed delegates or application sign-in. Omit `clientSecret` to retain the stored secret. Changing only the secret leaves the `ETag` unchanged.
 
 ## Username resolution
 
@@ -51,43 +43,46 @@ Issuer URLs must be unique across configured OAuth 2.0 providers — the provide
 
 ## Sign-in for applications
 
-Applications that call the API on behalf of a user, such as a command-line tool or a desktop client, need to know where to obtain a token. The platform publishes this as OAuth 2.0 Protected Resource Metadata ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728)): a public document that lists the OAuth 2.0 providers enabled for applications. An application reads the document, lets the user sign in at one of the listed providers, and calls the API with the access token in the `Authorization: Bearer` header.
+Applications such as desktop clients and command-line tools can discover where users sign in from the platform address. The platform publishes OAuth 2.0 Protected Resource Metadata ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html)) at a public URL for the API. An application can discover an authorization server there, sign the user in, and send the access token in the `Authorization: Bearer` header. The user's existing permissions still control what the application can do.
 
 ### Enable a provider for applications
 
-A provider is listed once its `applications` block is enabled in the [OAuth2 provider settings](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}):
+1. Register a public client with your identity provider. Use the authorization code flow with PKCE and register the application's redirect URIs. For Keycloak, follow [Sign-in for applications](../integration-guides/keycloak/provider-settings.md#sign-in-for-applications).
+2. In **Settings → Authentication**, open the OAuth 2.0 provider and select **Edit**. Under **Authentication schemes**, add **Application**. Keep the authentication schemes already in use.
+3. In **Sign-in for applications**, enter the public settings your applications need and select **Save**.
 
-| Field | Description |
-|---|---|
-| `enabled` | Lists the provider in the document. Default `false`; a provider without the block is not listed. Requires the provider's `issuerUrl`, which is published, so it must be an `http` or `https` URL with a valid host name and without credentials, query or fragment. |
-| `name` | Name an application shows to its users. The provider name is used when not set. |
-| `clientId` | Client ID that applications use. It must differ from the provider's `clientId`, which is the confidential client of the platform's own browser login. |
-| `scopes` | Scopes that applications request. Blank entries are refused; duplicates are removed. |
-| `resource` | Resource indicator ([RFC 8707](https://www.rfc-editor.org/rfc/rfc8707)) that applications send to the provider: an absolute `http` or `https` URI without credentials or a fragment. |
+| Setting | API field | What to enter |
+|---|---|---|
+| Application scheme | `enabled` | Publishes the provider when enabled. The provider needs an HTTP or HTTPS issuer URL with a valid host and without credentials, a query, or a fragment. Use the public HTTPS issuer that applications can reach. |
+| **Display name** | `name` | The name applications display. The provider name is used by default. |
+| **Public client Id** | `clientId` | The client ID that applications use, if you want to publish one. It must differ from the confidential client ID used for the platform's browser sign-in. |
+| **Application scopes** | `scopes` | The scopes applications should request. Empty entries are rejected and duplicates are removed. |
+| **Resource** | `resource` | Set this [RFC 8707 resource indicator](https://www.rfc-editor.org/rfc/rfc8707.html) only when the identity provider expects it. Use an absolute HTTP or HTTPS URI without credentials or a fragment. |
 
-Applications cannot keep a client secret, so their client in the identity provider is a public client that uses the authorization code flow with PKCE. The tokens it issues are validated like any other bearer token of the provider: they must carry an accepted audience and the claim described in [Username resolution](#username-resolution).
+In the API, these fields are part of the provider's `applications` object. A provider with the object absent or disabled stays out of the public document. To disable discovery in the administrator interface, remove **Application** from the provider's schemes and save.
 
-An example for Keycloak is in the [Keycloak Integration Guide](../integration-guides/keycloak/provider-settings#sign-in-for-applications).
+The provider's issuer and the application settings you enter are public. Use the issuer URL that the identity provider publishes and keep credentials and private addresses out of the published fields. The access token must satisfy the provider's audience checks and supply the [username claim](#username-resolution).
 
-### Protected resource metadata
+### Check the published metadata
 
-The document is served without authentication at `https://<PLATFORM_DOMAIN>/.well-known/oauth-protected-resource/api`. Check it with `curl`:
+Fetch the document from the platform's public address. This request needs no credentials:
 
 ```bash
-curl https://<PLATFORM_DOMAIN>/.well-known/oauth-protected-resource/api
+curl --fail-with-body --silent --show-error \
+  https://ilm.example.com/.well-known/oauth-protected-resource/api
 ```
 
-With the provider `keycloak` from the Keycloak example enabled for applications, the response is:
+With the example Keycloak provider enabled for applications, the response looks like this:
 
 ```json
 {
-  "resource": "https://<PLATFORM_DOMAIN>/api",
+  "resource": "https://ilm.example.com/api",
   "resource_name": "OmniTrust ILM",
-  "authorization_servers": ["https://<KEYCLOAK_DOMAIN>/realms/ILM/"],
+  "authorization_servers": ["https://identity.example.com/realms/ILM"],
   "bearer_methods_supported": ["header"],
   "otilm_authorization_servers": [
     {
-      "issuer": "https://<KEYCLOAK_DOMAIN>/realms/ILM/",
+      "issuer": "https://identity.example.com/realms/ILM",
       "name": "Keycloak",
       "client_id": "ilm-applications",
       "scopes": ["openid"]
@@ -96,24 +91,51 @@ With the provider `keycloak` from the Keycloak example enabled for applications,
 }
 ```
 
-- `resource` and the address of the document are derived from the request, so they follow the domain under which the platform is reached.
-- `authorization_servers` holds the `issuerUrl` of every provider enabled for applications, ordered by provider name.
-- `otilm_authorization_servers` holds one entry per listed provider with the details an application needs to sign in. `client_id` and `resource` appear only when they are set; `scopes` is always present and may be empty.
-- When no provider is enabled for applications, both lists are empty.
+Both lists contain the enabled providers, ordered by provider name. They are empty when every provider has application sign-in disabled. The ILM extension `otilm_authorization_servers` includes the sign-in settings for each provider. It omits `client_id` and `resource` when they are unset and always includes the `scopes` list. The top-level `resource` identifies the API at the address used to reach the platform.
 
-The document contains nothing else from the provider settings.
+### Discover the metadata from the API
 
-### Authentication challenge
-
-Every request that the API refuses with `401 Unauthorized` carries a `WWW-Authenticate` header that points to the document, so an application can find where to sign in without prior configuration:
+When the platform's main API authentication layer refuses a request with HTTP `401 Unauthorized`, it includes the metadata URL in the `WWW-Authenticate` challenge. Try a protected API request without an access token:
 
 ```bash
-curl -i https://<PLATFORM_DOMAIN>/api/v1/auth/profile
+curl --include https://ilm.example.com/api/v1/auth/profile
 ```
 
 ```http
 HTTP/1.1 401 Unauthorized
-WWW-Authenticate: Bearer resource_metadata="https://<PLATFORM_DOMAIN>/.well-known/oauth-protected-resource/api"
+WWW-Authenticate: Bearer resource_metadata="https://ilm.example.com/.well-known/oauth-protected-resource/api"
 ```
 
-When a bearer token was sent and refused, the header keeps the error parameters of [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750#section-3) and adds the same parameter at the end, for example `Bearer error="invalid_token", error_description="...", error_uri="...", resource_metadata="..."`.
+If a bearer token was sent and refused, the challenge also retains the [RFC 6750 error parameters](https://www.rfc-editor.org/rfc/rfc6750.html#section-3) that describe the refusal. If the reported metadata URL uses an unexpected host or scheme, check the public address forwarded by your gateway.
+
+## Allowed delegates
+
+Allow a delegate when an integration presents an [access token issued on behalf of a user](../concept-design/architecture/access-control/identification.md#delegation-tokens). Set up delegation at your identity provider first. For Keycloak, follow [Delegate access through token exchange](../integration-guides/keycloak/delegation.md).
+
+1. In **Settings → Authentication**, edit the OAuth 2.0 provider that issues the integration's tokens.
+2. In **Allowed delegates**, enter the integration's exact identifier, such as `automation-client`. Press **Enter** to add it. Matching is case-sensitive and wildcards are unsupported.
+3. Leave **Delegate claim** blank to use `client_id`, or enter the claim your provider uses inside `act`. For example, enter `sub` if the provider identifies the delegate solely by its subject. With Keycloak client delegation, prefer the client ID because the service account's subject can change when a realm is recreated.
+4. Save the provider and test a request from the integration. In [Audit Logs](../logging/audit-logs.md#delegated-requests), confirm that the record names the user and the expected delegate.
+
+To remove a delegate, remove its entry and save the provider. Changes apply on the next bearer request. An empty list rejects every delegation token from that provider.
+
+You can also configure delegation through the [OAuth 2.0 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). Include these fields in the complete provider configuration:
+
+```json
+{
+  "allowedDelegates": ["automation-client"],
+  "delegateClaim": "client_id"
+}
+```
+
+ILM trims surrounding whitespace from allowlist entries and ignores empty entries. It rejects duplicate identifiers and identifiers longer than 255 characters. Omit `delegateClaim` to use `client_id` in the API. An explicit claim name must contain a non-blank string.
+
+### Upgrading existing delegated integrations
+
+Before upgrading to 2.21.0, identify integrations that already send tokens with an `act` claim. An upgraded Core instance returns HTTP `401` for these requests until you allow the delegate on the issuing provider. Pause delegated requests during the upgrade to avoid failed requests or missing audit attribution. Tokens without `act` continue to work as before.
+
+1. Make a consistent [backup of your database and deployment configuration](../installation-guide/backup-recovery.md). Update log collectors and SIEM validation to accept [log record schema 1.2](../logging/log-record-structure.md#delegate) before upgrading Core.
+2. Follow the [upgrade guide for your deployment](../installation-guide/upgrade-instructions.md). Finish upgrading every Core instance before saving delegation settings or resuming delegated requests. During a mixed-version rollout, older nodes cannot read saved provider settings that include delegation fields. They can also drop delegate attribution from incoming audit messages and fail to list or export stored records that contain a delegate.
+3. Configure the allowed delegates, resume requests, and verify [audit attribution](../logging/audit-logs.md#delegated-requests).
+
+If you need to downgrade, older Core versions cannot read provider settings saved with the delegation fields or stored audit records containing `actor.delegate`. Changing the provider alone leaves those audit records in the database. Keep a compatible Core version to read them, or export the records you must retain while 2.21.0 is running and restore the database and deployment configuration together from the pre-upgrade backup. Restoring the backup rolls back other ILM data and configuration changes made after it was taken. Downgrading restores the earlier behavior of ignoring `act`.

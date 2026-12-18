@@ -22,3 +22,10 @@ export const cliVersion = '1.1.0';
 export const operatorDocsRef = 'v1.1.0';
 export const cliDocsRef = 'v1.1.0';
 export const devenvDocsRef = 'a0c329790f17e625d1544e5dd859dd9cbea88f07';
+
+/**
+ * The release of each connector whose documentation the site shows, by connector id: a released
+ * version in the connector catalogs. A connector that is not listed is not shown. Run
+ * `yarn sync-connector-docs` after a change.
+ */
+export const connectorVersions = {};

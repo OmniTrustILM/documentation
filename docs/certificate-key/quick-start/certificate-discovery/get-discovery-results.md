@@ -92,5 +92,5 @@ Steps to get `Discovery` results:
 
 The **Results** tab shows one tab per resource, **Certificate** and **Key**, when the discovery targets more than one. Each lists **All** items, or only the **New** or **Existing** ones:
 
-- **Discovered Certificates** lists the certificates, each linked to the certificate in the inventory. The **New** tab also shows the triggers evaluated on each certificate, and why a certificate could not be processed.
+- **Discovered Certificates** lists each certificate by common name. The name links to the inventory record when one exists. Otherwise, it appears as plain text. The **New** tab also shows the triggers evaluated on each certificate and why a certificate could not be processed.
 - **Discovered Key** lists the keys with their type, algorithm, size and fingerprint, each linked to the key once it is imported, and whether it is **Imported**, **Waiting** to be imported or **Not imported**, with the reason. Why a key is not imported is described in [Discovered keys](../../concept-design/modules/key-inventory.md#discovered-keys).
