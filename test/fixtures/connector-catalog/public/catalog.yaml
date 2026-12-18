@@ -1,0 +1,4 @@
+apiVersion: catalog.otilm.com/v1
+kind: Catalog
+name: example-catalog
+visibility: public

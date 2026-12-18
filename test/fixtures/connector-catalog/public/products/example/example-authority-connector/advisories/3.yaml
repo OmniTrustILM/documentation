@@ -1,0 +1,14 @@
+apiVersion: catalog.otilm.com/v1
+kind: Advisory
+publisher: example
+id: example-authority-connector
+number: 3
+revision: 1
+affects: "^1.0.0"
+action:
+  type: testedWith
+  target: Example CA
+  testedWith: ["2.1.0", "2.2.0"]
+reason: Tested with a newer Example CA release.
+reader: []
+published: "2026-06-03T08:00:00Z"
