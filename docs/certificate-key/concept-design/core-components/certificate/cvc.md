@@ -25,7 +25,7 @@ CVCs use holder and authority references in place of X.509 subject and issuer na
 
 To add a certificate issued elsewhere, such as a foreign CVCA certificate, [import it from a file](../../../quick-start/certificate-management/import-certificates-and-keys.mdx#import-a-file). Use a separate DER file for each CVC certificate you need to import. Discovery also imports CVCs when the discovery provider supplies them.
 
-From the certificate details, choose **Download**, then **Download** in the dialog. The file contains a single raw DER certificate with the `.cvc` extension. Import the issuer certificates separately if you need to build the chain in another system.
+From the certificate details, choose **Download**, then **Download** in the dialog. The file contains a single raw DER certificate with the `.cvc` extension. Download the issuer certificates individually if you need the chain in another system.
 
 ## Chain validation
 
@@ -44,7 +44,7 @@ If the issuer is missing, validation can finish with **Not checked** even though
 3. Choose a **Key Source**.
    - **External** uploads a signed CV request for a key you manage outside the platform. The request supplies the holder reference and public key.
    - **Existing Key** lets the platform build and sign the request using the chosen RSA or elliptic curve key and its **Token Profile**. Enter the **Holder Reference** in **Request Attributes**. It uses a two-letter country code, a mnemonic of up to nine printable ASCII characters, and a five-character sequence of digits or uppercase letters, for example `ZZDEMO00001`. The authority must provide its issuer certificate so the platform can set the authority reference.
-4. Fill in the required connector attributes and submit the request. The authority's certificate profile determines the role, access rights and validity of the issued certificate.
+4. Fill in the required connector attributes and select **Create**. The authority's certificate profile determines the role, access rights and validity of the issued certificate.
 
 The platform provides the **Holder Reference** field for the request it builds. The RA Profile does not define additional CVC request fields. Pre-registration applies to X.509 certificates.
 
