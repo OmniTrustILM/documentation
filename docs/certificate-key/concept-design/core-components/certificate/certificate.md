@@ -27,6 +27,7 @@ The certificate type determines the request format, the details shown in the inv
 | Type | Typical uses | Request format | Guide |
 |------|--------------|----------------|-------|
 | X.509 | TLS, email, document signing | PKCS#10 (default) or CRMF | [X.509](./x509.md) |
+| CVC | ePassports and electronic identity cards | CVC | [CVC](./cvc.md) |
 
 Use the **Type** filter in the [Certificate Inventory](../../modules/certificate-inventory.md) to find certificates of a given type.
 
@@ -271,15 +272,15 @@ Archived certificate can be unarchived to again allow all operations for the cer
 
 The platform stores the latest validation result for each certificate in the chain. Scheduled validation refreshes the result, and you can also run validation on demand.
 
-The following validation statuses are supported:
+See [X.509 validation](./x509.md#validation) or [CVC chain validation](./cvc.md#chain-validation) for the checks that apply to each type.
 
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
-| `NotChecked` | The `Certificate` validation was not run yet.                                        |
+| `NotChecked` | Validation has not run, or a required check could not run. For example, [CVC validation](./cvc.md#chain-validation) can return this status when the issuer is missing. |
 | `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
-| `Valid`      | The `Certificate` is valid according to validation described [on the X.509 page](./x509.md#validation).   |
-| `Invalid`    | The `Certificate` is invalid according to validation described [on the X.509 page](./x509.md#validation). |
+| `Valid`      | The certificate passed the validation checks for its type.   |
+| `Invalid`    | A validation check determined that the certificate is invalid. |
 | `Revoked`    | The `Certificate` is revoked.                                                        |
 | `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
