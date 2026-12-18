@@ -22,14 +22,14 @@ The `Notification Profile` represents configuration how notifications are handle
 | Notification instance | Defines which notification provider and instance should be used. It represents notification channel                                                                                          |
 | Internal notification | Indicates if internal notification should be executed or not                                                                                                                                 |
 | Frequency             | Minimum interval between notifications for a monitoring event, measured from the event that triggered the previous notification. |
-| Repetitions           | Maximum number of notifications for a monitoring event, including the first. |
+| Repetitions           | Maximum count for a monitoring event, including the first notification. For **Certificate not compliant**, failed attempts also count. |
 | Event data            | Categories of data about the event's object to include in external notifications. All disabled by default. See [Event data](#event-data)                                                    |
 
 :::note
 `Notification Profile` is versioned to ensure that already pending notifications are not influenced by configuration changes. The description and the [event data](#event-data) categories belong to the profile rather than to a version: changing them creates no new version and applies at once, also to pending notifications.
 :::
 
-The platform tracks **Frequency** and **Repetitions** separately for each notification profile, object, and [monitoring event](workflow/event.md#supported-events). Leave both fields empty to send one notification attempt per period of non-compliance for **Certificate not compliant**. For **Certificate expiring** and **Certificate renewal due**, a profile with both fields empty can send a notification each time a matching trigger runs.
+The platform tracks **Frequency** and **Repetitions** separately for each notification profile, object, and [monitoring event](workflow/event.md#supported-events). Leave both fields empty to send one notification attempt per period of non-compliance for **Certificate not compliant**. For **Certificate expiring** and **Certificate renewal due**, a profile with both fields empty can send a notification on each event raise when a trigger matches.
 
 ## Send notifications on events
 
@@ -44,15 +44,15 @@ The [Event Viewer](workflow/event-viewer.md) shows each trigger evaluation and a
 
 ## Reminders for non-compliant certificates
 
-Follow [Send notifications on events](#send-notifications-on-events) and attach the trigger to [Certificate not compliant](workflow/event.md#certificate-not-compliant-event). In the notification profile, set **Frequency**, **Repetitions**, or both. For internal delivery, enable **Send internal notifications** and choose a recipient type that supports it, such as **Owner** or **Group**. For external delivery, **Default** resolves to the [certificate owner and groups](../architecture/notifications.md#default-recipients).
+Follow [Send notifications on events](#send-notifications-on-events) and attach the trigger to [Certificate not compliant](workflow/event.md#certificate-not-compliant-event). In the notification profile, set **Frequency**, **Repetitions**, or both. For internal delivery, enable **Send internal notifications** and choose **Owner**, **User**, **Group**, or **Role**. If you choose **Default** for external delivery, it resolves to the [certificate owner and groups](../architecture/notifications.md#default-recipients).
 
-For example, set **Frequency** to `1d` and **Repetitions** to `3` for one initial attempt and up to two reminders at least one day apart. Failed delivery attempts also count toward the limit. The hourly check can raise a reminder once the interval has elapsed.
+For example, set **Frequency** to `1d` and **Repetitions** to `3` for one initial attempt and up to two reminders at least one day apart. A failed delivery attempt also counts toward the limit and starts the next interval. The hourly check can raise a reminder once the interval has elapsed.
 
 ### Existing profiles and upgrades
 
-Review any profile already used for **Certificate not compliant** before upgrading to 2.21.0. A trigger using a profile with **Frequency** or **Repetitions** set can start sending reminders after upgrade. Certificates that are already **Not compliant** become eligible for reminders after their next transition to that status.
+Starting with 2.21.0, **Certificate not compliant** uses **Frequency** and **Repetitions** from its notification profiles. Review those settings and their triggers before upgrading. Reminders can start when a certificate next transitions to **Not compliant** after the upgrade, including certificates already in that status at upgrade time.
 
-If you edit a profile during a period of non-compliance, existing reminders keep the frequency and repetition limit from the first notification attempt. The updated settings apply when the certificate next becomes non-compliant.
+Reminders for an ongoing period of non-compliance use the profile version from the first notification attempt. The latest version applies when the certificate next becomes non-compliant.
 
 ## Event data
 
