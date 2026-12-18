@@ -74,7 +74,7 @@ External authentication servers is responsible to provide consistent JWT that is
 
 ## Delegation tokens
 
-An integrated system can present an access token with the [RFC 8693 actor claim](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1), `act`, to make a request on behalf of a user. The top-level `sub` identifies that user; the usual username claim and roles still identify and authorize the user in the platform. The delegate identified inside `act` is not a platform user and receives no platform role or permission. Ownership, certificate history, and the event history of other objects continue to name the user.
+An integrated system can present an access token with the [RFC 8693 actor claim](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1), `act`, to make a request on behalf of a user. The top-level `sub` identifies the user at the issuer. ILM resolves the user's account through the provider's [username claim](../../../settings/authentication.md#username-resolution) and uses that user's roles and permissions. The delegate receives no ILM roles or permissions of its own. Ownership and object history still identify the user.
 
 The external identity provider issues the token and performs any token exchange. Core only validates the resulting access token. It selects the OAuth 2.0 provider by the token's issuer and applies the existing issuer, signature, audience, and time validation, including clock skew. It then checks the delegate against that provider's [allowed delegates](../../../settings/authentication.md#allowed-delegates). The delegate comes only from the signature-validated access token, never from User Info claims.
 
@@ -93,9 +93,10 @@ For example, the following decoded claims identify `jane.admin` as the user and 
 }
 ```
 
-With the default delegate claim, `client_id`, the provider must allow exactly `automation-client`. Authentication fails with HTTP `401` if the allowlist is empty, the delegate is not allowed, `act` is not an object, or the selected claim inside `act` is missing, blank, or not a string. Only the immediate delegate, the outermost `act`, is checked and [recorded in the audit log](../../../logging/log-record-structure.md#delegate). Nested `act` objects are accepted but are not checked or recorded.
+With the default delegate claim, `client_id`, the provider must allow exactly `automation-client`. Authentication fails with HTTP `401` if the allowlist is empty, the delegate is not allowed, `act` is not an object, or the selected claim inside `act` is missing, blank, or not a string. Only the immediate delegate, the outermost `act`, is checked and [recorded in the audit log](../../../logging/log-record-structure.md#delegate). ILM ignores any nested delegation chain.
 
-These rules apply to OAuth 2.0 bearer authentication on the API and the [timestamping endpoint](../../../../signing/timestamping/authentication-authorization.md#delegation-tokens). A token without `act`, interactive OIDC sign-in, client certificates, and other authentication methods keep their existing behavior. Delegation tokens are not supported by the MCP server.
+These rules apply to OAuth 2.0 bearer authentication on the API and the [timestamping endpoint](../../../../signing/timestamping/authentication-authorization.md#delegation-tokens). A token without `act`, interactive OIDC sign-in, client certificates, and other authentication methods keep their existing behavior.
+
 ## Identification order
 
 When identifying user, the following order is applied:

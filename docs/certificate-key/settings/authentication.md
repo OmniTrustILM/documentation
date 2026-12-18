@@ -37,14 +37,16 @@ Issuer URLs must be unique across configured OAuth 2.0 providers — the provide
 
 ## Allowed delegates
 
-For OAuth 2.0 bearer tokens carrying `act`, configure the provider's **Allowed delegates** and **Delegate claim** in the administrator interface, or use the [OAuth2 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}).
+Allow a delegate when an integration presents an [access token issued on behalf of a user](../concept-design/architecture/access-control/identification.md#delegation-tokens). Set up delegation at your identity provider first. For Keycloak, follow [Delegate access through token exchange](../integration-guides/keycloak/delegation.md).
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `allowedDelegates` | `[]` | Exact identifiers of systems allowed to act on behalf of users. An empty list refuses every token carrying `act`. There is no wildcard matching. |
-| `delegateClaim` | `client_id` | Claim name inside the outermost `act` object used as the delegate identifier. It does not select a top-level token claim. |
+1. In **Settings → Authentication**, edit the OAuth 2.0 provider that issues the integration's tokens.
+2. In **Allowed delegates**, enter the integration's exact identifier, such as `automation-client`. Press **Enter** to add it. Matching is case-sensitive and wildcards are unsupported.
+3. Leave **Delegate claim** blank to use `client_id`, or enter the claim your provider uses inside `act`. For example, enter `sub` if the provider identifies the delegate solely by its subject. With Keycloak client delegation, prefer the client ID because the service account's subject can change when a realm is recreated.
+4. Save the provider and test a request from the integration. In [Audit Logs](../logging/audit-logs.md#delegated-requests), confirm that the record names the user and the expected delegate.
 
-For example, merge these fields into the complete configuration of the provider that issues your integration's access tokens:
+To remove a delegate, remove its entry and save the provider. Changes apply on the next bearer request. An empty list rejects every delegation token from that provider.
+
+You can also configure delegation through the [OAuth 2.0 provider settings API](/api/core-other#tag/settings/PUT/v1/settings/authentication/oauth2Providers/{providerName}). Include these fields in the complete provider configuration:
 
 ```json
 {
@@ -53,10 +55,14 @@ For example, merge these fields into the complete configuration of the provider 
 }
 ```
 
-Identifiers are case-sensitive and matched exactly. When saved, surrounding whitespace in allowlist entries is removed and empty entries are omitted; duplicate entries and identifiers longer than 255 characters are rejected. The delegate claim name is trimmed and must not be blank. A saved change is audited and takes effect on the next bearer request, including when the user's identity is cached.
+ILM trims surrounding whitespace from allowlist entries and ignores empty entries. It rejects duplicate identifiers and identifiers longer than 255 characters. Omit `delegateClaim` to use `client_id` in the API. An explicit claim name must contain a non-blank string.
 
-Keep `client_id` when the issuer puts a stable client identifier in `act.client_id`, as [Keycloak client delegation](../integration-guides/keycloak/delegation.md) does. Change it only when the issuer uses a different claim inside `act`. For example, use `sub` and allow the actor's subject identifier if that is the only actor identifier the issuer provides. Keycloak's `act.sub` is a service-account user ID; it can change when a realm is recreated or re-imported, so `client_id` is the more stable choice for client delegation.
+### Upgrading existing delegated integrations
 
-The platform rejects a token with HTTP `401` when `act` is not an object, the configured delegate claim is missing, blank, or not a string, or its value is not allowed. Nested actors do not change this check: only the outermost `act` is checked and recorded. A token without `act` does not need an allowed delegate.
+Before upgrading to 2.21.0, identify integrations that already send tokens with an `act` claim. ILM now requires those delegates to be allowed on the issuing provider. Plan to pause delegated requests during the upgrade to avoid HTTP `401` responses or missing audit attribution. Tokens without `act` continue to work as before.
 
-Allowing a delegate does not grant permissions to it or change the user's authorization. The user's existing roles and permissions govern every operation, including access to RA profiles. The delegate is taken only from the signature-validated access token; changing User Info claims cannot allow a delegate. See [Identification](../concept-design/architecture/access-control/identification.md#delegation-tokens) for token validation and [Audit Logs](../logging/audit-logs.md#delegated-requests) for attribution.
+1. Make a consistent [backup of your database and deployment configuration](../installation-guide/backup-recovery.md). Update log collectors and SIEM validation to accept [log record schema 1.2](../logging/log-record-structure.md#delegate) before upgrading Core.
+2. Follow the [upgrade guide for your deployment](../installation-guide/upgrade-instructions.md). Finish upgrading every Core instance before saving delegation settings or resuming delegated requests. During a mixed-version rollout, older nodes can drop delegate attribution from incoming audit messages and fail to list or export stored records that already contain a delegate.
+3. Configure the allowed delegates, resume requests, and verify [audit attribution](../logging/audit-logs.md#delegated-requests).
+
+If you need to downgrade, older Core versions cannot read provider settings saved with the delegation fields or stored audit records containing `actor.delegate`. Changing the provider alone leaves those audit records in the database. Keep a compatible Core version to read them, or export the records you must retain while 2.21.0 is running and restore the database and deployment configuration together from the pre-upgrade backup. Downgrading restores the earlier behavior of ignoring `act`.

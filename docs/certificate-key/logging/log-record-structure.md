@@ -12,7 +12,7 @@ When Core writes its application logs in a JSON format, each audit and event log
 
 The current record schema is **1.2**. It adds the optional `actor.delegate` object for [delegated bearer requests](../concept-design/architecture/access-control/identification.md#delegation-tokens). Core 2.21.0 continues to read existing records, including schema 1.1 records without a delegate. Log collectors and SIEM pipelines that validate records must accept schema 1.2 before upgraded nodes begin sending them.
 
-Older Core versions cannot deserialize database records containing `actor.delegate`; their audit log listing and export can fail if they encounter those rows. This differs from receiving an audit message through JMS, where an older receiver accepts the message but drops the delegate. Complete the Core rollout before enabling delegated traffic and follow the [downgrade guidance](../installation-guide/upgrade-instructions.md#upgrading-to-2210) before restoring an older version.
+Before a rolling upgrade or downgrade, follow the [delegation compatibility instructions](../settings/authentication.md#upgrading-existing-delegated-integrations).
 
 ## Log structure
 
@@ -92,7 +92,7 @@ For example, the actor portion of a schema 1.2 audit record can be:
 }
 ```
 
-The optional object leaves room for a future delegation chain, but only the immediate delegate is recorded today. Records for direct requests omit the delegate. Certificate history and other objects' event history continue to identify the user, and audit records created asynchronously by triggers and workflows name the user only. Complete access tokens are never included in the record; authentication failure messages use the existing redacted-token representation without its signature.
+Records for direct requests omit the delegate. See [Audit Logs](audit-logs.md#delegated-requests) for attribution and filtering.
 
 ### Source
 

@@ -6,11 +6,11 @@ sidebar_position: 10
 
 An integrated client can call the platform on behalf of a user with a delegated access token. Keycloak issues and exchanges the tokens; Core validates the result and applies the user's existing permissions. See [Identification](../../concept-design/architecture/access-control/identification.md#delegation-tokens) for the platform's rules.
 
-This configuration targets **Keycloak 26.8.1**, the version pinned by the delegation end-to-end test fixture. The chart's default Keycloak image may be older; check its version before enabling these features.
+These steps use **Keycloak 26.8.1**. Check the version and enabled features on your Keycloak server before configuring clients.
 
 ## Enable the Keycloak features
 
-Token exchange delegation and parameterized scopes are preview features, disabled by default. The platform does not enable them automatically. Keycloak's [feature guidance](https://www.keycloak.org/server/features) describes their preview status. Enable both explicitly:
+Token exchange delegation and parameterized scopes are preview features, disabled by default. Keycloak's [feature guide](https://www.keycloak.org/server/features) describes their preview status. For a standard Keycloak installation, enable both features at startup:
 
 ```bash
 bin/kc.sh start --features=token-exchange-delegation,parameterized-scopes
@@ -18,7 +18,9 @@ bin/kc.sh start --features=token-exchange-delegation,parameterized-scopes
 
 ### Helm chart
 
-The internal Keycloak chart accepts image and argument overrides under `keycloakInternal.image`. Its default startup uses `--optimized`, so the features must already be enabled in a compatible image. Build your Keycloak 26.8.1 image with:
+Check whether your bundled Keycloak image already includes both features. If it does, continue to [client configuration](#configure-client-delegation). If you need a custom image, build it with the features enabled before deploying it. The Helm chart starts Keycloak with `--optimized`, which uses the features selected at image build time.
+
+For a custom Keycloak 26.8.1 image, use these build options:
 
 ```bash
 /opt/keycloak/bin/kc.sh build \
@@ -26,7 +28,7 @@ The internal Keycloak chart accepts image and argument overrides under `keycloak
   --features=token-exchange-delegation,parameterized-scopes
 ```
 
-Preserve the other requirements of the chart's optimized image, including its database tooling, trust configuration, and probes. Follow the [Keycloak image build guide](https://www.keycloak.org/server/containers) and the platform's [optimized image source](https://github.com/OmniTrustILM/keycloak-optimized). Reference the resulting image in your values:
+Preserve the other requirements of the chart's optimized image, including its database tooling, trust configuration, and probes. Follow the [Keycloak image build guide](https://www.keycloak.org/server/containers). Reference the resulting image in your Helm values:
 
 ```yaml
 global:
@@ -45,7 +47,7 @@ The example image name is a placeholder for your built image. Adding build-time 
 
 ### Kubernetes Operator
 
-For managed Keycloak, set the version and pass the Keycloak CR's feature fields through the existing [managed overrides](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#managed-keycloak-keycloak-operator):
+For managed Keycloak, use the [managed overrides](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#managed-keycloak-keycloak-operator) if your deployment needs these features enabled. For example, this configuration selects a stock Keycloak 26.8.1 image and sets its features:
 
 ```yaml
 spec:
@@ -61,7 +63,7 @@ spec:
               - parameterized-scopes
 ```
 
-This uses the upstream Keycloak Operator's [feature configuration](https://www.keycloak.org/operator/advanced-configuration). Include any other features your deployment already enables. For external Keycloak, configure the features on that server instead. Neither deployment method configures delegation permissions or user consent for you.
+This override replaces the upstream Keycloak Operator's [enabled feature list](https://www.keycloak.org/operator/advanced-configuration). Include any features your deployment already uses. If your deployment starts a prebuilt image in optimized mode, the image must already contain these features. For external Keycloak, configure the features on that server. Configure permissions and consent for your actor client in Keycloak after enabling the features.
 
 ## Configure client delegation
 
@@ -90,6 +92,6 @@ Keycloak 26.8 uses FGAP V2 delegation permissions and the `delegation:client` / 
 
 ## Allow the actor in the platform
 
-In the [OAuth 2.0 provider settings](../../settings/authentication.md#allowed-delegates), add `automation-client` to `allowedDelegates` and keep `delegateClaim` as `client_id`. Use the client ID, not the service-account user's UUID, as the allowed identifier. The service-account subject is additionally recorded in the audit log when it differs.
+In the [OAuth 2.0 provider settings](../../settings/authentication.md#allowed-delegates), add `automation-client` to **Allowed delegates** and use `client_id` as the **Delegate claim**.
 
-Present the exchanged access token as a bearer token to the API or timestamping endpoint. Confirm that the [audit log](../../logging/audit-logs.md#delegated-requests) names the user and the delegate. An empty allowlist, an unrecognized actor, or a malformed actor claim produces HTTP `401`. Nested actors do not grant additional access; only the outermost actor is checked and recorded.
+Use the exchanged access token as a bearer token for an API or timestamping request the user has permission to make. Check that the [audit log](../../logging/audit-logs.md#delegated-requests) names the user and shows `automation-client` as the delegate.

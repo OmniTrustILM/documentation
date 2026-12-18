@@ -4,7 +4,7 @@ sidebar_position: 11
 
 # Timestamping request flow
 
-A timestamp request is a short conversation: a client asks the platform to certify "this hash existed at this time," and the platform either hands back a signed proof or explains why it can't. This page walks through that conversation stage by stage, so you can see what the platform checks, what it produces, and where a request can be rejected. It covers the **Timestamping** workflow with the **Managed · Static Key** scheme — currently the only combination available (see [Timestamping overview](./overview.md)).
+A timestamp request is a short conversation: a client asks the platform to certify "this hash existed at this time," and the platform either hands back a signed proof or explains why it can't. This page walks through that conversation stage by stage, so you can see what the platform checks, what it produces, and where a request can be rejected. It covers the **Timestamping** workflow with the **Managed · Static Key** scheme (see [Timestamping overview](./overview.md)).
 
 ---
 

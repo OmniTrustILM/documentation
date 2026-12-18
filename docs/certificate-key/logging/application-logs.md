@@ -51,7 +51,7 @@ Every JSON line carries the time, the log level, the name of the logger, the thr
 
 Most audit records are written separately from the request that caused them, so an audit line does not necessarily carry the `log_actor_` and `log_source_` fields of the request. Who performed the operation, and from where, is in the `actor` and `source` of its `log_record`.
 
-For a delegated bearer request, use `log_record.actor.delegate.identifier` and, when present, `log_record.actor.delegate.subject` to correlate the integration with the user in `log_record.actor`. These fields belong to [record schema 1.2](log-record-structure.md#delegate); update schema validation in the collector or SIEM before upgrading. The delegate identifies only the outermost actor. Audit records created asynchronously by triggers and workflows continue to name the user only. Complete access tokens are never logged; authentication failure messages use the existing redacted-token representation without its signature.
+To correlate delegated requests in a log collector, use `log_record.actor.delegate.identifier` and the optional `log_record.actor.delegate.subject` alongside the user in `log_record.actor`. Update your collector to accept [record schema 1.2](log-record-structure.md#delegate) before upgrading Core.
 
 ### Storing JSON logs in Elasticsearch or OpenSearch
 
