@@ -1,7 +1,6 @@
 ---
 sidebar_position: 3
 sidebar_label: Azure Service Bus
-slug: /certificate-key/installation-guide/deployment/azure-service-bus
 ---
 
 # Azure Service Bus

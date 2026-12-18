@@ -1,7 +1,6 @@
 ---
 sidebar_position: 1
 sidebar_label: Overview
-slug: /certificate-key/installation-guide/deployment/messaging
 ---
 
 # Messaging
