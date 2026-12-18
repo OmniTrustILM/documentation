@@ -6,6 +6,15 @@ sidebar_position: 9
 
 How you upgrade the platform depends on how you deployed it. Upgrading should always be performed with caution. The upgrade process is **irreversible**, so it is essential to create backups of the database and of your deployment's configuration before proceeding.
 
+## Upgrading to 2.21.0
+
+Version 2.21.0 adds [renewal windows](../concept-design/core-components/renewal-window.md), ACME [renewal information](../protocols/acme/acme-profile.md#renewal-information) and [automatic renewal](../concept-design/core-components/workflow/execution.md#renew-certificate). Check the following before you upgrade:
+
+- **Opt-in renewal features** — policy windows, refresh from the certificate authority, automatic renewal and ACME renewal information start disabled. An administrator can [request early renewal](../concept-design/core-components/ra-profile.md#early-renewal) to set a window even with those features disabled. Without a window the **Certificate renewal due** event cannot fire. The ACME directory advertises renewal information and orders process `replaces` only when renewal information is enabled. `Expiring`, the expiring threshold and the **Certificate expiring** event are unchanged.
+- **ACME connector** — the version of the ACME connector that reports renewal information from the CA requires Core 2.21.0 or later. Upgrade Core first, or together with the connector. The connector no longer writes the `acmeAriWindow` metadata of issued certificates; values stored earlier remain as history.
+- **Updates through the API** — an `ACME Profile` update that leaves out `renewalInfoEnabled` or `renewalInfoRetryAfter` keeps their current values, see [ACME Profile](../protocols/acme/acme-profile.md). The `renewalInfo` section of the platform settings and the renewal settings of an `RA Profile` are replaced as a whole: a script that updates them without sending every value returns the missing ones to their defaults.
+- **Application properties** — the refresh of renewal information has its own [application properties](../concept-design/core-components/renewal-window.md#application-properties), `provider.renewal-info.*`. The refresh runs within Core and uses the defaults unless you configure it.
+
 ## Upgrading to 2.20.0
 
 Whatever your deployment, check the following before you upgrade to 2.20.0:

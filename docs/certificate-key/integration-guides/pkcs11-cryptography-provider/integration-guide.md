@@ -15,6 +15,7 @@ The connector implements the [Cryptography Provider v2](../../connectors/provide
 | Encryption and decryption | RSA only: PKCS#1 v1.5, and OAEP with SHA-1, SHA-256, SHA-384 or SHA-512                                                                           |
 | Random data               | Up to 1 MiB per request                                                                                                                           |
 | Key destruction           | Removes the key from the HSM                                                                                                                      |
+| Key listing               | Every private key on the token, with its public key where the token holds one, including keys created outside the platform               |
 
 The connector offers only what the HSM reports: an algorithm, key size or signature scheme appears when the token provides the mechanisms it needs, so the choices depend on the HSM and its firmware. Keys cannot be imported or exported through the platform, and every operation runs synchronously.
 
@@ -135,5 +136,11 @@ Create a [`Key`](../../concept-design/core-components/key.md) in the `Token Prof
 **Sensitive** and **Extractable** apply to the private key and cannot be changed after the key is created.
 
 A created key confirms the whole path: the connector reaches the HSM, the token accepts the PIN, and the HSM generates the selected algorithm. To test an operation, sign data with the key through the [Cryptographic Operations API](/api/core-cryptographic-operations).
+
+### Onboard existing keys
+
+Keys that the HSM token already holds can be onboarded into the platform; see [Onboard Keys from Key Storage](../../quick-start/key-management/onboard-keys-from-key-storage.mdx). The connector lists every private key on the token, together with the public-key object under the same `CKA_ID`. A private key without such an object is listed on its own.
+
+The connector addresses a key by its `CKA_ID`. It therefore offers a key for onboarding only when its private key has a `CKA_ID` of its own. For a key it cannot offer, the status tooltip shows the connector's diagnostic. The diagnostic names the attribute to fix on the HSM.
 
 If a step fails, see [Troubleshooting](../../installation-guide/deployment/pkcs11-cryptography-provider/troubleshooting.md).
