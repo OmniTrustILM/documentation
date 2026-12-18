@@ -155,6 +155,27 @@ Every resume response replaces the value. A resume response without `stoppable` 
 
 A run that stays stopped too long is cancelled by the platform, which then sends the connector a cancel on a best-effort basis.
 
+### Incremental discovery
+
+A connector that supports incremental discovery advertises `discoveryIncremental` on its `discovery` interface. The platform offers a [discovery window](../../concept-design/modules/discovery.md#discovery-window) for that interface.
+
+`Core` sends the optional `discoverSince` field on [initiate](/api/connector-discovery-provider-v2#tag/discovery-operations-v2/POST/v2/discoveryProvider/discoveries/initiate). The value is an RFC 3339 timestamp and can include fractional seconds.
+
+```json
+{
+  "runId": "00000000-0000-4000-8000-000000000001",
+  "resources": ["certificates"],
+  "attributes": [],
+  "deliveryModes": ["checkpointed", "buffered"],
+  "discoverSince": "2026-11-17T12:00:00Z"
+}
+```
+
+- **Present.** Discover items created or changed at or after this instant, using the dates the source provides.
+- **Absent.** Scan everything in scope. This includes unflagged connectors, full runs and **Since the last successful run** jobs without a successful execution in their history.
+
+`Core` sends this field only to interfaces that advertise support. A client or handler that strictly decodes requests may reject fields it does not recognize. Status, results, stop, resume and cancel omit `discoverSince`. Preserve the original value across the run, including when resuming from a checkpoint.
+
 ### Errors
 
 The connector answers errors as `application/problem+json`, following [Error Handling](../error-handling.md). These codes carry a meaning of their own in the run lifecycle:
@@ -198,6 +219,13 @@ When implementing the lifecycle:
 - **Expect concurrent requests for one run.** `Core` checks whether an operation is legal before it calls the connector, so two resumes, or a resume and a stop, can reach the connector at the same time. Serialize initiate, stop and resume per run.
 - **In buffered delivery, size result buffers for the polling interval.** After a drain that finds nothing new, the next one comes only at the next poll, as described in [Run lifecycle](#run-lifecycle).
 - **In checkpointed delivery, bound each results request** by time and by the page limits, and keep everything the next request needs in the checkpoint, as described in [Checkpointed delivery](#checkpointed-delivery). Several instances of the connector may serve one run's requests, one after another.
+
+When implementing incremental discovery:
+
+- Store the original `discoverSince` in the first checkpoint for checkpointed delivery and carry it forward as the checkpoint advances. In buffered delivery, keep it with the run and include it in any checkpoint used to continue the run.
+- Use a stable upper bound when the source supports one, so newly arriving records do not move the pages during a run. Keep that bound in the checkpoint if another request or connector instance needs it.
+- Allow for clock skew, delayed records and coarse source timestamps. If the source cannot filter at the exact instant, round toward an earlier start or scan a wider range. The platform displays the start point it sent, even if the connector reads further back.
+- Document which records and changes the source can report, which timestamps the connector uses, and any extra time it scans. Put a short explanation in the connector's discovery info attribute so users can see it while configuring a run.
 
 ## Specification
 
