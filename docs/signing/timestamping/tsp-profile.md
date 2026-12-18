@@ -77,7 +77,7 @@ When a request arrives, the platform looks up the username from the `Authorizati
 
 ### Bearer Token
 
-No user mapping is configured on the `TSP Profile` for **Bearer Token** authentication. When a request arrives with an `Authorization: Bearer` header, the platform decodes the JWT and resolves the platform user from its claims. The trust relationship is between the platform and the identity provider that signed the token. As long as the identity provider is trusted by the platform and a matching user exists in the platform, authentication succeeds without any additional configuration on the `TSP Profile`.
+No user mapping is configured on the `TSP Profile` for **Bearer Token** authentication. When a request arrives with an `Authorization: Bearer` header, the platform decodes the JWT and resolves the platform user from its claims. The trust relationship is between the platform and the identity provider that signed the token. Enable **Bearer Token** on the profile and configure the provider in ILM. Requests made on behalf of a user also go through [delegation token validation](./authentication-authorization.md#delegation-tokens).
 
 ### Client Certificate
 
