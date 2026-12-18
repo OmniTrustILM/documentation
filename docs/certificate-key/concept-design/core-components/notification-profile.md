@@ -50,7 +50,7 @@ For example, set **Frequency** to `1d` and **Repetitions** to `3` for one initia
 
 ### Existing profiles and upgrades
 
-Starting with 2.21.0, **Certificate not compliant** uses **Frequency** and **Repetitions** from its notification profiles. Review those settings and their triggers before upgrading. Reminders can start when a certificate next transitions to **Not compliant** after the upgrade, including certificates already in that status at upgrade time.
+Starting with 2.21.0, **Certificate not compliant** uses **Frequency** and **Repetitions** from its notification profiles. Review those settings and their triggers before upgrading. Certificates already **Not compliant** at upgrade time must leave that status and enter it again before reminders can start.
 
 Reminders for an ongoing period of non-compliance use the profile version from the first notification attempt. The latest version applies when the certificate next becomes non-compliant.
 
