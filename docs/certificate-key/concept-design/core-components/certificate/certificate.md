@@ -27,7 +27,7 @@ The certificate type determines the request format, the details shown in the inv
 | Type | Typical uses | Request format | Guide |
 |------|--------------|----------------|-------|
 | X.509 | TLS, email, document signing | PKCS#10 (default) or CRMF | [X.509](./x509.md) |
-| CVC | ePassports and electronic identity cards | CVC | [CVC](./cvc.md) |
+| CVC | ePassports and electronic identity cards | CV request | [CVC](./cvc.md) |
 
 Use the **Type** filter in the [Certificate Inventory](../../modules/certificate-inventory.md) to find certificates of a given type.
 
@@ -276,7 +276,7 @@ See [X.509 validation](./x509.md#validation) or [CVC chain validation](./cvc.md#
 
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
-| `NotChecked` | Validation has not run, or a required check could not run. For example, [CVC validation](./cvc.md#chain-validation) can return this status when the issuer is missing. |
+| `NotChecked` | Validation has not run yet. [CVC validation](./cvc.md#chain-validation) can also return this status when a missing certificate prevents the platform from checking the chain. |
 | `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
 | `Valid`      | The certificate passed the validation checks for its type.   |

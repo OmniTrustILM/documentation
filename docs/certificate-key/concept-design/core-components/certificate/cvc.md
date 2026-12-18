@@ -33,7 +33,7 @@ The platform matches each certificate's authority reference to the issuer's hold
 
 Validation checks the effective and expiration dates, signatures, and issuer chain. A terminal's expiration date cannot go beyond that of its DV. When the DV and terminal have the same terminal type, the platform also checks that the terminal's access rights fit within the DV's. For a CVCA link certificate, the validity check uses its effective date and ignores its expiration date. The other validation checks still apply.
 
-If the issuer is missing, validation can finish with **Not checked** even though it ran. Import the missing issuer and validate the certificate again. A failed signature or an invalid chain can produce **Invalid**. CVC validation uses no CRL or OCSP checks.
+When an issuer or a certificate higher in the chain is missing, the chain check reports **Not checked**. The overall status can also be **Not checked** if the remaining checks pass. Import the missing certificate and run validation again. The platform reports **Invalid** for a signature that fails verification or a chain whose issuer has an incompatible role. CVC validation uses no CRL or OCSP checks.
 
 ## Requests
 
