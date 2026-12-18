@@ -10,6 +10,8 @@ User can be associated with the X.509 certificate. In such case, the user can be
 
 User can be assigned with multiple roles. In this case, permissions from all assigner roles will be merged to form authorization token for the user.
 
+A user can be disabled. A disabled user cannot authenticate. Disabling a user does not delete the account or remove its role assignments.
+
 ## System users
 
 System users are used only for internal purposes. System users can elevate permissions and perform actions that are otherwise subject to authorization. These users are not exposed to external authentication system, nor they can be edited and changed.
