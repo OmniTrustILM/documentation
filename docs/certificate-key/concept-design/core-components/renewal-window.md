@@ -56,8 +56,6 @@ The certificate detail shows the window, its source, the explanation URL, when t
 
 When an `RA Profile` uses the renewal window from the certificate authority, Core asks the connector of the `Authority` for the window of each certificate of the profile and refreshes it regularly. This needs a connector that implements [Authority Provider v3](../../connectors/provider-interfaces/authority-provider-v3.md#renewal-information) and advertises the capability `certificateRenewalInfo`. The `RA Profile` shows whether its authority supports it.
 
-The ACME connector that reports a CA's renewal information requires Core 2.21.0 or later. Upgrade Core first or together with the connector. The connector no longer writes `acmeAriWindow` metadata. Previously recorded values remain in certificate history.
-
 Only this refresh calls the connector. Reading a certificate, serving renewal information to ACME clients and the renewal due event read only the stored window.
 
 The refresh works as follows:

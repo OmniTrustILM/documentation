@@ -64,7 +64,6 @@ Update the [appliance tools and OS packages](#os-packages-upgrades) first. Check
 
 ### To 2.21.0
 
-- If you use an ACME connector that reports the CA's renewal information, check the [Core and connector upgrade order](../../../concept-design/core-components/renewal-window.md#renewal-information-from-the-certificate-authority) before updating the connector.
 - Review the [trust permissions and API changes](../../../settings/trusted-certificates.md#verify-trust-after-an-upgrade) before installing the new version. After Core starts, verify that the certificates in your [appliance trust bundle](./TUI/main-menu.md#configure-custom-trusted-certificates) appear with the **Platform** purpose.
 
 ### To 2.20.0
