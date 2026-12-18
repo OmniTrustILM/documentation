@@ -46,7 +46,9 @@ When a challenge was set, the registration carries an authorization state — a 
 1. Click **Certificates** in the left menu and open the `Registered` certificate
 2. Click **Complete** (check symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">✓</span></span>). The action is enabled only while the registration is `Active` and the issuance window has not elapsed; otherwise the disabled button's tooltip explains why.
 3. In the **Complete Certificate Registration** dialog, enter the **Challenge** if the registration set one
-4. Upload the **CSR** — a certificate signing request for the key pair that will back the certificate. Completing a registration always requires a CSR; issuing from a platform key is not supported for registered certificates.
+4. Choose the **Key Source**:
+    - **Upload CSR** — upload a certificate signing request for the key pair that will back the certificate
+    - **Existing Key** — the platform builds and signs the request with a platform key: select the **Token Profile** and the **Key**, and fill the request attributes and the signature attributes
 5. Click **Complete**
 
 The identity from the registration is preserved. Completion runs through the standard issue flow.
@@ -118,7 +120,12 @@ To complete the registration, call the issue operation on the pre-registered cer
 POST /api/v2/operations/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/certificates/{certificateUuid}/issue
 ```
 
-The body carries the CSR (`request`) and, when the registration set a challenge, the `authorizationSecret`. A CSR is required — the platform-key selection (`tokenProfileUuid`/`keyUuid`) is not supported when completing a registered certificate.
+The body carries the `authorizationSecret` when the registration set a challenge, and the certificate request in one of two ways:
+
+- **Uploaded CSR** — provide the CSR as `request`.
+- **Existing key** — omit `request` and name the platform key with `keyUuid` and `tokenProfileUuid`. The platform builds the request from `csrAttributes` and signs it with the key, using `signatureAttributes`. For a hybrid certificate, add `altKeyUuid`, `altTokenProfileUuid` and `altSignatureAttributes`. The `crmf` format is accepted for an uploaded CSR only.
+
+When `request` is present, it is used and the key selection is ignored. A completion with neither a CSR nor a key and its token profile is refused.
 
 ## Platform defaults
 
