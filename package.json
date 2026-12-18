@@ -18,6 +18,7 @@
     "verify-api-build": "node scripts/verify-api-build.mjs",
     "verify-controls": "node scripts/verify-controls.mjs",
     "update-api-anchors": "node scripts/update-api-anchors.mjs",
+    "sync-connector-docs": "node scripts/sync-connector-docs.mjs",
     "prebuild": "yarn render-diagrams && yarn verify-controls",
     "test": "yarn test:unit && yarn test:ui",
     "coverage": "yarn coverage:node && yarn coverage:ui",

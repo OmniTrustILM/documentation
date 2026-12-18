@@ -55,6 +55,8 @@ class ConnectorError extends Error {}
 /**
  * Read catalogs from local directories.
  * @param {string[]} dirs
+ * @param {Record<string, string> | null} [pins] the release to show of each connector; the others
+ *     are hidden. Without pins, the newest release of each connector is shown.
  * @returns {{
  *     connectors: Connector[],
  *     hidden: Array<{id: string}>,
@@ -65,7 +67,7 @@ class ConnectorError extends Error {}
  * }} each list sorted by id; the hidden repositories of all connectors as each connector has them
  * @throws {CatalogError}
  */
-export function readCatalogs(dirs) {
+export function readCatalogs(dirs, pins = null) {
     const catalogs = dirs.map(readCatalog);
     const names = catalogs.map((catalog) => catalog.name);
     const repeated = names.find((name, i) => names.indexOf(name) !== i);
@@ -80,7 +82,15 @@ export function readCatalogs(dirs) {
         hiddenRepositories: hiddenSources,
         hiddenPaths: [],
     };
+    const unknown = Object.keys(pins ?? {}).filter((id) => !products.has(id));
+    if (unknown.length > 0) {
+        throw new CatalogError(`${unknown.join(', ')} is pinned but in no catalog`);
+    }
     for (const id of [...products.keys()].sort((a, b) => (a < b ? -1 : 1))) {
+        if (pins && !Object.hasOwn(pins, id)) {
+            result.hidden.push({id});
+            continue;
+        }
         // Checked before anything can fail, so that a failure never names such a connector.
         const manifests = products.get(id).flatMap((product) => product.manifests);
         if (manifests.length > 0 && !manifests.some(isDocumented)) {
@@ -88,8 +98,9 @@ export function readCatalogs(dirs) {
             continue;
         }
         try {
-            const connector = {...toConnector(products.get(id)), hiddenRepositories: hiddenSources};
-            if (isDocumented(connector.manifest)) result.connectors.push(connector);
+            const shown = toConnector(products.get(id), pins?.[id]);
+            const connector = {...shown, hiddenRepositories: hiddenSources};
+            if (shown && isDocumented(connector.manifest)) result.connectors.push(connector);
             else result.hidden.push({id});
         } catch (error) {
             if (!(error instanceof ConnectorError)) throw error;
@@ -348,8 +359,8 @@ function attempt(problem, action) {
     }
 }
 
-/** @returns {Connector} */
-function toConnector(products) {
+/** @returns {Connector | null} */
+function toConnector(products, pinned) {
     if (products.length > 1) {
         throw new ConnectorError('the id is used by more than one catalog or publisher');
     }
@@ -359,10 +370,19 @@ function toConnector(products) {
     const newestFirst = manifests.toSorted((a, b) => semver.rcompare(a.version, b.version));
     const isYanked = ({version}) =>
         advisories.some((a) => a.action.type === 'yank' && affects(a, version));
-    const offered = newestFirst.filter((manifest) => !isYanked(manifest));
-    const manifest = offered.find(({version}) => !semver.prerelease(version)) ?? offered[0];
-    if (!manifest) throw new ConnectorError('every release is yanked');
+    const released = newestFirst.filter(({version}) => !semver.prerelease(version));
+    // Not shown: a connector that has no release yet, or whose newest release withdraws its docs.
+    if (released.length === 0) {
+        if (pinned === undefined) return null;
+        throw new ConnectorError(`the pinned version ${pinned} is not a released version`);
+    }
+    if (!isDocumented(released[0])) return null;
+    const manifest = pinned === undefined
+        ? released.find((release) => !isYanked(release))
+        : pinnedRelease(released, pinned, isYanked);
+    if (!manifest) throw new ConnectorError('no released version is offered');
 
+    const shownReleases = released.filter(({version}) => semver.lte(version, manifest.version));
     return {
         id: entry.id,
         publisher: entry.publisher,
@@ -376,7 +396,7 @@ function toConnector(products) {
         repository: publicRepository({onRequest, source: manifest.source}),
         manifest,
         compatibility: correctedCompatibility(manifest, advisories),
-        releases: newestFirst.map((release) => ({
+        releases: shownReleases.map((release) => ({
             version: release.version,
             date: release.source.date,
             tag: release.source.tag ?? null,
@@ -494,10 +514,20 @@ function checkVersions(manifests, advisories) {
     }
 }
 
+function pinnedRelease(released, pinned, isYanked) {
+    const manifest = released.find(({version}) => version === pinned);
+    if (!manifest) {
+        throw new ConnectorError(`the pinned version ${pinned} is not a released version`);
+    }
+    if (isYanked(manifest)) throw new ConnectorError(`the pinned version ${pinned} is yanked`);
+    return manifest;
+}
+
 /**
  * The index gives the lifecycle of the newest release. An older release that is shown has its own,
  * from its descriptor and the lifecycle advisories that affect it, unless the product is retired.
  */
+
 function shownLifecycle(entry, manifest, newest, advisories) {
     if (manifest === newest || entry.lifecycle === 'retired') {
         return {lifecycle: entry.lifecycle, replacedBy: entry.replacedBy ?? null};
@@ -519,7 +549,8 @@ function nodeRange(advisory) {
     return advisory.affects.replaceAll(',', ' ').trim();
 }
 
-function affects(advisory, version) {
+/** Whether an advisory affects a version. */
+export function affects(advisory, version) {
     return semver.satisfies(version, nodeRange(advisory), {includePrerelease: true});
 }
 

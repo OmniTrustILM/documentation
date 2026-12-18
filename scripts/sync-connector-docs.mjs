@@ -1,10 +1,10 @@
-// Copy the documentation of the connectors in the catalogs into the site.
+// Copy the documentation of the connectors pinned in src/data/versions.mjs into the site.
 //
 // Usage: node scripts/sync-connector-docs.mjs --catalog <dir> [--catalog <dir>]
 //
-// The pages come from the docs commit that each catalog release names. The script owns only the
-// directories listed in src/data/connectorDocs.json. CONNECTOR_DOCS_TOKEN gives access to private
-// repositories of the organization.
+// The pages come from the docs commit that the catalog release of each pinned version names.
+// The script owns only the directories listed in src/data/connectorDocs.json.
+// CONNECTOR_DOCS_TOKEN gives access to private repositories of the organization.
 // Exit code: 0 on success, 2 when a connector failed, 1 when the run stopped and changed nothing.
 
 import {execFileSync} from 'node:child_process';
@@ -66,13 +66,14 @@ const MAX_LINE_LENGTH = 500;
  * @param {object} options
  * @param {string} options.root
  * @param {string[]} options.catalogs directories
+ * @param {Record<string, string>} options.pins the version to show of each connector
  * @param {NodeJS.ProcessEnv} options.env
  * @param {(line: string) => void} options.log
  * @returns {boolean} whether every connector succeeded
  * @throws when the run stopped; the site is then unchanged
  */
-export function syncConnectorDocs({root, catalogs, env, log}) {
-    const {connectors, hidden, failures, ...secrets} = readCatalogs(catalogs);
+export function syncConnectorDocs({root, catalogs, pins, env, log}) {
+    const {connectors, hidden, failures, ...secrets} = readCatalogs(catalogs, pins);
     const state = readState(root);
     checkListed(state, [...connectors, ...hidden, ...failures]);
 
@@ -98,7 +99,9 @@ export function syncConnectorDocs({root, catalogs, env, log}) {
                     env,
                 }),
             ),
-            ...hidden.filter(({id}) => state.has(id)).map(({id}) => removal(id)),
+            ...hidden
+                .filter(({id}) => state.has(id) || Object.hasOwn(pins, id))
+                .map(({id}) => removal(id, pins, state)),
             ...failures.map(({id, reason}) => failure(id, reason)),
         ]
             .map((result) => {
@@ -199,16 +202,17 @@ export function gitEnvironment(env) {
  * @param {object} options
  * @param {string[]} options.argv
  * @param {string} options.root
+ * @param {Record<string, string>} options.pins the version to show of each connector
  * @param {NodeJS.ProcessEnv} options.env
  * @param {(line: string) => void} options.log
  * @param {(line: string) => void} options.error
  * @returns {0 | 1 | 2} the exit code
  */
-export function main({argv, root, env, log, error}) {
+export function main({argv, root, pins, env, log, error}) {
     try {
         const {values} = parseArgs({args: argv, options: {catalog: {type: 'string', multiple: true}}});
         if (!values.catalog) throw new Error('name at least one catalog with --catalog <dir>');
-        return syncConnectorDocs({root, catalogs: values.catalog, env, log}) ? 0 : 2;
+        return syncConnectorDocs({root, catalogs: values.catalog, pins, env, log}) ? 0 : 2;
     } catch (cause) {
         error(`connector docs sync stopped: ${printable(cause.message, env)}`);
         return 1;
@@ -276,9 +280,19 @@ function syncConnector({connector, position, names, previous, target, staged, en
     }
 }
 
-/** @returns {Result} */
-function removal(id) {
-    return {id, line: `removed ${id}`, entry: null, staged: null};
+/**
+ * A pinned connector that is not shown fails, so that its pin is removed too. Only pages that
+ * the sync recorded are removed.
+ * @param {string} id
+ * @param {Record<string, string>} pins
+ * @param {Map<string, StateEntry>} state
+ * @returns {Result}
+ */
+function removal(id, pins, state) {
+    if (!Object.hasOwn(pins, id)) return {id, line: `removed ${id}`, entry: null, staged: null};
+    if (!state.has(id)) return failure(id, 'its documentation is not public; unpin it');
+    const line = `failed ${id}: its documentation is not public, its pages are removed; unpin it`;
+    return {id, line, failed: true, entry: null, staged: null};
 }
 
 /**
@@ -286,7 +300,7 @@ function removal(id) {
  * @returns {Result}
  */
 function keptOrWithdrawn(result, state, pagesDir, secrets) {
-    if (!result.failed || !state.has(result.id)) return result;
+    if (!result.failed || !state.has(result.id) || result.entry === null) return result;
     const named = [...readDirectory(path.join(pagesDir, result.id))].some(([file, content]) =>
         namesHiddenRepository(shownText(result.id, file, content), secrets),
     );
@@ -433,9 +447,11 @@ function byId(a, b) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    const {connectorVersions} = await import('../src/data/versions.mjs');
     process.exitCode = main({
         argv: process.argv.slice(2),
         root: ROOT,
+        pins: connectorVersions,
         env: process.env,
         log: console.log,
         error: console.error,

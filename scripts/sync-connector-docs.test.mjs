@@ -47,11 +47,13 @@ function setUp(t, ids = [AUTHORITY, DISCOVERY]) {
         point(id, host.commit(`example/${id}`, {...REQUIRED_PAGES, ...files}));
     ids.forEach((id) => publish(id));
 
-    function run({env = {}, argv} = {}) {
+    const pinned = Object.fromEntries(ids.map((id) => [id, VERSIONS[id]]));
+    function run({env = {}, argv, pins = pinned} = {}) {
         const output = [];
         const exitCode = main({
             argv: argv ?? ['--catalog', catalogs.public, '--catalog', catalogs.private],
             root,
+            pins,
             env: {...host.env, ...env},
             log: (line) => output.push(line),
             error: (line) => output.push(line),
@@ -221,10 +223,22 @@ test('updates changed pages and drops the ones that are gone', (t) => {
         index.products[0].releases[0].version = '1.0.1';
     });
 
-    assert.deepEqual(site.run(), {exitCode: 0, output: [`updated ${DISCOVERY} 1.0.0 -> 1.0.1`]});
+    const pins = {[DISCOVERY]: '1.0.1'};
+    const updated = `updated ${DISCOVERY} 1.0.0 -> 1.0.1`;
+    assert.deepEqual(site.run({pins}), {exitCode: 0, output: [updated]});
     assert.match(site.page(DISCOVERY), /# New overview/);
     assert.ok(!existsSync(path.join(site.root, PAGES, DISCOVERY, 'extra.md')));
     assert.equal(site.state()[0].version, '1.0.1');
+});
+
+test('removes the pages of a connector that is no longer pinned', (t) => {
+    const site = setUp(t);
+    site.run();
+    const {exitCode, output} = site.run({pins: {[DISCOVERY]: '1.0.0'}});
+    assert.equal(exitCode, 0);
+    assert.equal(output[0], `removed ${AUTHORITY}`);
+    assert.ok(!existsSync(path.join(site.root, PAGES, AUTHORITY)));
+    assert.deepEqual(site.state().map(({id}) => id), [DISCOVERY]);
 });
 
 test('a failed fetch keeps the previous pages and the other connectors are updated', (t) => {
@@ -288,14 +302,28 @@ test('reports a connector the catalog reader refuses and ranks it by its existin
     assert.deepEqual(snapshot(path.join(site.root, PAGES)), before);
 });
 
-test('removes the pages of a connector that became hidden', (t) => {
+test('fails a pinned connector whose documentation is not public and keeps other pages', (t) => {
     const site = setUp(t, [AUTHORITY, HIDDEN]);
-    assert.deepEqual(site.run().output, [`added ${AUTHORITY} 1.1.0`]);
+    const handWritten = path.join(site.root, PAGES, HIDDEN, 'index.md');
+    mkdirSync(path.dirname(handWritten), {recursive: true});
+    writeFileSync(handWritten, '# Hand-written\n');
+    const {exitCode, output} = site.run();
+    assert.equal(exitCode, 2);
+    assert.deepEqual(output, [
+        `added ${AUTHORITY} 1.1.0`,
+        `failed ${HIDDEN}: its documentation is not public; unpin it`,
+    ]);
+    assert.equal(readFileSync(handWritten, 'utf8'), '# Hand-written\n');
+});
 
+test('fails a pinned connector whose documentation is withdrawn and removes its pages', (t) => {
+    const site = setUp(t, [AUTHORITY]);
+    site.run();
     editRecord(site.catalogs.public, releasePath(AUTHORITY, '1.1.0'), (manifest) => {
         manifest.descriptor.spec.docs.visibility = 'private';
     });
-    assert.deepEqual(site.run(), {exitCode: 0, output: [`removed ${AUTHORITY}`]});
+    const unpin = 'its documentation is not public, its pages are removed; unpin it';
+    assert.deepEqual(site.run(), {exitCode: 2, output: [`failed ${AUTHORITY}: ${unpin}`]});
     assert.ok(!existsSync(path.join(site.root, PAGES, AUTHORITY)));
     assert.equal(site.read(STATE), '[]\n');
 });
@@ -307,10 +335,10 @@ test('stops when a recorded connector is in no catalog', (t) => {
     site.publish(DISCOVERY, {'docs/site/overview.md': '# New\n'});
     const before = snapshot(site.root);
 
-    const {exitCode, output} = site.run();
+    const {exitCode, output} = site.run({pins: {[DISCOVERY]: '1.0.0'}});
     assert.equal(exitCode, 1);
     assert.equal(output.length, 1);
-    assert.match(output[0], new RegExp(`stopped: .*${AUTHORITY}.*no catalog`));
+    assert.match(output[0], new RegExp(`stopped: ${AUTHORITY} of .* is in no catalog`));
     assert.deepEqual(snapshot(site.root), before);
 });
 
@@ -628,4 +656,11 @@ test('runs as a command', () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /--catalog/);
     assert.equal(result.stdout, '');
+});
+
+test('the committed pages are those of the pinned versions', async () => {
+    const {connectorVersions} = await import('../src/data/versions.mjs');
+    const recorded = JSON.parse(readFileSync(new URL(`../${STATE}`, import.meta.url), 'utf8'));
+    const versions = Object.fromEntries(recorded.map(({id, version}) => [id, version]));
+    assert.deepEqual(versions, connectorVersions, 'run yarn sync-connector-docs after a change');
 });
