@@ -54,7 +54,7 @@ The platform consists of the following components:
 | **[Compliance Profile](core-components/compliance-profile.md)**     | Collection of rules to be applied on a certificate to determine whether it satisfies the organizational compliance policy       |
 | **[Entity](core-components/entity.md)**                             | Entity representing the end user of the certificates and cryptographic key.                                                     |
 | **[Location](core-components/location.md)**                         | Storage for certificates and keys that the platform manages through an `Entity`.                                                |
-| **[Certificate](core-components/certificate.md)**                   | Certificate is an inventory object that contains all information about its lifecycle.                                           |
+| **[Certificate](core-components/certificate/certificate.md)**                   | Certificate is an inventory object that contains all information about its lifecycle.                                           |
 | **[Request Attribute](core-components/request-attribute.md)**       | A value the requester supplies when asking for a certificate, mapped to a field of the certificate request.                     |
 | **[Group](core-components/group.md)**                               | Grouping allows to manage multiple certificates with the same characteristics.                                                  |
 | **[Token](core-components/token.md)**                               | Token instance representing access to specific cryptographic device or technology.                                              |

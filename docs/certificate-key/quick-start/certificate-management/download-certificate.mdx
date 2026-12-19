@@ -5,9 +5,15 @@ sidebar_position: 15
 # Download Certificate
 
 
-A `Certificate` can be downloaded on its own, with its chain, or as a PKCS#12 file that also holds its private key.
+An X.509 certificate can be downloaded on its own, with its chain, or as a PKCS#12 file that also holds its private key. A [CVC](../../concept-design/core-components/certificate/cvc.md) is available as a single raw DER file.
+
+## Download a CVC
+
+Open the CVC in **Certificates**, select **Download**, then select **Download** in the dialog. The file contains the selected certificate in raw DER with the `.cvc` extension.
 
 ## Download a certificate
+
+Follow these steps for X.509 certificates.
 
 1. Click **Certificates** in the left menu and open the `Certificate`
 2. Click **Download** (download symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">↓</span></span>)
@@ -40,7 +46,7 @@ To download it:
 3. Fill in the provider's export attributes, when it has any
 4. Click **Download**
 
-The file holds the private key, as its cryptography provider protected it, the certificate and its [chain](../../concept-design/core-components/certificate.md#certificate-chain), without the self-signed root of a complete chain. It is named after the certificate's common name, with the `.p12` extension. OpenSSL 3.x, Java keytool, and Windows Server 2019 or later open these files. Earlier consumers that need the legacy 3DES and SHA-1 profiles are not supported. The certificate's history records the download as **Download Keystore**.
+The file holds the private key, as its cryptography provider protected it, the certificate and its [chain](../../concept-design/core-components/certificate/x509.md#certificate-chain), without the self-signed root of a complete chain. It is named after the certificate's common name, with the `.p12` extension. OpenSSL 3.x, Java keytool, and Windows Server 2019 or later open these files. Earlier consumers that need the legacy 3DES and SHA-1 profiles are not supported. The certificate's history records the download as **Download Keystore**.
 
 ## Permissions
 

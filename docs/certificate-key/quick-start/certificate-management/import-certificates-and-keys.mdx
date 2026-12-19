@@ -38,6 +38,8 @@ A file with certificates and keys can be imported into the inventory in one step
 | **Certificate added to an existing key** | The key was already in the inventory, and its certificate is new.     |
 | **Not imported**                         | The entry failed, and the result shows the reason the platform gives. |
 
+When the result shows **Open certificate**, select it to go to the certificate detail. Your account needs access to the certificate. If a **Not imported** result refers to the [Certificate Uploaded event history](../../concept-design/core-components/workflow/event.md#rejected-uploads) and you lack permission to view it, ask an administrator to check the event.
+
 **Retry failed entries** imports the failed entries again, after the file password is entered again for a protected file. **Back to edit** returns to the selection.
 
 ## What an import does
@@ -48,6 +50,7 @@ A file with certificates and keys can be imported into the inventory in one step
 - Key pairs and secret keys are imported separately: for a selection that mixes them, the import button stays disabled.
 - An imported key is registered disabled, and a key completed from its public key keeps its public key's state. Click **Enable** on the key before it signs, is exported, or is downloaded with its certificate.
 - The selected certificates are registered in the inventory, and each leaf certificate is associated with its key.
+- With [**Automatic Ownership**](../../settings/platform.md#upload) enabled, you own each new certificate the import adds, including new issuer certificates in a chain. A [Certificate Uploaded trigger](../../concept-design/core-components/workflow/event.md#certificate-uploaded-event) can assign the owner to someone else or leave it empty.
 
 ## Limits
 

@@ -5,9 +5,9 @@ sidebar_position: 10
 # Register Certificate
 
 
-Pre-registration splits certificate issuance in two. You register the certificate's identity now and issue it later. No key or CSR exists yet.
+Pre-registration lets you register an X.509 identity now and issue the certificate later. Choose an RA Profile that can issue X.509. You can register the identity before you have a key or a certificate request.
 
-This is different from [issuing a certificate](./issue-certificate.mdx). Issuance needs a CSR or a platform key up front. Pre-registration needs neither — only the identity, described by the [request attributes](../../concept-design/core-components/request-attribute.md) of the selected `RA Profile`, and, optionally, a challenge secret to gate the later completion.
+This is different from [issuing a certificate](./issue-certificate.mdx). Issuance needs a certificate request or a platform key up front. Pre-registration needs neither — only the identity, described by the [request attributes](../../concept-design/core-components/request-attribute.md) of the selected `RA Profile`, and, optionally, a challenge secret to gate the later completion.
 
 ## Registration variants
 
@@ -32,32 +32,31 @@ You do not choose the variant. The platform picks it based on the capabilities o
 
 ## Registration states
 
-Where the certificate lands depends on the variant. A platform-level registration, or a connector that registers synchronously, reaches `Registered` immediately. A connector that accepts the registration asynchronously leaves the certificate in `Pending Registration` until the platform confirms completion, after which it becomes `Registered`. See [Certificate](../../concept-design/core-components/certificate.md) for the full state model.
+Where the certificate lands depends on the variant. A platform-level registration, or a connector that registers synchronously, reaches `Registered` immediately. A connector that accepts the registration asynchronously leaves the certificate in `Pending Registration` until the platform confirms completion, after which it becomes `Registered`. See [Certificate](../../concept-design/core-components/certificate/certificate.md) for the full state model.
 
 When a challenge was set, the registration carries an authorization state — a challenge-less registration has none — shown in the **Registration** widget of the certificate detail. The widget shows the rows `State`, `Expires`, and `Failed attempts`. The state is one of:
 
-- `Active` — the challenge gates issue, [renew and rekey](../../concept-design/core-components/certificate.md#renew-and-rekey-with-a-challenge).
+- `Active` — the challenge gates issue, [renew and rekey](../../concept-design/core-components/certificate/certificate.md#renew-and-rekey-with-a-challenge).
 - `Expired` — the issuance window has passed.
 - `Locked` — locked after too many failed challenge attempts.
 - `Closed` — behaves as unregistered.
 
 ## Complete the registration
 
-1. Click **Certificates** in the left menu and open the `Registered` certificate
-2. Click **Complete** (check symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">✓</span></span>). The action is enabled only while the registration is `Active` and the issuance window has not elapsed; otherwise the disabled button's tooltip explains why.
-3. In the **Complete Certificate Registration** dialog, enter the **Challenge** if the registration set one
-4. Choose the **Key Source**:
-    - **Upload CSR** — upload a certificate signing request for the key pair that will back the certificate
-    - **Existing Key** — the platform builds and signs the request with a platform key: select the **Token Profile** and the **Key**, and fill the request attributes and the signature attributes
-5. Click **Complete**
+1. Open a certificate in the **Registered** state from **Certificates** and select **Complete**. The button explains why completion is unavailable when an authorization is no longer active or the issuance window has elapsed.
+2. Enter the **Challenge** if the **Complete Certificate Registration** dialog asks for it.
+3. Choose the **Key Source**.
+   - **Upload CSR** uploads a PKCS#10 certificate signing request for the key pair you want the issued certificate to use.
+   - **Existing Key** uses a platform key. Select its **Token Profile** and **Key**, enter the request attributes, and fill in any signature attributes the key requires. The platform builds and signs the CSR.
+4. Use the same subject and Subject Alternative Names (SANs) as the registration in the uploaded CSR or in the request attributes. Select **Complete** and check the [certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state) to track approval and issuance.
 
-The identity from the registration is preserved. Completion runs through the standard issue flow.
+For a platform-level registration, the authority uses the completion request and applies its issuance policy. In a connector-backed registration, the authority can use the identity recorded at registration, depending on its [identity override support](../../connectors/provider-interfaces/request-attributes-structured.md#identity-override).
 
-A registration with a challenge can also be completed by a SCEP or CMP client, through a profile whose challenge source is `Certificate Registration`; see [Challenge source](../../protocols/common-properties.md#challenge-source).
+A challenge-protected registration can also be completed through SCEP, CMP, or EST with Certificate Registration authentication. See [Challenge source](../../protocols/common-properties.md#challenge-source).
 
 ## Register a successor
 
-You can pre-register the certificate that will replace an issued or revoked one. The successor is a certificate in the `Registered` state that is completed later, and it is shown on the **Related Certificates** of the source as a **Pending** successor. How the relation resolves once the successor is issued is described in [Relation Type Determination](../../concept-design/core-components/certificate.md#relation-type-determination).
+You can pre-register the certificate that will replace an issued or revoked one. The successor is a certificate in the `Registered` state that is completed later, and it is shown on the **Related Certificates** of the source as a **Pending** successor. How the relation resolves once the successor is issued is described in [Relation Type Determination](../../concept-design/core-components/certificate/certificate.md#relation-type-determination).
 
 In the web interface, the source must be an issued certificate:
 
@@ -114,18 +113,22 @@ The response carries the pre-registered certificate's `uuid`:
 }
 ```
 
-To complete the registration, call the issue operation on the pre-registered certificate:
+### Complete a registration using the API
 
-```
+Call the issue operation on the pre-registered certificate:
+
+```text
 POST /api/v2/operations/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/certificates/{certificateUuid}/issue
 ```
 
-The body carries the `authorizationSecret` when the registration set a challenge, and the certificate request in one of two ways:
+Send a JSON body using one of these request forms.
 
-- **Uploaded CSR** — provide the CSR as `request`.
-- **Existing key** — omit `request` and name the platform key with `keyUuid` and `tokenProfileUuid`. The platform builds the request from `csrAttributes` and signs it with the key, using `signatureAttributes`. For a hybrid certificate, add `altKeyUuid`, `altTokenProfileUuid` and `altSignatureAttributes`. The `crmf` format is accepted for an uploaded CSR only.
+- **Uploaded CSR.** Supply the Base64-encoded request in `request`. Use `format: pkcs10` for PKCS#10, which is the default, or `format: crmf` for an uploaded CRMF request. A non-empty `request` takes precedence over key selection.
+- **Existing key.** Supply `keyUuid` and `tokenProfileUuid`. The platform builds a PKCS#10 CSR from `csrAttributes` and signs it with the key. Supply `signatureAttributes` if the key requires them. For a hybrid request, also supply `altKeyUuid`, `altTokenProfileUuid`, and any required `altSignatureAttributes`. Omit `request`, or send `"request": ""` if your generated API client requires the field.
 
-When `request` is present, it is used and the key selection is ignored. A completion with neither a CSR nor a key and its token profile is refused.
+Use the registered subject and SANs in the CSR or in `csrAttributes`. Supply any required authority issue attributes in `attributes`. Include `authorizationSecret` when the registration is protected by a challenge.
+
+The platform rejects a completion without an uploaded request unless it names both the key and its token profile. Successful submission queues issuance. Track the result on the certificate's [detail page](../../concept-design/core-components/certificate/certificate.md#certificate-state).
 
 ## Platform defaults
 
