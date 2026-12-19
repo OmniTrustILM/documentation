@@ -15,7 +15,7 @@ The platform offers the following list of operations from the Certificate Invent
 |-------------------------|-----------------------------------------------------|
 | Issue new `Certificate` | Issue new `Certificate` from selected `RA Profile`. |
 | Import `Certificate`    | Import certificates and their keys from a file.     |
-| Download `Certificate`  | Download `Certificate`, or PKCS#12 with its key.    |
+| Download `Certificate` | Download a certificate in a format its type supports. An eligible X.509 certificate can be downloaded with its key as PKCS#12. |
 | Delete `Certificate`    | Removes the `Certificate` from inventory, unless it is trusted; see [Trust](#trust). |
 
 See [Import Certificates and Keys](../../quick-start/certificate-management/import-certificates-and-keys.mdx) and [Download Certificate](../../quick-start/certificate-management/download-certificate.mdx).
