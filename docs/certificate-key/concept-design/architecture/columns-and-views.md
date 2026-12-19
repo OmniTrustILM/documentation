@@ -36,7 +36,7 @@ Some columns cannot be sorted because their cells do not show a single value tha
 
 ## Filters
 
-Select **Apply** to add a filter and **Update** to save an edit to a filter. If the inventory shows **No items match the filters**, select **Clear all** to remove the active filters and reload the list.
+Select **Apply** to add a filter and **Update** to apply changes to an existing one. If the inventory shows **No items match the filters**, select **Clear all** to remove the active filters and reload the list. Save the view if you want to keep those changes.
 
 ## Views
 

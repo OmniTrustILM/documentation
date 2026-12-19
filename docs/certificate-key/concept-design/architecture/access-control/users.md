@@ -14,7 +14,7 @@ In the user form, search **Assigned User Roles** by role name and select the rol
 
 ## Disable a user
 
-Open the account in **Users** and select **Disable**. You can also turn off **Enabled** in the edit form and select **Save**. Disabling preserves the account and its role assignments and blocks fresh authentication. In a deployment with multiple `Core` instances, allow for the authentication cache to expire across instances. See [Effective time of changes](../caching.md#effective-time-of-changes).
+Open the account in **Users** and select **Disable**. You can also turn off **Enabled** in the edit form and select **Save**. Disabling preserves the account and its role assignments and blocks fresh authentication. The `Core` instance that handles the change clears the user’s cached authentication. Other instances apply the change as their cache entries expire. See [Effective time of changes](../caching.md#effective-time-of-changes).
 
 ## System users
 
