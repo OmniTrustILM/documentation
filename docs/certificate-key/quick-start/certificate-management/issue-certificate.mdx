@@ -9,7 +9,7 @@ The `RA Profile` serves as a single point of the particular certificate manageme
 
 This guide shows how to issue an X.509 certificate. For a card verifiable certificate, follow [Issue a new CVC](../../concept-design/core-components/certificate/cvc.md#issue-a-new-cvc).
 
-This page covers immediate issuance — the **Request now** request type. The Add Certificate form also offers **Pre-register**, which registers a certificate to be issued later using a challenge secret. See [Register Certificate](./register-certificate.mdx) for that flow.
+In **Create Certificate**, select **Request now** to request a certificate immediately. Use **Pre-register** to register an identity for later issuance with an optional challenge. See [Register Certificate](./register-certificate.mdx) for that flow.
 
 ## Issue new certificate using the API
 
@@ -76,13 +76,13 @@ Upload an existing certificate, together with its private key when you have one,
 Select the correct `RA Profile` and issue a new `Certificate`:
 
 1. Click **Certificates** in the left menu
-2. Click **Add Certificate** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>)
+2. Click **Create Certificate** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>)
 3. Keep the request type **Request now** — the certificate request is submitted to the authority immediately
 4. Select the `RA Profile`: `ADCS-WebServer`. If it offers several types, choose **X.509** under **Certificate Type** for this example.
 5. Choose the **Key Source**:
     - **External** — upload your own certificate request (CSR file)
     - **Existing Key** — the platform builds and signs the request from a platform key: select the **Token Profile** and the **Key**, and fill the **Signature Attributes** tab. For a hybrid certificate, switch on **Include Alternative Key**, select the **Alternative Token Profile** and **Alternative Key**, and fill the **Alternative Signature Attributes** tab.
-        - To generate the key in the same step, select **+ Add new** in the **Key** list and create the key in **Add New Key**. Switch on **Exportable**, when the form shows it, to [download the certificate with its private key](./download-certificate.mdx) after issuance; it cannot be switched on later.
+        - To generate the key in the same step, select **+ Create new** in the **Key** list and create the key in **Create Key**. Switch on **Exportable**, when the form shows it, to [download the certificate with its private key](./download-certificate.mdx) after issuance; it cannot be switched on later.
         - A new key is created disabled. Enable it under **Keys** before clicking **Create**, or the request is refused.
 6. With **Existing Key**, fill the **Request Attributes** tab — its values define the content of the certificate request
 7. Fill the **Connector Attributes** and **Custom Attributes** tabs, if needed

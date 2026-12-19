@@ -39,7 +39,7 @@ When an issuer or a certificate higher in the chain is missing, the chain check 
 
 ### Issue a new CVC
 
-1. Open **Certificates** and select **Add Certificate**.
+1. Open **Certificates** and select **Create Certificate**.
 2. Select **Request now** and an **RA Profile** whose authority issues CVCs. Under **Certificate Type**, choose **CVC** if the form offers other types.
 3. Choose a **Key Source**.
    - **External** uploads a signed CV request for a key you manage outside the platform. The request supplies the holder reference and public key.

@@ -71,7 +71,7 @@ When a timestamp request fails authentication, the platform returns an HTTP `401
 
 ### Basic Authentication
 
-When **Basic Authentication** is enabled, you manage credentials directly on the `TSP Profile` detail. The **Basic credentials** section lists all configured credentials and lets you add new ones. Each credential maps an existing platform user to a username and password of your choice.
+When **Basic Authentication** is enabled, you manage credentials directly on the `TSP Profile` detail. Review existing entries in **Basic Credentials**. To add one, select **Create Basic Credential** on the profile. Each credential maps an existing platform user to a username and password of your choice.
 
 When a request arrives, the platform looks up the username from the `Authorization: Basic` header, verifies the password, and assigns the permissions of the timestamp client user to the request. If the password does not match or the username is not found, the request is refused.
 

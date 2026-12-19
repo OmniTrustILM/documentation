@@ -8,7 +8,13 @@ User represents person or third-party system that should be allowed to work with
 
 User can be associated with the X.509 certificate. In such case, the user can be identified based on this X.509 certificate. This is useful for system integrations where you do not need to issue access tokens and authenticate through external authentication server every time action should be executed
 
-User can be assigned with multiple roles. In this case, permissions from all assigner roles will be merged to form authorization token for the user.
+## Assign roles
+
+In the user form, search **Assigned User Roles** by role name and select the roles the user needs. Remove an assignment from the selection before saving. The user's permissions come from all assigned roles. See [Roles and Permissions](roles-permissions.md).
+
+## Disable a user
+
+Open the account in **Users** and select **Disable**. You can also turn off **Enabled** in the edit form and select **Save**. Disabling preserves the account and its role assignments and blocks fresh authentication. The `Core` instance that handles the change clears the user’s cached authentication. Other instances apply the change as their cache entries expire. See [Effective time of changes](../caching.md#effective-time-of-changes).
 
 ## System users
 
