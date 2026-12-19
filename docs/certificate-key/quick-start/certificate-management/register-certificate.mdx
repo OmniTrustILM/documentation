@@ -43,15 +43,19 @@ When a challenge was set, the registration carries an authorization state — a 
 
 ## Complete the registration
 
-1. Click **Certificates** in the left menu and open the `Registered` certificate
-2. Click **Complete** (check symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">✓</span></span>). The action is enabled only while the registration is `Active` and the issuance window has not elapsed; otherwise the disabled button's tooltip explains why.
-3. In the **Complete Certificate Registration** dialog, enter the **Challenge** if the registration set one
-4. Upload the **CSR** — a certificate signing request for the key pair that will back the certificate. Completing a registration always requires a CSR; issuing from a platform key is not supported for registered certificates.
-5. Click **Complete**
+1. Open a certificate in the `Registered` state from **Certificates** and select **Complete**. For a challenge-protected registration, completion requires an `Active` authorization and an open issuance window.
+2. Enter the **Challenge** if the **Complete Certificate Registration** dialog asks for it.
+3. Choose the **Key Source**.
+   - **Upload CSR** uploads a PKCS#10 certificate signing request for the key pair you want the issued certificate to use.
+   - **Existing Key** uses a platform key. Select its **Token Profile** and **Key**, enter the request attributes, and fill in any signature attributes the key requires. The platform builds and signs the CSR.
+4. Check that the uploaded CSR or request attributes use the subject and Subject Alternative Names (SANs) you registered.
+5. Select **Complete**. Track approval and issuance in the [certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state).
 
-The identity from the registration is preserved. Completion runs through the standard issue flow.
+To sign a hybrid request with platform keys, [complete the registration using the API](#complete-a-registration-using-the-api).
 
-A registration with a challenge can also be completed by a SCEP or CMP client, through a profile whose challenge source is `Certificate Registration`; see [Challenge source](../../protocols/common-properties.md#challenge-source).
+For a platform-level registration, the authority uses the completion request and applies its issuance policy. In a connector-backed registration, the authority can use the identity recorded at registration, depending on its [identity override support](../../connectors/provider-interfaces/request-attributes-structured.md#identity-override).
+
+A challenge-protected registration can also be completed through SCEP, CMP, or EST with Certificate Registration authentication. See [Challenge source](../../protocols/common-properties.md#challenge-source).
 
 ## Register a successor
 
@@ -112,13 +116,22 @@ The response carries the pre-registered certificate's `uuid`:
 }
 ```
 
-To complete the registration, call the issue operation on the pre-registered certificate:
+### Complete a registration using the API
 
-```
+Send a JSON body to the issue operation on the pre-registered certificate.
+
+```text
 POST /api/v2/operations/authorities/{authorityUuid}/raProfiles/{raProfileUuid}/certificates/{certificateUuid}/issue
 ```
 
-The body carries the CSR (`request`) and, when the registration set a challenge, the `authorizationSecret`. A CSR is required — the platform-key selection (`tokenProfileUuid`/`keyUuid`) is not supported when completing a registered certificate.
+Send a JSON body using one of these request forms.
+
+- **Uploaded CSR.** Supply the Base64-encoded request in `request`. Use `"format": "pkcs10"` for PKCS#10, which is the default, or `"format": "crmf"` for an uploaded CRMF request. The platform uses the key selection only when `request` is absent or blank.
+- **Existing key.** Supply `keyUuid` and `tokenProfileUuid`. The platform builds a PKCS#10 CSR from `csrAttributes` and signs it with the key. Supply `signatureAttributes` if the key requires them. For a hybrid request, also supply `altKeyUuid`, `altTokenProfileUuid`, and any required `altSignatureAttributes`. Omit `request`, or send `"request": ""` if your generated API client requires the field.
+
+Use the registered subject and SANs in the CSR or in `csrAttributes`. Supply any required authority issue attributes in `attributes`. Include `authorizationSecret` when the registration is protected by a challenge.
+
+The platform rejects a completion without an uploaded request unless it names both the key and its token profile. Successful submission queues issuance. Track the outcome using the [certificate state](../../concept-design/core-components/certificate/certificate.md#certificate-state).
 
 ## Platform defaults
 
