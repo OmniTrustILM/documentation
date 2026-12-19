@@ -71,13 +71,13 @@ When a timestamp request fails authentication, the platform returns an HTTP `401
 
 ### Basic Authentication
 
-When **Basic Authentication** is enabled, you manage credentials directly on the `TSP Profile` detail. The **Basic credentials** section lists all configured credentials and lets you add new ones. Each credential maps an existing platform user to a username and password of your choice.
+When **Basic Authentication** is enabled, you manage credentials directly on the `TSP Profile` detail. Review existing entries in **Basic credentials**. To add one, select **Create Basic Credential** on the profile. Each credential maps an existing platform user to a username and password of your choice.
 
 When a request arrives, the platform looks up the username from the `Authorization: Basic` header, verifies the password, and assigns the permissions of the timestamp client user to the request. If the password does not match or the username is not found, the request is refused.
 
 ### Bearer Token
 
-No user mapping is configured on the `TSP Profile` for **Bearer Token** authentication. When a request arrives with an `Authorization: Bearer` header, the platform decodes the JWT and resolves the platform user from its claims. The trust relationship is between the platform and the identity provider that signed the token. As long as the identity provider is trusted by the platform and a matching user exists in the platform, authentication succeeds without any additional configuration on the `TSP Profile`.
+No user mapping is configured on the `TSP Profile` for **Bearer Token** authentication. When a request arrives with an `Authorization: Bearer` header, the platform decodes the JWT and resolves the platform user from its claims. The trust relationship is between the platform and the identity provider that signed the token. Enable **Bearer Token** on the profile and configure the provider in ILM. Requests made on behalf of a user also go through [delegation token validation](./authentication-authorization.md#delegation-tokens).
 
 ### Client Certificate
 

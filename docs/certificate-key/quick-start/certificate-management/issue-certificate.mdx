@@ -7,7 +7,9 @@ sidebar_position: 9
 
 The `RA Profile` serves as a single point of the particular certificate management service. The `RA Profile` is used to perform operations on top of the certificates.
 
-This page covers immediate issuance — the **Request now** request type. The Create Certificate form also offers **Pre-register**, which registers a certificate to be issued later using a challenge secret. See [Register Certificate](./register-certificate.mdx) for that flow.
+This guide shows how to issue an X.509 certificate. For a card verifiable certificate, follow [Issue a new CVC](../../concept-design/core-components/certificate/cvc.md#issue-a-new-cvc).
+
+In **Create Certificate**, select **Request now** to request a certificate immediately. Use **Pre-register** to register an identity for later issuance with an optional challenge. See [Register Certificate](./register-certificate.mdx) for that flow.
 
 ## Issue new certificate using the API
 
@@ -76,7 +78,7 @@ Select the correct `RA Profile` and issue a new `Certificate`:
 1. Click **Certificates** in the left menu
 2. Click **Create Certificate** (plus symbol <span style={{color: '#1473b5',}}><span aria-hidden="true">+</span></span>)
 3. Keep the request type **Request now** — the certificate request is submitted to the authority immediately
-4. Select the `RA Profile`: `ADCS-WebServer`
+4. Select the `RA Profile`: `ADCS-WebServer`. If it offers several types, choose **X.509** under **Certificate Type** for this example.
 5. Choose the **Key Source**:
     - **External** — upload your own certificate request (CSR file)
     - **Existing Key** — the platform builds and signs the request from a platform key: select the **Token Profile** and the **Key**, and fill the **Signature Attributes** tab. For a hybrid certificate, switch on **Include Alternative Key**, select the **Alternative Token Profile** and **Alternative Key**, and fill the **Alternative Signature Attributes** tab.

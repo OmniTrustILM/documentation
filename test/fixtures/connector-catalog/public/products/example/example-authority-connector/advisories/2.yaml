@@ -1,0 +1,14 @@
+apiVersion: catalog.otilm.com/v1
+kind: Advisory
+publisher: example
+id: example-authority-connector
+number: 2
+revision: 1
+affects: ">=1.0.0, <1.2.0"
+action:
+  type: compatibility
+  compatibility:
+    platform: "^2.20.0 <2.24.0"
+reason: Platform 2.24 changed the authority interface.
+reader: [warn]
+published: "2026-06-02T08:00:00Z"

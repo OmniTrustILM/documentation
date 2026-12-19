@@ -1,0 +1,48 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-legacy-connector
+version: 1.0.0
+source:
+  repository: https://git.example.com/example/example-legacy-connector
+  commit: b533aecdc8c7d9b5b4174570fd1906d4a0371604
+  tag: v1.0.0
+  date: "2026-02-01T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-legacy-connector
+    name: Example Legacy Connector
+    description: Example Legacy Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: active
+  spec:
+    capabilities:
+      v2:
+        interfaces:
+          - { code: entity, version: v1, features: [] }
+    compatibility:
+      platform: "^2.20.0"
+    docs:
+      path: docs/site
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-legacy-connector
+        port: 8080
+artifacts:
+  image:
+    ref: registry.example.com/example/example-legacy-connector
+    tag: 1.0.0
+    digest: "sha256:b872227a2ecd2d1af1e196c803efc8dbbfb18dd4f9ec8bb269e14e8adf57d2c2"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:5165168514101aa90664f61a97bd72ba2fec46349d29702724f6588c4f0600bc" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: b533aecdc8c7d9b5b4174570fd1906d4a0371604
+  path: docs/site
+createdBy: connector-check 1.1.0

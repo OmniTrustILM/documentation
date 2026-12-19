@@ -36,4 +36,18 @@ The bundle is read from the `ca.crt` key; set `caKey` to read another key.
 
 ## Changing trusted certificates
 
-Change the bundle through the same setting, by running `helm upgrade` with the new bundle or by updating the referenced Secret, and check the connections that depend on it. `Core` reads the bundle when it starts: `helm upgrade` restarts it when the bundle changes, but after updating the Secret referenced in the `Platform` resource, restart `Core` yourself. To change client CAs, follow [Rotate CAs](deployment/client-certificate-authentication.md#rotate-cas).
+- **Helm.** Upgrade the release with the updated bundle. A change to the bundle in the chart triggers a Core rollout.
+- **Kubernetes Operator.** Update the Secret referenced by the `Platform` resource. If the Operator adds a generated administrator CA to the bundle, it rolls Core when the composed bundle changes. If Core uses the referenced Secret directly, verify the rollout and restart Core if it did not roll.
+- **Virtual appliance.** Set the bundle under [Configure custom trusted certificates](deployment/deployment-appliance/TUI/main-menu.md#configure-custom-trusted-certificates), then use **Install ILM** to apply the updated configuration.
+
+Use complete PEM `CERTIFICATE` blocks. Core skips complete blocks it cannot parse and logs a warning identifying their position. Check the Core log for skipped certificates, even if the trust list reports a successful sync. Verify that every Core replica has restarted with the intended bundle and that the connections that depend on it still work. For certificate sign-in, follow [Rotate CAs](deployment/client-certificate-authentication.md#rotate-cas), including changes to Auth and any separate TLS terminator.
+
+## The bundle in the platform
+
+The certificates of the bundle appear in **Settings > Trusted Certificates** and in the certificate inventory, trusted for the platform. Their platform trust is read-only there; see [Platform trust on self-hosted deployments](../settings/trusted-certificates.md#platform-trust-on-self-hosted-deployments).
+
+- **Platform trust follows the last successful startup sync.** ILM adds missing certificates to the inventory and links any matching inventory records. Removing a certificate from the bundle removes its platform purpose after the sync and keeps its inventory record.
+- **Validation trust is managed in Trusted Certificates.** A certificate with both purposes keeps its validation trust when it leaves the bundle.
+- **Before deleting a certificate from the inventory**, remove it from the deployment bundle and roll out the change with [Core startup sync enabled](../settings/trusted-certificates.md#platform-trust-on-self-hosted-deployments). Verify that the sync clears its **Platform** purpose. Remove any remaining **Validation** trust in Trusted Certificates, then delete the inventory record.
+
+On self-hosted Helm deployments, keep `global.provisioning.trustedCertificates.enabled` at its default, `false`. The setting selects managed SaaS trust through the provisioning service. If enabled on a self-hosted deployment, Core stops syncing the deployment bundle into Trusted Certificates. Core still loads its runtime bundle when it starts. The proxy provisioning service cannot provide managed platform trust. See [Configurable parameters](deployment/deployment-helm/configurable-parameters.md).
