@@ -54,7 +54,8 @@
   --doc-sidebar-width: 290px;
 }
 
-[data-theme='dark'] {
+html[data-theme='dark'] {
+  --ifm-background-color: var(--ilm-canvas);
   --ifm-color-primary-dark: #198cff;
   --ifm-color-primary-darker: #0b85ff;
   --ifm-color-primary-darkest: #006de0;
