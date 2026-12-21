@@ -219,7 +219,7 @@ Prefer structured instructions, field values and code-based diagrams to screensh
 
 ### Quality checks
 
-Use Node 24, matching CI. Node tests cover build tools and pure helpers; Vitest with Happy DOM covers React behavior. `coverage-node/lcov.info` and `coverage-ui/lcov.info` are both inputs to Sonar analysis. New executable components and pages are included in UI coverage. Keep boundary adapters in `test/support` small; test real component interactions.
+Use Node 26, matching CI. Node tests cover build tools and pure helpers; Vitest with Happy DOM covers React behavior. `coverage-node/lcov.info` and `coverage-ui/lcov.info` are both inputs to Sonar analysis. New executable components and pages are included in UI coverage. Keep boundary adapters in `test/support` small; test real component interactions.
 
 Do not bundle font binaries or Font Awesome assets; retain required third-party notices when distributing bundles.
 
