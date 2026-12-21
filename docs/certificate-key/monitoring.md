@@ -49,6 +49,6 @@ Expect HTTP 200 for a page served directly. If your deployment redirects this UR
 
 ## Connector reachability
 
-To check whether the platform can reach a registered connector, call `GET /api/v2/connectors/{uuid}/health` using an authenticated account with Connector detail permission. Read the health status and component results. If the request returns HTTP 401 or 403, check the monitor's credentials and permission first. [Core Connector API](%API_BASE_URL%core-connector#tag/connector-management-v2/GET/v2/connectors/{uuid}/health)
+To check whether the platform can reach a registered connector, call `GET /api/v2/connectors/{uuid}/health` using an authenticated account with Connector detail permission. Read the health status and component results. If the request returns HTTP 401 or 403, check the monitor's credentials and permission first. [Core Connector API](/api/core-connector#tag/connector-management-v2/GET/v2/connectors/{uuid}/health)
 
 For connector-side troubleshooting, follow the release documentation for your connector. Use the interface references to interpret health reports and configure metrics collection. [Health Interface](connectors/common-interfaces/health-interface.md) · [Metrics Interface](connectors/common-interfaces/metrics-interface.md)
