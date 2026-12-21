@@ -10,6 +10,8 @@ The ILM platform consists of multiple components/services that generate logs. Th
 
 - **Connectors** - The connectors are the components that are connecting the platform with external systems. The connectors are generating logs for the communication with the external systems. The connector logs are typically outside of the control of the platform, and the logs are managed by the external systems.
 
+To check workload readiness, HTTPS availability and connector reachability, see [Monitoring](../monitoring.md).
+
 ## Types of logs
 
 The platform is generating the following types of logs. You can find detailed information about the logs in the subsequent sections.
