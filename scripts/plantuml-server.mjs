@@ -2,8 +2,8 @@
 
 import {spawnSync} from 'node:child_process';
 
-// plantuml-server v1.2026.9 (tag: jetty), pinned by digest for reproducible renders.
-export const DOCKER_IMAGE = 'plantuml/plantuml-server@sha256:065c66adc6728ba6dd353a29d4ada73f8358b68549a0f710c4bf46b43c103618';
+// plantuml-server v1.2026.10 (tag: jetty), pinned by digest for reproducible renders.
+export const DOCKER_IMAGE = 'plantuml/plantuml-server@sha256:3719f4a9b0b061f1aa42d14d130388f831954ca65685d521b6c5b72301e993e6';
 
 // A tiny pre-encoded diagram ("Bob -> Alice : hello") used only to probe readiness.
 const READY_ENCODED = 'SoWkIImgAStDuNBAJrBGjLDmpCbCJbMmKiX8pSd9vt98pKi1oW00';

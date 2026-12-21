@@ -6,7 +6,7 @@ description: >
 inputs:
   image-digest:
     description: sha256 digest of the pinned plantuml/plantuml-server image
-    default: sha256:065c66adc6728ba6dd353a29d4ada73f8358b68549a0f710c4bf46b43c103618
+    default: sha256:3719f4a9b0b061f1aa42d14d130388f831954ca65685d521b6c5b72301e993e6
 
 runs:
   using: composite

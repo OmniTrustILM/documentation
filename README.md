@@ -23,7 +23,7 @@ To learn how to work with Docusaurus, refer to the [Docusaurus documentation](ht
 - Use `yarn start` to start a local development server providing a rendered version of your local copy of the documentation. It will be typically available on http://localhost:3000/ and browser window should automatically open up for you.
 - Use `yarn build` for building the documentation. This command generates static content into the `build` directory.
 
-Use Node 24 and a running Docker daemon. A build renders source diagrams locally and downloads the pinned OpenAPI specifications. Keep the lockfile unchanged when installing an existing checkout with `yarn install --frozen-lockfile`.
+Use Node 26 and a running Docker daemon. A build renders source diagrams locally and downloads the pinned OpenAPI specifications. Keep the lockfile unchanged when installing an existing checkout with `yarn install --frozen-lockfile`.
 
 Run `yarn typecheck` and `yarn coverage` before building, then `yarn verify-api-build` after the build. Coverage enforces an 80% minimum for Node and React code and produces separate LCOV reports for Sonar analysis.
 
