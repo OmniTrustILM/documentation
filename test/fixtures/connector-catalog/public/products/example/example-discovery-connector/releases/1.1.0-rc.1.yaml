@@ -1,0 +1,49 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-discovery-connector
+version: 1.1.0-rc.1
+source:
+  repository: https://git.example.com/example/example-discovery-connector
+  commit: 8cbccb7f536aa92d48b83097dedc6f57ff04d370
+  tag: v1.1.0-rc.1
+  date: "2026-04-02T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-discovery-connector
+    name: Example Discovery Connector
+    description: Example Discovery Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: active
+  spec:
+    capabilities:
+      v1:
+        functionGroups:
+          - code: discoveryProvider
+            kinds: [EXAMPLE_NETWORK]
+    compatibility:
+      platform: "^2.20.0"
+    docs:
+      path: docs/site
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-discovery-connector
+        port: 8080
+artifacts:
+  image:
+    ref: registry.example.com/example/example-discovery-connector
+    tag: 1.1.0-rc.1
+    digest: "sha256:ad12043fe28fc9bd8f9d805def49a1ffef207bc6ee964671269e7b594c96dcc8"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:1bfde9bd81f50f30de7d06168569c5f7860bb1edbcd9793deaa6b90d0cdd44bc" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: 8cbccb7f536aa92d48b83097dedc6f57ff04d370
+  path: docs/site
+createdBy: connector-check 1.1.0

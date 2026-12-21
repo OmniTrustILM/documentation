@@ -50,30 +50,19 @@ The **Certificate Uploaded** event fires when a certificate is uploaded or [impo
 
 When the event fires, the platform evaluates the [triggers](./trigger.md) configured for it in [Settings → Events](../../../settings/events.md) in two stages:
 
-1. **Ignore triggers** are evaluated first. If the certificate matches any ignore trigger, it is rejected and **not added to the inventory**.
+1. **Ignore triggers** are evaluated first. If any trigger matches, the platform stops processing the upload before adding the certificate to the inventory or running any action triggers.
 2. **Action triggers** are evaluated for certificates that pass the ignore stage. They categorize the certificate — setting its Groups, RA profile, Owner, and [custom attributes](../../../settings/custom-attributes.md) — and can send notifications through the configured notification profiles.
 
 Unlike most certificate events, **Certificate Uploaded cannot be overridden per RA profile or Group**. Its triggers are configured only at the platform level.
 
 Custom attribute values supplied in the upload request take precedence: they are applied after the action triggers run and override any conflicting values the triggers set.
 
-The upload can be processed synchronously or asynchronously. A synchronous upload returns once the certificate has been processed and added to the inventory. An asynchronous upload returns immediately, and the certificate appears in the inventory once processing — including trigger evaluation — has completed.
+The administrator interface uploads certificates asynchronously. A `202 Accepted` response confirms submission for processing. An ignore trigger can still prevent the certificate from entering the inventory. A synchronous API request waits for processing to finish and reports an error if the certificate was not added.
 
-#### Rejected uploads
+#### Why a certificate was not added {/* #rejected-uploads */}
 
-A certificate upload is rejected in either of these cases:
-
-- **Ignore trigger match** — the certificate matches one of the configured ignore triggers.
-- **Duplicate** — a certificate with the same fingerprint already exists in the inventory.
-
-In both cases the certificate is not added to the inventory.
-
-Ignore-trigger rejections are recorded in the **Certificate Uploaded** event history together with the matching ignore trigger, so administrators can see that an upload was rejected. The event history does not retain the rejected certificate's own details. To identify the specific certificate, use one of:
-
-- The [audit logs](../../../logging/audit-logs.md), with verbose audit logging enabled in the [logging settings](../../../settings/logging.md).
-- The notification message produced by the configured notification profile for this event. The notification carries the event's [`CertificateEventData`](https://github.com/OmniTrustILM/interfaces/blob/main/src/main/java/com/otilm/api/model/common/events/data/CertificateEventData.java) payload, which identifies the certificate but does not include the complete certificate.
-
-Duplicate rejections are detected before the **Certificate Uploaded** event fires and are therefore not recorded in its event history; the duplicate is reported by the upload request itself.
+- **Ignore trigger match** — Check the **Certificate Uploaded** event history for the matching trigger. Processing stops before the platform sends any upload notification. To identify the certificate, check the [audit logs](../../../logging/audit-logs.md) if verbose audit logging was enabled in the [logging settings](../../../settings/logging.md).
+- **Duplicate** — If a certificate with the same fingerprint already exists in the inventory, the upload request reports the duplicate before **Certificate Uploaded** fires. There is no event history entry for that request.
 
 ### Certificate Registered event
 

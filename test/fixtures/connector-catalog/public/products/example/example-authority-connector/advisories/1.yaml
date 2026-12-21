@@ -1,0 +1,12 @@
+apiVersion: catalog.otilm.com/v1
+kind: Advisory
+publisher: example
+id: example-authority-connector
+number: 1
+revision: 1
+affects: "1.2.0"
+action:
+  type: yank
+reason: The release writes certificates to the wrong location.
+reader: [notOffered, warn]
+published: "2026-06-01T08:00:00Z"

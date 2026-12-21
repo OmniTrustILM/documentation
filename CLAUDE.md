@@ -20,6 +20,7 @@ yarn copy-scalar-runtime    # Vendor the Scalar bundle (also runs automatically 
 yarn verify-api-build       # Check ./build has every API page, document and runtime, and that links resolve
 yarn verify-controls        # Check the control catalog and standards mapping agree (also runs on build)
 yarn update-api-anchors     # Rewrite diagram operation links to the fragments Scalar serves
+yarn sync-connector-docs    # Copy the docs of the pinned connector versions (see Connector docs)
 yarn test                   # Run Node and React interaction tests
 yarn coverage               # Enforce 80% thresholds and emit both LCOV reports
 yarn typecheck              # Check TypeScript source and tests
@@ -79,6 +80,20 @@ The synced pages follow two rules: every page carries `sidebar_position` front m
 
 > **The operator and cli pins are release tags; the devenv pin is a commit.** `operatorDocsRef` and `cliDocsRef` name the release tags (`v` + `operatorVersion` / `v` + `cliVersion`), which the operator and cli release runbooks move. The development environment publishes no releases, so `devenvDocsRef` names the commit that last changed its `docs/site/`. `cli/commands.md` is generated upstream by `make docs` — never edit it here.
 
+### Connector docs
+
+`scripts/sync-connector-docs.mjs` copies the documentation of each connector pinned in `connectorVersions` in `src/data/versions.mjs`, at the docs commit that the release in the two catalogs (`connector-catalog`, `connector-catalog-private`) names. A pin is a released version that is not yanked. A pinned connector whose newest release does not make its documentation public fails and loses its pages: unpin it. A connector that is not pinned is not shown, and unpinning one removes its pages. Nothing runs it automatically: change the pins, run it locally and commit the result.
+
+The sync owns the following, so fix errors in the connector repository and never edit them here:
+
+- the directories in `docs/certificate-key/connectors/available-connectors/` that `src/data/connectorDocs.json` lists, and that file itself
+- the region between the `ilm:connectors` comments in `available-connectors/index.md`; hand-written rows of these connectors elsewhere on that page are removed
+- the rows of these connectors in the "Connectors" table of `docs/certificate-key/current-versions.md`
+
+To run it: `CONNECTOR_DOCS_TOKEN=$(gh auth token --hostname github.com) yarn sync-connector-docs --catalog <dir> --catalog <dir>`, with a fresh checkout of the `main` branch of each catalog, so that it sees the latest yanks and withdrawals. The token gives access to the private connector repositories. Name both catalogs: a listed or pinned connector that is in no catalog stops the run. A connector that fails keeps its earlier pages, and the run exits with 2; do not commit that result. A test fails when the recorded versions in `src/data/connectorDocs.json` differ from the pins.
+
+In a connector page, `<!-- ilm:parameters -->`, `ilm:compatibility`, `ilm:sizing` and `ilm:changelog` mark generated tables. A pair `<!-- ilm:<name> -->` … `<!-- /ilm:<name> -->` with content keeps that content. The rules for connector authors are in the [connector standard](https://github.com/OmniTrustILM/connector-standard/blob/main/docs/standard.md#documentation); a change to what the import accepts needs a change there.
+
 ## Architecture
 
 ### Documentation Structure
@@ -115,6 +130,7 @@ Versions and the remote-content pins live in `src/data/versions.mjs`:
 - `cscVersion` — CSC component, versioned independently
 - `operatorVersion`, `cliVersion` — substituted into docs as `%OPERATOR_VERSION%` / `%CLI_VERSION%`
 - `operatorDocsRef`, `cliDocsRef`, `devenvDocsRef` — immutable refs for the synced doc sets
+- `connectorVersions` — the connector releases whose docs the site shows
 
 **How it fits together.** `src/plugins/scalarApiPlugin.mjs` runs in `loadContent`, which Docusaurus
 completes before it configures the bundler that copies `static/` — so the plugin can materialize
@@ -203,7 +219,7 @@ Prefer structured instructions, field values and code-based diagrams to screensh
 
 ### Quality checks
 
-Use Node 24, matching CI. Node tests cover build tools and pure helpers; Vitest with Happy DOM covers React behavior. `coverage-node/lcov.info` and `coverage-ui/lcov.info` are both inputs to Sonar analysis. New executable components and pages are included in UI coverage. Keep boundary adapters in `test/support` small; test real component interactions.
+Use Node 26, matching CI. Node tests cover build tools and pure helpers; Vitest with Happy DOM covers React behavior. `coverage-node/lcov.info` and `coverage-ui/lcov.info` are both inputs to Sonar analysis. New executable components and pages are included in UI coverage. Keep boundary adapters in `test/support` small; test real component interactions.
 
 Do not bundle font binaries or Font Awesome assets; retain required third-party notices when distributing bundles.
 
@@ -216,7 +232,7 @@ Local analysis reports belong in ignored directories. Commits require DCO sign-o
 - `src/data/versions.mjs` — component versions and the remote-content sync pins
 - `sidebars.js` — Auto-generated sidebar config
 - Syntax highlighting includes: PowerShell, Java, HCL, Scala, Bash (via Prism)
-- `onBrokenLinks: 'throw'` — Build fails on broken internal links
+- `onBrokenLinks: 'throw'`, `onBrokenAnchors: 'throw'` — Build fails on broken internal links and anchors
 
 ## Writing Documentation
 
