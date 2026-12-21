@@ -8,82 +8,65 @@ sidebar_position: 8
 The behavior described on this page is available from platform version 2.21.0.
 :::
 
-The web interface shows each user only the sections they can open, and offers only the operations they are allowed to run, so a user with restricted permissions is rarely led into an action that ends in "Access denied". Where the interface cannot know the answer in advance, as for actions on several checked rows, the platform decides when the request is sent.
+The administrator web interface uses your permissions to decide which menu entries to show and which actions to enable. For some actions on selected rows, the platform checks which objects you can act on when you submit the request.
 
 :::warning[The server still decides]
-Hiding a menu section or disabling a control is a convenience, not a security boundary. The platform enforces every permission on every request, as described in [Authorization](authorization.md). A request sent directly to the API for an operation the user is not allowed to run is refused, whatever the interface shows.
+The platform checks permissions on every protected request. An API request requires permission even when a control is hidden or disabled in the web interface. See [Authorization](authorization.md).
 :::
 
 ## Hidden and disabled controls
 
-The interface treats sections and operations differently:
+Menu entries are hidden when their listing requirements are absent. An action gated by permission generally appears disabled, with a tooltip explaining the permission check. A permission check can also hide a control. Controls that need permission information are disabled while it loads.
 
-| Element                                   | When the user may not use it                                            |
-|-------------------------------------------|-------------------------------------------------------------------------|
-| Menu section                              | Hidden.                                                                 |
-| Button, page action, widget or row action | Shown disabled, with a tooltip saying which permission the user lacks. |
+The tooltip describes the result of the permission check.
 
-A disabled control explains itself in one of two ways:
-
-- **You need the _action_ permission on _resource_.** The user's roles do not grant the action on the resource, for example _You need the Update permission on RA Profile._
-- **Your permissions do not allow _action_ on this object.** The user holds the action on the resource, but not on this object, for example because the role denies the action on this object, or because the operation also needs access to a related object the user cannot use.
-
-A user whose roles grant every action, such as `superadmin` or `admin`, is offered every operation.
+- **You need the _action_ permission on _resource_.** The user profile has no resource-level grant for the action. For example, _You need the Update permission on Secrets._
+- **Your permissions do not allow _action_ on this object.** The profile grants the action on the resource. The check for this object or a related resource denied it.
 
 ## Menu sections
 
-A section appears in the menu when the user may list its resource. The interface reads this from the `allowedListings` of the user profile, loaded once when the user signs in. The dashboard and approvals are listed for every user.
+The menu uses the `allowedListings` in your user profile. A menu group appears when at least one of its entries is visible. The platform includes Dashboard and Approvals in `allowedListings` by default. Individual dashboard views and controls such as the **Approvals** tab on a certificate have their own permission requirements.
 
-Every other resource is listed when the user holds the `list` action on it, either on the resource as a whole or on at least one of its objects. A `detail` grant on an object does not list the resource: the user can open that object by its link, but the section does not appear.
+A `list` grant on a resource or on at least one of its objects can make its menu entry visible. A `detail` grant alone does not add the entry. You can use a direct link to open an object when you have the permissions its detail page requires.
 
-Beyond the list grant, two further rules apply:
+Group permissions and ownership can also make an entry visible.
 
-- **Resources that can be assigned to a group and have no owner** are also listed for a user who holds the `members` action on at least one group.
-- **Certificates, Keys and Secrets**, whose objects have an owner, are listed without a list grant only when the user:
-  - holds the `create` action on the resource,
-  - owns at least one of its objects, or
-  - holds the `members` action on a group that one of its objects is assigned to, while that object is in no group on which the `members` action is denied.
+- **Resources that can be assigned to a group and have no owner.** The `members` action on at least one group allows listing the resource.
+- **Certificates, Keys and Secrets.** You can also see these entries when you hold the resource's `create` action, own at least one object of that resource, or have group-based list access to at least one of its objects. For the group case, you need the `members` action on an assigned group, with no explicit `members` denial on any of the object's groups.
 
-A user with none of these does not see the section. A user who owns a secret, for example, sees Secrets in the menu, and the list holds the secrets that user may see.
+For example, owning a secret makes the **Secrets** entry visible. The list shows the secrets your access allows.
 
 ## Operations on a resource
 
-Operations that do not act on an existing object, such as **Add** on a list page, follow the resource-level grants the user profile carries in `allowedActions`. The profile holds these grants only: grants on individual objects, ownership and group access are not part of it.
+The web interface uses `permissions.allowedActions` in your user profile to check actions such as **Create**. This field contains resource-level grants. **Create** is disabled when the profile lacks the `create` action for the resource that owns the operation.
 
-On list pages, **Add** is disabled when the user does not hold the `create` action on the resource. **Delete** and the other actions applied to the checked rows depend on the resource:
+The platform checks permissions on selected rows according to the action.
 
-- On resources whose objects can be owned or granted individually, such as Certificates, RA Profiles or Tokens, they stay available, and the platform decides for each object when the request is sent.
-- On Keys, Secrets and resources without object access, whose endpoints check only the resource, they are disabled when the user does not hold the action on the resource.
+- **Actions checked on each object.** An action such as **Delete** on a list of certificates or RA profiles can stay available when individual grants or ownership can permit it. The platform checks the selected objects when you submit the action.
+- **Actions checked on the resource.** Operations such as **Delete** on the Keys or Secrets list require the resource-level action.
 
 ## Operations on one object
 
-On a detail page, the operations follow the user's access to that object, not only to its resource. Alongside the detail request, the interface asks the platform which actions the user may run on the object, and the answer counts everything that grants access to it:
+A detail page can request the allowed actions for the current object alongside the details. That answer takes into account resource grants, individual grants, [ownership](authorization.md#object-access-level-based-on-its-associations) and [group access](authorization.md#object-access-level-based-on-its-associations) as they apply to the action. The same control can be available on one object and disabled on another.
 
-- the user's grants on the resource as a whole,
-- grants on that object only,
-- [ownership](authorization.md#object-access-level-based-on-its-associations) of the object, which allows the actions checked on the object,
-- [group access](authorization.md#object-access-level-based-on-its-associations), which allows listing and viewing the objects assigned to a group the user holds the `members` action on.
+Controls that depend on the object answer wait for both the profile and that answer. If the permission request fails, they use the resource-level grants in the profile. If the request succeeds and omits the object, the interface leaves its object-specific actions unavailable.
 
-An owner, or a user granted actions on one RA profile only, therefore finds those actions enabled on that object and disabled, with a tooltip, on other objects of the same resource. The controls wait in a loading state until both the profile and the answer are in, so they do not flash between enabled and disabled. If the request fails, the page still loads, and the resource-level grants in the user profile decide.
-
-Some operations also check the action on the resource as a whole, and the interface reports them the way the platform enforces them: an owner without the resource-level grant finds them disabled. On certificates these are lifecycle operations such as issuing, renewing and revoking. On keys and secrets they are nearly every operation, such as updating, enabling or deleting.
-
-Some operations also require access to a related object, such as the authority of an RA profile, the token of a key or the vault profile of a secret. An operation is reported as allowed only when the user holds that access too.
+Some operations also require a resource-level grant. Examples include renewing or revoking a certificate, and most key and secret operations. An operation can also require access to related objects, such as the authority of an RA profile. Some controls check permissions for multiple related objects, such as locations that a certificate can be pushed to.
 
 ## Allowed actions API
 
-The interface uses two parts of the [Core API](/api/core-other#tag/resource-management), and any client can use them in the same way.
+Read resource-level grants from the signed-in user's profile. The [Resource Management API](/api/core-other#tag/resource-management) reports allowed actions for specific objects in a separate request.
 
 ### User profile
 
-[`GET /v1/auth/profile`](/api/core-auth#tag/authentication-management) returns the permissions of the signed-in user:
+[`GET /v1/auth/profile`](/api/core-auth#tag/authentication-management/GET/v1/auth/profile) returns the signed-in user's profile. The `permissions` object includes these fields:
 
-| Field             | Content                                                                                                                         |
-|-------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `allowedListings` | Resources the user may list, following the [menu rules](#menu-sections). |
-| `allowedActions`  | Actions the user holds on each resource as a whole. Resources on which the user holds no action are left out.                   |
+| Field | Content |
+|---|---|
+| `permissions.allowedListings` | Resources the user may list, following the [menu rules](#menu-sections). |
+| `permissions.allowedActions` | An array of entries with a `resource` and its granted `actions`. Each entry covers resource-level grants. Resources with no granted action are omitted. |
 
-Neither field can be derived from the other. Use `allowedListings` to decide whether to show a section, and `allowedActions` for any other resource-wide operation.
+Use `allowedListings` for menu visibility and `allowedActions` for actions the interface checks at resource level.
 
 ### Allowed actions on objects
 
@@ -91,7 +74,7 @@ Neither field can be derived from the other. Use `allowedListings` to decide whe
 
 ```json title="Request"
 {
-  "uuids": ["9b1c6d3e-1f2a-4c5b-8d7e-0a1b2c3d4e5f"]
+  "uuids": ["11111111-1111-4111-8111-111111111111"]
 }
 ```
 
@@ -99,29 +82,22 @@ Neither field can be derived from the other. Use `allowedListings` to decide whe
 {
   "items": [
     {
-      "uuid": "9b1c6d3e-1f2a-4c5b-8d7e-0a1b2c3d4e5f",
+      "uuid": "11111111-1111-4111-8111-111111111111",
       "allowedActions": ["delete", "detail", "enable", "update"]
     }
   ]
 }
 ```
 
-- The request names between 1 and 1,000 objects.
-- Each action is answered the way the endpoints that perform it are authorized. Where several endpoints perform the same action and check different things, the strictest decides, so every reported action is accepted.
-- Objects the caller may neither list nor view are left out of the answer, in the same way as objects that do not exist, so the endpoint cannot be used to find objects.
-- Actions that do not act on an existing object, such as `create` and `list`, are not reported.
-- The resource must be one whose objects are identified by a UUID and authorized individually. Any other resource, and a request with no objects, more than 1,000 objects or an empty entry, is refused with status `422`.
+- Send 1 to 1,000 non-null UUIDs in `uuids`. Each distinct UUID is evaluated once.
+- Objects the caller may neither list nor view, and objects that do not exist, are omitted.
+- The response omits actions such as `create` and `list` that do not target an existing object. If different operations use the same action, the response uses the strictest permission check. The platform checks the actual request when it runs.
+- The resource must support individual authorization for objects identified by UUID. Unsupported resources, an empty list, more than 1,000 entries or null entries return HTTP 422.
 
-Detail responses are unchanged. A client that does not ask for allowed actions pays nothing for them.
+The allowed-actions request is separate from the detail response.
 
 ## Lists and group access
 
-:::info[Changed in 2.21.0]
-Lists of certificates, keys and secrets apply group access the same way as their detail pages. A user who holds the `members` action on groups sees in the list every grouped object they can open:
+In platform 2.21.0, lists of certificates, keys and secrets use the same group rules as object access. An object reached through multiple allowed groups appears once and counts once in the list total.
 
-- an object assigned to several allowed groups appears once, and list counts and dashboard statistics count it once;
-- a user who holds the `members` action on every group sees every grouped object;
-- an object that is also in a group on which the `members` action is denied is not listed, as its detail page is refused.
-
-A deny on a group removes only the access that group gives. It does not affect the object's owner, or a user granted the action on the resource or on the object.
-:::
+An explicit `members` denial on any of an object's groups removes group-based access. The platform evaluates ownership and permission grants on the resource or object separately.
