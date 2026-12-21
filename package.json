@@ -18,6 +18,7 @@
     "verify-api-build": "node scripts/verify-api-build.mjs",
     "verify-controls": "node scripts/verify-controls.mjs",
     "update-api-anchors": "node scripts/update-api-anchors.mjs",
+    "sync-connector-docs": "node scripts/sync-connector-docs.mjs",
     "prebuild": "yarn render-diagrams && yarn verify-controls",
     "test": "yarn test:unit && yarn test:ui",
     "coverage": "yarn coverage:node && yarn coverage:ui",
@@ -31,14 +32,23 @@
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
-    "@mdx-js/react": "^3.1.0",
-    "@scalar/api-reference": "1.75.0",
-    "clsx": "^2.0.0",
+    "@docusaurus/utils": "3.10.2",
+    "@mdx-js/react": "^3.1.1",
+    "@scalar/api-reference": "1.89.0",
+    "clsx": "^2.1.1",
     "docusaurus-plugin-remote-content": "^4.0.0",
+    "mdast-util-directive": "^3.2.1",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-directive": "^4.0.0",
+    "micromark-extension-gfm": "^3.0.0",
     "plantuml-encoder": "^1.4.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sax": "^2.0.0",
+    "semver": "^7.8.6",
+    "unist-util-visit": "^5.2.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
@@ -46,25 +56,27 @@
     "@docusaurus/types": "^3.10.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/node": "26.6.5",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitest/coverage-v8": "4.1.11",
-    "happy-dom": "21.0.3",
-    "prettier": "3.9.10",
-    "typescript": "6.0.3",
-    "vite": "7.3.7",
-    "vitest": "4.1.11"
+    "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=24.0"
+    "node": "^24.0.0 || >=26.0.0"
   },
   "resolutions": {
-    "postcss-selector-parser": "^7.1.6",
-    "serialize-javascript": "^7.0.5",
-    "tinypool": "^2.1.2",
-    "uuid": "^11.1.1",
-    "vite": "7.3.7"
+    "css-what": "^8.1.0",
+    "docusaurus-plugin-remote-content/rimraf": "^6.1.6",
+    "postcss-selector-parser": "^7.2.1",
+    "serialize-javascript": "^7.1.5",
+    "tinypool": "^2.2.0",
+    "uuid": "^14.0.3",
+    "websocket-driver": "^0.8.3"
   },
   "browserslist": {
     "production": [

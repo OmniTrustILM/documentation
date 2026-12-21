@@ -29,6 +29,7 @@ test('suppresses vendor surface that points away from the documentation', () => 
     const config = buildScalarConfiguration(ENTRY, {baseUrl: '/'});
     assert.equal(config.showDeveloperTools, 'never');
     assert.deepEqual(config.agent, {disabled: true, hideAddApi: true});
+    assert.equal(config.hideOpenInAiLinks, true);
 });
 
 test('avoids the deprecated showToolbar alias, which warns on every mount', () => {

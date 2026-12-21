@@ -16,6 +16,8 @@ The three options differ in how much of the stack comes with the deployment and 
 | **Helm chart** | The umbrella chart renders the platform's manifests; you supply the database and re-run `helm upgrade` to change anything. | Existing Helm-based delivery pipelines. | [Deployment using Helm](deployment-helm/overview.md) |
 | **Virtual appliance** | A turnkey appliance image that brings the platform online without a container platform. | Environments with no Kubernetes cluster. | [Deployment using Virtual Appliance](deployment-appliance/overview.md) |
 
+For an OpenShift cluster, see [Deployment on OpenShift](openshift.md).
+
 ## Deployment using the Kubernetes Operator
 
 The Kubernetes Operator is the recommended option for any current Kubernetes cluster (1.28 or newer). You describe the desired platform once, as a `Platform` custom resource, and the operator keeps the cluster matching that description: it renders and applies the platform workloads and the edge, and — where you ask it to — provisions and operates the database, the messaging broker and the identity provider through their own upstream operators. Infrastructure you already run stays external and is referenced instead.

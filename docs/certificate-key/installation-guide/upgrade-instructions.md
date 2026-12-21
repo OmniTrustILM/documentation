@@ -16,6 +16,10 @@ Whatever your deployment, check the following before you upgrade to 2.20.0:
 - **Proxies** — upgrade every proxy to 1.0.1, which Core 2.20.0 relies on. A `Proxy` resource of the Kubernetes Operator takes its version from the operator, see the [Operator notes](deployment/deployment-operator/upgrading.md#worked-example-2190-to-2200).
 - **Pinned images** — an image whose tag or digest you set yourself stays at that version, and so does a connector deployed outside the Helm chart. Move each to its version in [Current Versions](../current-versions.md), including Auth 1.8.0. A Helm values file created with `helm show values` sets the `image.tag` of Core.
 
+After the upgrade, check the following:
+
+- **External CSR validation** — 2.20.0 validates a CSR that a client supplies itself against the request attributes of its `RA Profile`; only the legacy client issue operation passes it on unchecked. **Lenient**, the default, issues the certificate and reports what does not comply as warnings. **Strict** rejects the request instead, and not only for an unexpected SAN type: a subject component, Key Usage or Extended Key Usage request, or extension outside the request attributes is rejected too, and so is a CSR that lacks a value the request attributes require, such as the Common Name of the built-in set. Adding the missing SAN types is therefore often not enough. A profile is Strict only when Strict was saved for it or as the platform default, and its own setting overrides the platform default, so check both the [platform default](../settings/request-attributes.md#external-csr-validation-default) and the **Validation** tab of each `RA Profile`. Where clients are rejected, choose **Lenient**, which restores the behavior of earlier versions, and see [Before you choose Strict](../concept-design/core-components/ra-profile.md#before-you-choose-strict) before you switch back.
+
 ## Choose your upgrade path
 
 | Deployment | Upgrade guide |

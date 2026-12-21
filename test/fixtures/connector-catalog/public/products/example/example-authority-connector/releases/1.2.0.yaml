@@ -1,0 +1,52 @@
+apiVersion: catalog.otilm.com/v1
+kind: ReleaseManifest
+publisher: example
+id: example-authority-connector
+version: 1.2.0
+source:
+  repository: https://github.com/example/example-authority-connector
+  commit: b860ffcf3039804455facc18b3669dc8a4d523cf
+  tag: v1.2.0
+  date: "2026-05-01T10:00:00Z"
+  visibility: public
+descriptor:
+  apiVersion: catalog.otilm.com/v1
+  kind: Connector
+  metadata:
+    id: example-authority-connector
+    name: Example Authority Connector
+    description: Example Authority Connector for an example service.
+    license: Apache-2.0
+    owner: { team: example/connectors }
+    support: official
+    lifecycle: active
+  spec:
+    capabilities:
+      v2:
+        interfaces:
+          - { code: authority, version: v3, features: [certificateRegistration] }
+          - { code: quantumOracle, version: v1, features: [] }
+    compatibility:
+      platform: "^2.21.0"
+    docs:
+      path: docs/site
+    deployment:
+      kubernetes:
+        image: registry.example.com/example/example-authority-connector
+        port: 8080
+artifacts:
+  image:
+    ref: registry.example.com/example/example-authority-connector
+    tag: 1.2.0
+    digest: "sha256:757503078437b66bc885383aa883b6c817a28235b11613216ae1380ff1e1903f"
+    platforms:
+      - { os: linux, arch: amd64, digest: "sha256:c2c8a8152ee578a77e351d28c1ec91b813d7d30d58c17ed1651b464f9247e2ac" }
+signatures:
+  image: { keyId: "sha256:e4df8fe1e37d2bc38217c9d35f6d8fb7639093fe4a56a186dac88718d7d6e022" }
+docs:
+  commit: b860ffcf3039804455facc18b3669dc8a4d523cf
+  path: docs/site
+changes:
+  - type: breaking
+    summary: The renewal endpoint moved.
+createdBy: connector-check 1.1.0
