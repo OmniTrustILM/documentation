@@ -22,11 +22,12 @@ export function buildScalarConfiguration(entry, {baseUrl}) {
         hideTestRequestButton: true,
         hideClientButton: true,
 
-        // Scalar's own product surface: the Developer Tools bar and the "Ask AI" agent.
+        // Keep readers on the reference by hiding vendor controls and third-party AI links.
         // Only showDeveloperTools is set — showToolbar is a deprecated alias for it and logs a
         // console warning on every mount.
         showDeveloperTools: 'never',
         agent: {disabled: true, hideAddApi: true},
+        hideOpenInAiLinks: true,
 
         telemetry: false,
         withDefaultFonts: false,
