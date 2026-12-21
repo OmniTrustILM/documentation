@@ -92,10 +92,9 @@ When you select **[Install ILM](./TUI/main-menu.md#install-ilm)** from the main 
 Complete installation takes about 10 minutes on a decent system with good internet access. The most time-consuming part is downloading Docker images that are deployed in the cluster.
 :::
 
-After successful installation, the administrator web interface is available at the address:
-```
-https://[hostname]/administrator/
-```
-where `hostname` is the value configured in the previous step. For logging into the web interface you can use:
-  * the [dummy administrator certificate](https://github.com/OmniTrustILM/helm-charts/blob/main/dummy-certificates/private/admin.p12) which is preconfigured for testing purposes, it has password `00000000` or,
-  * the username / password provided at the beginning of the page (if you installed Keycloak).
+## First web sign-in
+
+Open `https://APPLIANCE_HOST/administrator/` in a browser. Replace `APPLIANCE_HOST` with the appliance's configured hostname.
+
+- **Bundled Keycloak.** If the appliance uses bundled Keycloak, sign in as `admin`. On a fresh installation with the default configuration, use the factory console password listed at the start of this page. Change the Keycloak password in the Account Console at `https://APPLIANCE_HOST/kc/realms/ILM/account/` and manage the appliance console password separately.
+- **Client certificate.** Register a client certificate with your administrator account and configure client certificate trust. Select that certificate when your browser prompts for it. [Create Super Administrator](../../create-super-administrator.md) · [Client Certificate Authentication](../client-certificate-authentication.md)

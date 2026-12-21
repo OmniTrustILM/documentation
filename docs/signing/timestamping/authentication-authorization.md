@@ -70,7 +70,7 @@ For the overall access-control model, see the [Access Control](../../certificate
 
 ## Performance: caching
 
-On a high-throughput endpoint, the same profiles, certificates, keys, and credentials are looked up on every request. Several caches keep this off the database and avoid repeated cryptographic work — including verified **Basic Authentication** credentials and the platform identities resolved for **Client Certificate** and **Bearer Token** requests.
+`Core` can reuse cached TSP and signing profiles and successful authentication results for client certificates and bearer tokens. For HTTP Basic credential checks, see the behavior for your Core version in [Credential verification cache](../../certificate-key/concept-design/architecture/caching.md#credential-verification-cache).
 
 For the caches involved, their bounds, time-to-live, multi-instance behavior, and invalidation, see [Caching](/docs/certificate-key/concept-design/architecture/caching).
 
