@@ -76,6 +76,12 @@ Because a single certificate change can affect many chains — any chain whose p
 
 Calls to connectors rely on connector routing information that would otherwise be looked up repeatedly. `Core` caches this per-connector lookup so connector calls avoid the repeated resolution. The entry for a connector is evicted when that connector is edited or deleted, so configuration changes take effect immediately.
 
+## Credential verification cache
+
+In Core 2.20.x, each Core instance caches successful HTTP Basic credential checks for timestamping requests. The authentication cache time-to-live and size limits apply. See [Configuration](#configuration).
+
+Core 2.21.0 verifies credentials on each timestamping request that uses HTTP Basic authentication. Set the allowed authentication methods on the TSP Profile. [Authentication methods](../../../signing/timestamping/tsp-profile.md#authentication-methods)
+
 ## Signing profile cache
 
 `Core` caches signing profiles so that the signing and timestamping pipeline can resolve a profile by name without reloading it from the database on every request. The cache key is the profile's name.
