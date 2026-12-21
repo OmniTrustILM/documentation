@@ -39,17 +39,10 @@ Resources can be scaled up or down based on the needs of the platform. The resou
 
 ## Download and import image
 
-To get the virtual appliance running in your environment for further  installation  and configuration, you must:
-1. Download virtual appliance [image](https://threekeycz-my.sharepoint.com/:f:/g/personal/jan_tomasek_threekeycz_onmicrosoft_com/EvTNcHQYa4BInbGsK-YSGHkB7BTKvI9JCZJJaQx2KC6eBw).
-2. Optionally verify SHA256 hash of the image.
-3. Import virtual appliance image to your virtual infrastructure.
+1. Open the [appliance download portal](https://va.otilm.com/) with JavaScript enabled. Enter your name, email address and organization, complete the CAPTCHA if prompted, and submit the form.
+2. Use the personal link sent to your email address to download the OVA file. If the link expires, submit the form again.
+3. If the download supplies an expected SHA-256 checksum, calculate the checksum of the downloaded file and compare the two before importing it. If they differ, download a fresh copy.
+4. Verify that your hypervisor can run an `amd64` guest on your host, then follow its instructions to import the OVA.
+5. Start the virtual machine and follow [Initialization](./initialization.md) to configure the appliance.
 
-For testing purposes, you can use:
-- [Oracle VirtualBox](https://www.virtualbox.org/wiki/Downloads)
-- [VMware Workstation Player](https://www.vmware.com/content/vmware/vmware-published-sites/us/products/workstation-player/workstation-player-evaluation.html.html)
-- [Parallels Desktop](https://www.parallels.com/)
-- or any other virtualization tools capable of importing virtual images in **OVA** format
-
-:::warning[Importing virtual appliance]
-Import of virtual appliance is not covered by this documentation. Please refer to instructions of your virtualization SW vendor.
-:::
+For testing, consult the vendor requirements and OVA import instructions for tools such as [Oracle VirtualBox](https://www.virtualbox.org/wiki/Downloads), [VMware Workstation Pro](https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion), or [Parallels Desktop](https://www.parallels.com/).
