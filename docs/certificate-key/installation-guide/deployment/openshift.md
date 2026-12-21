@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Deployment on OpenShift
 
-Use the ILM Kubernetes Operator for a new deployment on OpenShift. Check the workload and edge requirements before installing the Operator. [Running on OpenShift](deployment-operator/custom-resources/platform.md#running-on-openshift) · [Operator installation](deployment-operator/installation.md)
+Use the Kubernetes Operator for a new deployment of the platform on OpenShift. Check the workload and edge requirements before installing the Operator. [Running on OpenShift](deployment-operator/custom-resources/platform.md#running-on-openshift) · [Operator installation](deployment-operator/installation.md)
 
 ## Before installing with Helm
 
