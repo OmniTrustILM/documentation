@@ -20,10 +20,10 @@ The following is a list of current versions of the platform and connectors. Mess
 | Auth                  | `1.8.0`         | `hub.omnitrustregistry.com/ilm/auth`                         |
 | Auth OPA policies     | `1.4.2`         | `hub.omnitrustregistry.com/ilm/auth-opa-policies`            |
 | Scheduler             | `1.3.0`         | `hub.omnitrustregistry.com/ilm/scheduler`                    |
-| API Gateway           | `3.9.1`         | `hub.omnitrustregistry.com/ilm/kong`                         |
-| Messaging             | `4.2.0`         | `hub.omnitrustregistry.com/ilm/rabbitmq`                     |
-| OPA                   | `1.10.0-static` | `hub.omnitrustregistry.com/ilm/opa`                          |
-| PgBouncer             | `v1.24.1-p1`    | `hub.omnitrustregistry.com/ilm/pgbouncer`                    |
+| API Gateway           | `3.9.5`         | `hub.omnitrustregistry.com/ilm/kong`                         |
+| Messaging             | `4.4.2`         | `hub.omnitrustregistry.com/ilm/rabbitmq`                     |
+| OPA                   | `1.23.3-static` | `hub.omnitrustregistry.com/ilm/opa`                          |
+| PgBouncer             | `v1.26.2-p0`    | `hub.omnitrustregistry.com/ilm/pgbouncer`                    |
 | Provisioning RabbitMQ | `1.0.0`         | `hub.omnitrustregistry.com/ilm/provisioning-rabbitmq`        |
 | Time Quality Monitor  | `1.0.3`         | `hub.omnitrustregistry.com/ilm-private/time-quality-monitor` |
 | Proxy                 | `1.0.2`         | `hub.omnitrustregistry.com/ilm-private/proxy`                |
@@ -97,8 +97,8 @@ no second matrix.
 | Keycloak Theme    | `0.1.5`    | `hub.omnitrustregistry.com/ilm/keycloak-theme`     |
 | Utils Service     | `1.0.2`    | `hub.omnitrustregistry.com/ilm/utils-service`      |
 | CBOM Repository   | `1.3.0`    | `hub.omnitrustregistry.com/ilm/cbom-repository`    |
-| Curl              | `8.16.0`   | `hub.omnitrustregistry.com/ilm/curl`               |
-| Kubectl           | `2.16.1`   | `hub.omnitrustregistry.com/ilm/kubectl`            |
+| Curl              | `8.24.0`   | `hub.omnitrustregistry.com/ilm/curl`               |
+| Kubectl           | `1.38.0-1` | `hub.omnitrustregistry.com/ilm/kubectl`            |
 
 ## Private repository
 
