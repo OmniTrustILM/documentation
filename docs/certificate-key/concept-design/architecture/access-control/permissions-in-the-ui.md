@@ -34,7 +34,7 @@ Group permissions and ownership can also make an entry visible.
 - **Resources that can be assigned to a group and have no owner.** The `members` action on at least one group allows listing the resource.
 - **Certificates, Keys and Secrets.** You can also see these entries when you hold the resource's `create` action, own at least one object of that resource, or have group-based list access to at least one of its objects. For the group case, you need the `members` action on an assigned group, with no explicit `members` denial on any of the object's groups.
 
-For example, owning a secret makes the **Secrets** entry visible. The list shows the secrets your access allows.
+For example, owning a secret makes the **Secrets** entry visible. The list shows the secrets your access allows. Seeing a key or secret in the list does not mean you can open it. See [Opening a key or a secret](#opening-a-key-or-a-secret).
 
 ## Operations on a resource
 
@@ -52,6 +52,13 @@ A detail page can request the allowed actions for the current object alongside t
 Controls that depend on the object answer wait for both the profile and that answer. If the permission request fails, they use the resource-level grants in the profile. If the request succeeds and omits the object, the interface leaves its object-specific actions unavailable.
 
 Some operations also require a resource-level grant. Examples include renewing or revoking a certificate, and most key and secret operations. An operation can also require access to related objects, such as the authority of an RA profile. Some controls check permissions for multiple related objects, such as locations that a certificate can be pushed to.
+
+### Opening a key or a secret
+
+Ownership or group access can make a key or a secret visible in the list, but is not always enough to open it.
+
+- **Secrets.** Opening a secret requires the `detail` action on the Secrets resource and the `members` action on the secret's source vault profile. Ownership and group access do not replace the `detail` grant.
+- **Keys.** Opening a key requires the `detail` action on the key, which ownership or group access can provide. When the key belongs to a token, it also requires the `members` action on that token. Ownership or group access alone does not show the event history of its key items, which needs a `detail` grant on Keys.
 
 ## Allowed actions API
 
