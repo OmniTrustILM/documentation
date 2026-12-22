@@ -34,6 +34,10 @@ Sorting orders the whole inventory, not only the current page, by one column at 
 
 Some columns cannot be sorted because their cells do not show a single value that can be ordered, for example attributes with `File` or `Resource` content, and properties that hold a set of values or are derived from other data.
 
+## Filters
+
+Select **Apply** to add a filter and **Update** to apply changes to an existing one. If the inventory shows **No items match the filters**, select **Clear all** to remove the active filters and reload the list. Save the view if you want to keep those changes.
+
 ## Views
 
 A view stores the columns of a list, with their order and headings, its filters, and its sort column and direction. The page size and the current page are not stored. A few standard columns are computed for display only and cannot be stored in a view; a view opens without them.
