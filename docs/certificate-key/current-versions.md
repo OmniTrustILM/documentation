@@ -93,7 +93,7 @@ no second matrix.
 
 | Service           | Version    | Docker Image                                       |
 |-------------------|------------|----------------------------------------------------|
-| Keycloak Internal | `26.8.1-0` | `hub.omnitrustregistry.com/ilm/keycloak-optimized` |
+| Keycloak Internal | `26.8.4-0` | `hub.omnitrustregistry.com/ilm/keycloak-optimized` |
 | Keycloak Theme    | `0.1.5`    | `hub.omnitrustregistry.com/ilm/keycloak-theme`     |
 | Utils Service     | `1.0.2`    | `hub.omnitrustregistry.com/ilm/utils-service`      |
 | CBOM Repository   | `1.3.0`    | `hub.omnitrustregistry.com/ilm/cbom-repository`    |
