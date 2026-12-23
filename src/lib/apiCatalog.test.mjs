@@ -22,7 +22,8 @@ const PUBLISHED_ROUTES = [
     '/api/core-discovery/', '/api/core-entity/', '/api/core-est/', '/api/core-group/',
     '/api/core-inspection/',
     '/api/core-key/',
-    '/api/core-local/', '/api/core-location/', '/api/core-notification/', '/api/core-other/',
+    '/api/core-local/', '/api/core-location/', '/api/core-native-signing/',
+    '/api/core-notification/', '/api/core-other/',
     '/api/core-proxy/',
     '/api/core-ra-profile/', '/api/core-scep/', '/api/core-scheduler/', '/api/core-secret/',
     '/api/core-signing-profile/', '/api/core-signing-record/',
@@ -37,6 +38,7 @@ const PUBLISHED_ROUTES = [
     '/api/connector-discovery-provider/', '/api/connector-discovery-provider-v2/',
     '/api/connector-entity-provider/', '/api/connector-notification-provider/',
     '/api/connector-secret-provider/', '/api/connector-signature-formatting-provider/',
+    '/api/connector-signature-formatting-provider-v2/',
     '/api/messaging-time-quality/',
     '/api/protocol-acme/', '/api/protocol-cmp/', '/api/protocol-est/', '/api/protocol-scep/',
     '/api/protocol-tsp/',
@@ -46,7 +48,7 @@ const PUBLISHED_ROUTES = [
 test('publishes exactly the routes the site published before', () => {
     const routes = resolveApiCatalog(apiCatalog, VERSIONS).map((entry) => entry.route);
     assert.deepEqual(routes.slice().sort(), PUBLISHED_ROUTES.slice().sort());
-    assert.equal(routes.length, 61);
+    assert.equal(routes.length, 63);
 });
 
 test('derives document URLs from the entry id', () => {
@@ -85,7 +87,7 @@ test('renders a multi-entry group as a dropdown and a single-entry group as a li
 
     const core = items.find((item) => item.label === 'Core API');
     assert.equal(core.position, 'left');
-    assert.equal(core.items.length, 40);
+    assert.equal(core.items.length, 41);
     assert.deepEqual(core.items[0], {label: 'ACME', to: '/api/core-acme/'});
     assert.equal(core.to, undefined);
 

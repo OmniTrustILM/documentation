@@ -38,7 +38,7 @@ Two optional settings narrow the eligible certificates further. Both are off by 
 
 | Field | Required | Description |
 |---|---|---|
-| **Content Signing Formatting Connector** | Yes | A connector that serves content signing, such as the PAdES Formatting Connector. |
+| **Content Signing Formatting Connector** | Yes | A connector that serves content signing, such as the [PAdES Formatting Connector](./pades-formatting-connector/overview.md). |
 | **Signature Family** | Yes | A signature family the connector declares, such as PAdES. The family must accept the signature algorithm of the certificate's key. When the connector declares one family, the platform selects it and hides the field. |
 | **Signature Level** | Yes | A level the connector declares for the family, such as PAdES-B-B (`SIGNED`) or PAdES-B-T (`TIMESTAMPED`). Every signature the profile produces reaches this level. When the family declares one level, the platform selects it and hides the field. |
 | **Timestamp Source** | Required at `TIMESTAMPED` | A Timestamping Signing Profile that issues the signature's timestamp. See [Timestamp source](#timestamp-source). |

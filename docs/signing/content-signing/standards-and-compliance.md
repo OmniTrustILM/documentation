@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # AdES standards and compliance
 
-This page covers the content-signing families that produce Advanced Electronic Signatures (AdES) as the European Union defines them, such as PAdES, which the PAdES Formatting Connector serves. A family of another kind follows its own standards, which its connector's documentation lists. [Available connectors](/docs/certificate-key/connectors/available-connectors) lists the formatting connectors.
+This page covers the content-signing families that produce Advanced Electronic Signatures (AdES) as the European Union defines them, such as PAdES, which the [PAdES Formatting Connector](./pades-formatting-connector/overview.md) serves. A family of another kind follows its own standards, which its connector's documentation lists. [Available connectors](/docs/certificate-key/connectors/available-connectors) lists the formatting connectors.
 
 The page lists the standards that the AdES families implement. It maps each requirement to the platform mechanism that meets it and to the page that documents the mechanism.
 

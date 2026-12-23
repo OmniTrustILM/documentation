@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # ILM Native API
 
-The ILM Native API signs documents through a content-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign digests and build the signature format yourself, see the [raw-signing ILM Native API](../raw-signing/native-signing-api.md).
+The ILM Native API signs documents through a content-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign digests and build the signature format yourself, see the [raw-signing ILM Native API](../raw-signing/native-signing-api.md). The [API reference](/api/core-native-signing) describes every field.
 
 ---
 
@@ -112,3 +112,4 @@ The error code's [problem page](/docs/certificate-key/connectors/error-handling#
 - [Configuration](./configuration.md) — set up the Signing Profile the ILM Native API signs with
 - [Signing request attributes](./signing-request-attributes.md) — what a request may set
 - [Signing records](../signing-records.md) — what a signature leaves behind
+- [ILM Native API reference](/api/core-native-signing) — the request and response schemas

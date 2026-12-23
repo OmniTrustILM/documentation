@@ -65,4 +65,4 @@ Each of the following connectors is listed in a connector catalog and has its ow
 | [PKCS#11 Cryptography Provider](../../integration-guides/pkcs11-cryptography-provider/integration-guide.md) | [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md)           |
 | Software Cryptography Provider                                                                 | [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md)           |
 | [Timestamp Formatting Connector](../../../signing/timestamping/timestamp-formatting-connector.md) | [Signature Formatting Provider](../provider-interfaces/signature-formatting-provider.md) |
-| PAdES Formatting Connector | [Signature Formatting Provider v2](../provider-interfaces/signature-formatting-provider.md#content-signing-v2) |
+| [PAdES Formatting Connector](../../../signing/content-signing/pades-formatting-connector/overview.md) | [Signature Formatting Provider v2](../provider-interfaces/signature-formatting-provider.md#content-signing-v2) |

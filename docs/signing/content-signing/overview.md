@@ -59,7 +59,7 @@ Core -[#1573B5,dashed]-> TSA : Issue timestamp\n(TIMESTAMPED only)
 
 **Core** receives the documents through the [ILM Native API](./native-signing-api.md), checks the request against the Signing Profile and runs the signing.
 
-**The formatting connector** implements the [Signature Formatting Provider v2](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#content-signing-v2). It builds the signature structure, embeds the signature value and, at the `TIMESTAMPED` level, embeds the timestamp. The PAdES Formatting Connector, for example, serves the PAdES family.
+**The formatting connector** implements the [Signature Formatting Provider v2](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#content-signing-v2). It builds the signature structure, embeds the signature value and, at the `TIMESTAMPED` level, embeds the timestamp. The [PAdES Formatting Connector](./pades-formatting-connector/overview.md), for example, serves the PAdES family.
 
 **The Cryptography Provider** holds the key of the Signing Profile's certificate. Core signs every document of a request in one call to the Cryptography Provider.
 

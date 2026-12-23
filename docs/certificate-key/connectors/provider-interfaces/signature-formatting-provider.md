@@ -85,10 +85,11 @@ The connector keeps no state between the calls. Every replica must produce bit-i
 | Connector | Workflow | Output |
 |---|---|---|
 | [Timestamp Formatting Connector](../../../signing/timestamping/timestamp-formatting-connector.md) | Timestamping | RFC 3161 timestamp tokens |
-| PAdES Formatting Connector | Content signing | PAdES signatures in PDF documents |
+| [PAdES Formatting Connector](../../../signing/content-signing/pades-formatting-connector/overview.md) | Content signing | PAdES signatures in PDF documents |
 
 ## Specification
 
 A Signature Formatting Provider implements the [Common Interfaces](../common-interfaces/overview.md) in addition to the formatting operations above.
 
 - [Signature Formatting Provider API](/api/connector-signature-formatting-provider) — v1, for timestamping
+- [Signature Formatting Provider v2 API](/api/connector-signature-formatting-provider-v2) — v2, for content signing
