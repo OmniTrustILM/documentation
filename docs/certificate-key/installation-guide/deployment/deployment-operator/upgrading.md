@@ -17,7 +17,8 @@ This operator build ships the following tested bundles. Each bundle pins, for on
 
 | Platform version | PostgreSQL | RabbitMQ | Keycloak |
 | ---------------- | ---------- | -------- | -------- |
-| **2.20.0** (default) | 18 | 4.3.1 | 26.6.3 |
+| **2.21.0** (default) | 18 | 4.3.1 | 26.8.4 |
+| 2.20.0 | 18 | 4.3.1 | 26.6.3 |
 | 2.19.0 | 18 | 4.3.1 | 26.6.3 |
 | 2.18.0 | 18 | 4.3.1 | 26.6.3 |
 | 2.17.0 | 16 | 4.2.0 | 26.4.0 |
@@ -26,7 +27,7 @@ This operator build ships the following tested bundles. Each bundle pins, for on
 They record the PostgreSQL, RabbitMQ, and Keycloak versions each platform release was tested end to end against, and they are the reference the [major-version guard](#managed-infrastructure-major-version-upgrades) reasons over. They are **not** injected when you omit a managed block's `version` — in that case the operator sends no image at all and the upstream operator applies its own default, which is not necessarily the version in this table. Pin `database.managed.version` and `messaging.managed.version` deliberately, as described in [The Platform CR](./custom-resources/platform.md).
 :::
 
-`2.20.0` is the operator's **default** — the bundle selected when `spec.version` is empty at creation. It is not necessarily the newest bundle a build carries: the default moves only through a separate, deliberate change, once a release is fully supported.
+`2.21.0` is the operator's **default** — the bundle selected when `spec.version` is empty at creation. It is not necessarily the newest bundle a build carries: the default moves only through a separate, deliberate change, once a release is fully supported.
 
 You select a bundle with `spec.version`:
 
@@ -35,7 +36,7 @@ apiVersion: otilm.com/v1alpha1
 kind: Platform
 metadata: { name: ilm, namespace: ilm }
 spec:
-  version: "2.20.0"     # a tested bundle; omitting it pins the operator's default at creation
+  version: "2.21.0"     # a tested bundle; omitting it pins the operator's default at creation
   database:  { mode: managed }
   messaging: { mode: managed }
 ```
@@ -60,7 +61,7 @@ The version the operator actually reconciled against is reported on **`status.ob
 ```bash
 kubectl get platform -n ilm
 # NAME   PHASE     VERSION   READY   AGE
-# ilm    Running   2.20.0    True    3m
+# ilm    Running   2.21.0    True    3m
 ```
 
 `status.observedVersion` always reflects the *resolved* version — the concrete version string even when `spec.version` is empty. While a [messaging migration](#worked-example-2180-to-2190-the-messaging-migration) holds a platform back, it reports the version the platform is still **running**, not the one it is moving to.
@@ -83,7 +84,8 @@ kubectl describe platform ilm -n ilm
 # Conditions:
 #   Type      Status  Reason              Message
 #   Degraded  True    UnsupportedVersion  platform version "9.9.9" is not supported by this
-#                                         operator; supported versions: 2.17.0, 2.18.0, 2.19.0, 2.20.0
+#                                         operator; supported versions: 2.17.0, 2.18.0, 2.19.0, 2.20.0,
+#                                         2.21.0
 ```
 
 A `Warning` event with reason `UnsupportedVersion` is recorded alongside the condition.
@@ -119,6 +121,24 @@ One class of move is **not** an ordinary rolling update: a version change that r
 :::warning[Upgrades are forward-only]
 Setting `spec.version` to a version older than the running `status.observedVersion` makes the platform `Degraded` with reason `DowngradeForbidden`, and **applies nothing** — the running version keeps serving. A stateful platform that has migrated its schema cannot be rolled back in place; recovering an older version means restoring from a backup. Verify a restorable backup exists before you move a platform version.
 :::
+
+## Azure Service Bus wiring
+
+An operator update leaves a RabbitMQ platform unchanged. For a platform with `messaging.brokerType: servicebus` on version 2.18.0 or later, the operator now sets `BROKER_TYPE` and `BROKER_URL` on Core and the scheduler, which earlier started in RabbitMQ mode unless you set both in their `env`. Values you set in a component's `env`, or through a keyed `secretRefs` or `configMapRefs` entry, keep precedence, so a platform that worked around the gap there renders as before. One set fleet-wide in `spec.additionalEnv`, or through a whole-Secret or whole-ConfigMap source, does not: move it to the components' `env`. You can remove your own values unless your `BROKER_URL` carries options of your own, such as the failover form Entra ID needs before platform 2.21.0. See [Azure Service Bus](./custom-resources/platform.md#azure-service-bus).
+
+`messaging.port` no longer has a CRD default: a new Platform without a port gets `5671` for Service Bus and `5672` for RabbitMQ. A Platform created earlier without a port stores the old default, `5672`, and keeps it through `kubectl apply` and patches. A full replace from a manifest without `messaging.port` (`kubectl replace`, a client `Update`) drops it, and a Service Bus Platform then moves to `5671`, which rolls Core and the scheduler. Set `messaging.port: 5671` in a Service Bus Platform's manifest.
+
+## Upgrading managed Keycloak
+
+The prerequisite installer deploys Keycloak Operator **26.8.4**. When `keycloak.managed.version` is omitted, the upstream operator selects its matching **26.8.4** server image. Upgrading that prerequisite therefore also upgrades Keycloak instances that use its default image. An explicit `keycloak.managed.version` remains unchanged; the historical engine versions in the bundle table above are unchanged too.
+
+Back up the Keycloak database and review the [Keycloak upgrade guide](https://www.keycloak.org/docs/latest/upgrading/index.html) before upgrading a running installation. Keep the Keycloak server and upstream operator versions aligned, following the [upstream operator upgrade procedure](https://www.keycloak.org/operator/installation#_upgrading_an_operator).
+
+From Keycloak 26.8.2, the Admin REST API accepts only access tokens with the `kc-admin-api` client scope. The upgrade adds the scope to every realm and assigns it to Keycloak's own admin clients, which the ILM operator uses. If you call the Admin REST API with a client or service account of your own, assign `kc-admin-api` to that client after the upgrade; otherwise its calls answer 401.
+
+Apply the updated [upstream operator prerequisites](./installation.md#upstream-operator-prerequisites). The installer keeps the operator in `keycloak`, installs all four upstream CRDs and replaces its older custom cluster-wide grants with upstream RBAC. Do not delete the Keycloak CRDs during an upgrade: deleting them also deletes the existing Keycloak custom resources.
+
+Operator versions up to 1.1.0 create the `ilm` client without the `basic` client scope, in the default realm and in a realm you import without an `ilm` client. Its access tokens then carry no `sub` claim, and `Core` rejects Bearer API calls with 401. Browser sign-in still works. An operator update does not repair the client, because the realm import is create-only. Check it once in the Keycloak admin console: in the platform realm (`keycloak.realm`, `ilm` by default), open **Clients → ilm → Client scopes**, make `basic` a **Default** scope if it is not one already, and request a new token.
 
 ## Worked example: 2.17.0 to 2.18.0
 
@@ -252,6 +272,7 @@ The operator refuses to even **start** this migration — with an actionable rea
 - **A component `workloadType` switch is already under way, or requested in the same edit** (reason `WorkloadKindSwitchPending`). The fence would record a kind the cluster has not settled on. **"Let it finish" is not a working remedy here**, because this refusal short-circuits the very pass that would complete the switch: **revert `spec.version` to the version the platform is running** until the switch settles, then request the target again.
 - **`spec.messaging.virtualHost` pins a virtual host the live topology is not on** (reason `MigrationVirtualHostPinned`). A pin introduced in the *same* update as the version move makes the two bundles resolve to the same virtual host, which would hide the rename and strand the topology the platform is really publishing to. The operator confirms against the live topology rather than trusting the spec. Pin a virtual host *before* a version move, never in the same edit as one.
 - **The running version is not recorded, but the platform is demonstrably live** (reason `MigrationRunningVersionUnrecorded`), or **the recorded running version is one this operator build does not carry** (reason `MigrationSourceVersionUnknown`). In both cases the engine cannot tell whether the move renames the topology, and it refuses rather than rendering the target on that ignorance.
+- **The migration converts queues in place, but the cluster's `Platform` CRD is older than the operator** (reason `MigrationCRDOutdated`). The CRD drops `status.upgrade.queueConversion`, and without it the cutover would finish without converting a queue. Update the CRD to the operator's version; the operator retries every two minutes. A GitOps tool that caches the operator chart by version (such as a re-published development chart) can hold an old CRD back.
 - **The source topology predates the layout the engine migrates from** (reason `SteppingStoneRequired`) — the 2.17.0 case above.
 
 Once a migration **is** recorded, changing a migration-relevant spec input mid-flight is refused too, with reason **`MigrationInputsChanged`**: `spec.messaging.mode`, `spec.messaging.brokerType`, `spec.messaging.virtualHost`, `spec.provisioning.mode`, `spec.core.timeQualityMonitor.enabled`, or the messaging credentials wiring. Restore the value the migration started with, or revert `spec.version` while the migration is still reversible. Changing a fenced component's `workloadType` mid-flight is likewise refused, with reason `MigrationWorkloadKindChanged`.
@@ -315,6 +336,94 @@ kubectl get platform ilm -n ilm -w   # observedVersion 2.19.0 to 2.20.0, READY T
 - **A larger database may need a larger startup budget.** If the migration can outlast about 30 minutes on your data, set `spec.core.probes.startup` explicitly; the CR's probe wins over the bundle's budget.
 - **A version-less `Platform` lands on 2.20.0 when it is created again.** The pin lives in `status`, so a `Platform` without `spec.version` that is deleted and re-applied, or restored without its status, starts on the new default and migrates a retained database to 2.20.0. Set `spec.version` before you upgrade the operator.
 - **Back up PostgreSQL first.** The Core schema migration is one-way. Verify a restorable backup before applying.
+
+## Worked example: 2.20.0 to 2.21.0 (quorum queues)
+
+From 2.21.0 every ILM queue is a **quorum queue**, replicated across the broker's nodes, whether the broker runs one node or three. Each of the 12 queues the operator declares carries `x-delivery-limit: -1`, so a message is redelivered for as long as it takes, as classic queues did. The queues created at runtime (remote proxies' and Core's per-pod queues) keep their own arguments and RabbitMQ's default delivery limit of 20. The virtual host's default queue type is quorum. The managed `RabbitmqCluster` also turns on continuous membership reconciliation with a fixed target of three members, so growing the broker from one node to three only changes `replicas`, and caps the quorum write-ahead log at 32 MiB so a small broker volume does not fill with it.
+
+The virtual host, the exchanges and every queue name stay the same. The Messaging Topology Operator cannot change an existing queue's type, so on a **managed** broker the operator converts the queues in place, inside the [messaging-migration engine](#the-four-phases), and keeps remote proxies enrolled:
+
+```yaml
+spec:
+  version: "2.21.0"     # was "2.20.0"
+```
+
+A development platform on `spec.version: develop` whose live queues are still classic converts the same way when it meets an operator build carrying quorum queues, whether or not its version changes.
+
+:::warning[Plan a maintenance window]
+As in the [2.18.0 to 2.19.0 migration](#worked-example-2180-to-2190-the-messaging-migration), the API gateway, the scheduler and the bundled provisioning service are fenced, and external traffic is down until the cutover reopens the gateway. After the drain the conversion also stops **Core**, then brings it back at the cutover's Core stage. The broker restarts once when its configuration gains the membership settings.
+:::
+
+### What the conversion does
+
+Fencing and Draining run as for any migration. CuttingOver then converts before it declares the target topology, and records its progress in `status.upgrade.queueConversion`:
+
+1. **Stop Core** and wait until its pods are gone.
+2. **Capture the runtime bindings.** The provisioning service binds each remote proxy at enrollment: `ilm-proxy` to `core` with `proxymessage.<proxyCode>`, and `ilm-proxy` to the proxy's own queue with `coremessage.<proxyCode>`. These bindings are not in the bundle, so they are recorded (exchange, queue and routing key) before anything is deleted.
+3. **Hold.** Each queue to convert gets a temporary classic hold queue (`ilm-operator.hold.<queue>`), bound with the same bindings, so a proxy that publishes while the queue is gone loses nothing.
+4. **Delete.** Each classic queue is then unbound, so anything published for it goes to its hold queue only. A queue a connected remote proxy consumes is left to the proxy to drain. The messages of a queue no one consumes, including the latest-only time-quality values, move into its hold queue over AMQP; each one is acknowledged only after the broker confirms its copy. The queue is deleted once it holds no ready and no unacknowledged message. Its Queue object is set to `deletionPolicy: retain` before it is deleted, so its finalizer never touches the broker. This covers the 12 topology queues, every remote proxy's queue and Core's per-pod queues. A queue that is already quorum is never deleted, so an operator restart mid-conversion is safe.
+5. **Declare and restore.** The quorum queues, their bindings and the virtual host default are declared. Then the proxies' and Core's per-pod queues are declared quorum with their own arguments, the captured bindings re-created and both verified on the broker. Each hold queue is then unbound, its messages move back to their queue, and it is deleted.
+
+The cutover then continues as usual: the scheduler and provisioning come back, Core rolls, and the gateway reopens last. Moving a message through the hold is at least once: an operator restart in the middle can deliver one message twice. Remote proxies stay enrolled, but each proxy's consumer is cancelled once when its queue is re-declared, and the proxy reconnects to the new queue. A proxy that never settles a delivery keeps its queue, and the conversion, waiting; the wait shows in the condition message.
+
+### What else changes
+
+| Change | How it is handled |
+|---|---|
+| **Application images** — `core` and `frontend-administrator` 2.20.0 to 2.21.0, `scheduler` 1.2.0 to 1.3.0, `auth-opa-policies` 1.4.1 to 1.4.2, `time-quality-monitor` 1.0.1 to 1.0.3, `kong` 3.9.1 to 3.9.5, `opa` 1.10.0 to 1.23.3, `curl` 8.16.0 to 8.24.0, and the managed Keycloak's `keycloak-theme` 0.1.4 to 0.1.5 | Rolled out by the workload updates; on a managed broker, at the cutover. Every other component tag is identical between the two releases. The bundle adds `mcp-server` 1.0.0, which runs only when `mcp.enabled` turns the [MCP server](./custom-resources/platform.md#mcp-server) on. |
+| **Database schema** | Core 2.21.0 self-migrates on boot. Several migrations build indexes that block writes while they run, on `certificate` and other large tables. Core's startup budget stays at about 30 minutes (`failureThreshold` 180), as in 2.20.0. |
+| **Core's configuration** | Every variable Core 2.21.0 adds has a default, so the operator renders the same variables as for 2.20.0. |
+
+### What you must decide
+
+- **Disable `spec.core.timeQualityMonitor`** for the move, as for any messaging migration. You can enable it again afterwards.
+- **Aborting.** Reverting `spec.version` to 2.20.0 aborts the conversion while it is still Fencing or Draining. A development platform converting at the same version has no earlier version to revert to: its way out of an expired drain is `spec.messaging.managed.forceCutoverForVersion: "2.21.0"`.
+- **A conversion step that cannot complete yet waits; it does not degrade.** Examples are a broker that does not answer or a queue still being emptied. The step is retried and its cause appears in the `MessagingMigration` condition message (`converting the queues in place; waiting: …`).
+- **Check the result** with `rabbitmqctl list_queues name type members` on a broker pod. Every ILM queue reports `quorum`, with one member per broker node up to three.
+- **An external broker is not converted.** 2.21.0 runs on classic queues too, so the move is neither refused nor needs an acknowledgement. Converting them is optional and matters only on a clustered broker: see [External RabbitMQ: convert to quorum queues](#external-rabbitmq-convert-to-quorum-queues).
+- **A `Proxy` follows the operator, not `spec.version`.** Its image comes from the operator's default bundle, so the operator build whose default is 2.21.0 rolls every `Proxy` from proxy 1.0.1 to 1.0.2, whatever version its platform runs. To hold one back, pin `spec.image.tag` on that `Proxy` before you upgrade the operator.
+- **A larger database may need a larger startup budget.** If the index builds can outlast about 30 minutes on your data, set `spec.core.probes.startup` explicitly; the CR's probe wins over the bundle's budget.
+- **A version-less `Platform` lands on 2.21.0 when it is created again.** The pin lives in `status`, so a `Platform` without `spec.version` that is deleted and re-applied, or restored without its status, starts on the new default and migrates a retained database to 2.21.0. Set `spec.version` before you upgrade the operator.
+- **Back up PostgreSQL first.** The Core schema migration is one-way. Verify a restorable backup before applying.
+
+## External RabbitMQ: convert to quorum queues
+
+The operator does not change an external broker. To give an external RabbitMQ the same quorum topology as a managed one, convert it by hand in a maintenance window. The steps use [rabbitmqadmin v2](https://github.com/rabbitmq/rabbitmqadmin-ng) and `rabbitmqctl` on the platform's virtual host, shown as `/`. With `brokerType: servicebus` there is nothing to do.
+
+1. **Stop the producers.** Stop the API gateway, the scheduler, the provisioning service and the time-quality monitor; if the monitor runs as Core's sidecar, disable `spec.core.timeQualityMonitor` first. Keep Core and the remote proxies running, so they drain the queues.
+2. **Wait until the ILM queues are empty**, with no ready and no unacknowledged messages. The two latest-only queues, `time-quality.config` and `time-quality.config-request`, may keep one message; Core publishes its configuration again when it starts. Then stop Core.
+3. **Save the runtime bindings and arguments.** These are the bindings from `ilm-proxy` to `core`, to each remote proxy's queue (named after its proxy code) and to Core's per-pod queues, and those queues' arguments:
+
+   ```bash
+   rabbitmqadmin --vhost / bindings list > bindings-before.txt
+   rabbitmqadmin --vhost / queues list > queues-before.txt
+   ```
+
+4. **Re-declare each ILM queue as quorum.** These are the queues `core`, `core.actions`, `core.audit-logs`, `core.events`, `core.notifications`, `core.scheduler`, `core.validation`, `provider.status-poll`, `provider.discovery-work`, `time-quality.config`, `time-quality.config-request` and `time-quality.results`. Unbind each one, delete it only while it is empty, declare it quorum with no delivery limit, and bind it again with its routing key. For example:
+
+   ```bash
+   rabbitmqadmin --vhost / bindings delete --source ilm --destination-type queue \
+     --destination core.events --routing-key event
+   rabbitmqctl delete_queue --vhost / --if-empty core.events
+   rabbitmqadmin --vhost / queues declare --name core.events --type quorum --durable true \
+     --arguments '{"x-delivery-limit": -1}'
+   rabbitmqadmin --vhost / exchanges bind --source ilm --destination-type queue \
+     --destination core.events --routing-key event
+   ```
+
+   `time-quality.config` and `time-quality.config-request` also keep `"x-max-length": 1, "x-overflow": "drop-head"`. They may still hold their one retained message, which `--if-empty` refuses: empty them first with `rabbitmqctl purge_queue --vhost / <queue>`. Core publishes its configuration again when it starts.
+   The routing keys from `ilm` are `audit-logs`, `notification`, `action`, `scheduler`, `validation` and `event` for the `core.*` queues. Every other queue uses its own name, and `core` has no binding from `ilm`.
+5. **Re-declare the remote proxies' and Core's per-pod queues the same way**, with their own saved arguments (for example `x-expires` on a per-pod queue) and nothing else, so the provisioning service's later declarations stay equivalent. These queues keep RabbitMQ's default delivery limit of 20. A remote proxy's queue is deleted only once its proxy has drained it. Core's per-pod queues are the ones bound from `ilm-proxy` with `proxymessage.*.<pod>`. An untyped declaration onto a surviving classic queue fails once the default changes.
+6. **Make quorum the virtual host's default queue type:**
+
+   ```bash
+   rabbitmqctl update_vhost_metadata / --default-queue-type quorum
+   ```
+
+7. **Restore the saved runtime bindings** with `rabbitmqadmin --vhost / exchanges bind`. Compare `rabbitmqadmin --vhost / bindings list` with the saved list.
+8. **Start ILM**: the scheduler and the provisioning service first (Core's init containers wait for them), then Core, then the gateway. Check with `rabbitmqctl list_queues name type`.
+
+A remote proxy that publishes while its destination is unbound loses that message. To prevent that, bind a temporary queue with the same bindings before step 4, and move what it collects back afterwards.
 
 ## Managed-infrastructure major-version upgrades
 

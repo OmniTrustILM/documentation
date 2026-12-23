@@ -19,33 +19,34 @@ ilmctl (also installed as kubectl-ilm) installs, operates, inspects and diagnose
 ### Options
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-  -h, --help                           help for ilmctl
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+  -h, --help[=true|false]                          help for ilmctl
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -74,45 +75,46 @@ ilmctl check [flags]
 ### Options
 
 ```
-  -A, --all-namespaces                check across all namespaces
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-      --db-mode string                intended database mode for --pre (external|managed)
-      --edge string                   intended edge for --pre (ingress|gatewayAPI)
-  -h, --help                          help for check
-      --keycloak-mode string          intended keycloak mode for --pre (none|external|managed)
-      --messaging-mode string         intended messaging mode for --pre (external|managed)
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --pre                           check install prerequisites for the intended modes
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-source string             intended TLS source for --pre (internal|letsEncrypt|issuerRef|secret)
+  -A, --all-namespaces[=true|false]                check across all namespaces
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --db-mode string                             intended database mode for --pre (external|managed)
+      --edge string                                intended edge for --pre (ingress|gatewayAPI)
+  -h, --help[=true|false]                          help for check
+      --keycloak-mode string                       intended keycloak mode for --pre (none|external|managed)
+      --messaging-mode string                      intended messaging mode for --pre (external|managed)
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --pre[=true|false]                           check install prerequisites for the intended modes
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-source string                          intended TLS source for --pre (internal|letsEncrypt|issuerRef|secret)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -138,38 +140,39 @@ ilmctl completion [bash|zsh|fish|powershell]
 ### Options
 
 ```
-  -h, --help   help for completion
+  -h, --help[=true|false]   help for completion
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -183,38 +186,39 @@ Inspect ILM Connector instances
 ### Options
 
 ```
-  -h, --help   help for connector
+  -h, --help[=true|false]   help for connector
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -243,38 +247,39 @@ ilmctl connector describe NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for describe
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for describe
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -292,38 +297,39 @@ ilmctl connector events NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for events
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for events
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -345,47 +351,48 @@ ilmctl connector generate [flags]
 ### Options
 
 ```
-      --apply                      Server-side apply the generated CR (field manager ilmctl)
-      --auth-type string           Registration auth type: none|basic|certificate|apiKey|jwt (default "none")
-      --dry-run string             Dry-run mode for --apply: none|client|server (default "none")
-      --force-conflicts            Force-apply on field-manager conflicts
-  -h, --help                       help for generate
-      --image string               Container image (repository/name:tag, required)
-      --name string                Connector resource name (required)
-      --name-registration string   Registration name (defaults to --name when registering)
-  -n, --namespace string           Target namespace
-      --platform-url string        Platform URL to register the connector with
-      --replicas int32             Number of replicas (default 1)
+      --apply[=true|false]             Server-side apply the generated CR (field manager ilmctl)
+      --auth-type string               Registration auth type: none|basic|certificate|apiKey|jwt (default "none")
+      --dry-run string                 Dry-run mode for --apply: none|client|server (default "none")
+      --force-conflicts[=true|false]   Force-apply on field-manager conflicts
+  -h, --help[=true|false]              help for generate
+      --image string                   Container image (repository/name:tag, required)
+      --name string                    Connector resource name (required)
+      --name-registration string       Registration name (defaults to --name when registering)
+  -n, --namespace string               Target namespace
+      --platform-url string            Platform URL to register the connector with
+      --replicas int32                 Number of replicas (default 1)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -403,38 +410,39 @@ ilmctl connector get [NAME] [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for get
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for get
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -452,41 +460,42 @@ ilmctl connector logs NAME [flags]
 ### Options
 
 ```
-  -f, --follow           stream logs
-  -h, --help             help for logs
-      --since duration   only return logs newer than this duration
-      --tail int         lines of recent log to show (-1 = all) (default 100)
+  -f, --follow[=true|false]   stream logs
+  -h, --help[=true|false]     help for logs
+      --since duration        only return logs newer than this duration
+      --tail int              lines of recent log to show (-1 = all) (default 100)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -508,38 +517,39 @@ ilmctl connector status NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for status
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for status
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -557,40 +567,41 @@ ilmctl connector wait NAME --for=condition=<Type>|phase=<Phase> [flags]
 ### Options
 
 ```
-      --for string         condition=<Type> or phase=<Phase>
-  -h, --help               help for wait
-      --timeout duration   maximum time to wait (default 5m0s)
+      --for string          condition=<Type> or phase=<Phase>
+  -h, --help[=true|false]   help for wait
+      --timeout duration    maximum time to wait (default 5m0s)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -608,38 +619,39 @@ Check for and install upstream operators that ILM managed modes depend on.
 ### Options
 
 ```
-  -h, --help   help for deps
+  -h, --help[=true|false]   help for deps
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -659,43 +671,44 @@ ilmctl deps check [flags]
 ### Options
 
 ```
-      --db-managed          intended Platform uses managed database
-      --edge string         intended Platform edge: ingress|gatewayAPI
-  -h, --help                help for check
-      --keycloak-managed    intended Platform uses managed Keycloak
-      --messaging-managed   intended Platform uses managed messaging
-      --tls-source string   intended Platform TLS source
+      --db-managed[=true|false]          intended Platform uses managed database
+      --edge string                      intended Platform edge: ingress|gatewayAPI
+  -h, --help[=true|false]                help for check
+      --keycloak-managed[=true|false]    intended Platform uses managed Keycloak
+      --messaging-managed[=true|false]   intended Platform uses managed messaging
+      --tls-source string                intended Platform TLS source
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -717,40 +730,41 @@ ilmctl deps install [flags]
 ### Options
 
 ```
-      --dry-run        do not contact the server
-  -h, --help           help for install
-      --only strings   subset to install: cert-manager,cnpg,rabbitmq,keycloak (default: all)
+      --dry-run[=true|false]   do not contact the server
+  -h, --help[=true|false]      help for install
+      --only strings           subset to install: cert-manager,cnpg,rabbitmq,keycloak (default: all)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -772,46 +786,47 @@ ilmctl diagnostics [flags]
 ### Options
 
 ```
-  -A, --all-namespaces      collect across all namespaces
-      --format string       archive format: zip|tgz (default "zip")
-  -h, --help                help for diagnostics
-      --include-logs        include component logs (default true)
-  -n, --namespace string    namespace to collect
-      --no-redact           collect unredacted secrets (requires -y)
-      --output string       write the bundle to this file
-      --output-dir string   unpack the bundle into this directory (CI-friendly)
-      --sign                sign the bundle with cosign
-      --since duration      only logs newer than this duration
-  -y, --yes                 assume yes to confirmations
+  -A, --all-namespaces[=true|false]   collect across all namespaces
+      --format string                 archive format: zip|tgz (default "zip")
+  -h, --help[=true|false]             help for diagnostics
+      --include-logs[=true|false]     include component logs (default true)
+  -n, --namespace string              namespace to collect
+      --no-redact[=true|false]        collect unredacted secrets (requires -y)
+      --output string                 write the bundle to this file
+      --output-dir string             unpack the bundle into this directory (CI-friendly)
+      --sign[=true|false]             sign the bundle with cosign
+      --since duration                only logs newer than this duration
+  -y, --yes[=true|false]              assume yes to confirmations
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -830,38 +845,39 @@ ilmctl diagnostics analyze BUNDLE [flags]
 ### Options
 
 ```
-  -h, --help            help for analyze
-  -o, --output string   output format: md|html|json (default "md")
+  -h, --help[=true|false]   help for analyze
+  -o, --output string       output format: md|html|json (default "md")
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -883,51 +899,52 @@ ilmctl init [flags]
 ### Options
 
 ```
-      --catalog-image string   OLM catalog image override (method=olm)
-      --channel string         OLM subscription channel (method=olm) (default "stable")
-      --create-namespace       create the operator namespace if absent
-      --dry-run string         dry-run mode: client|server (omit to apply)
-      --force-conflicts        force server-side apply on field-ownership conflict
-      --from-source string     local operator checkout path (development only)
-  -h, --help                   help for init
-      --manifest string        explicit manifest file or URL
-      --method string          install method: manifest|olm (default "manifest")
-  -n, --namespace string       operator namespace (default "ilm-operator-system")
-      --ref string             git commit, tag, or branch to read committed manifests from
-      --timeout duration       wait timeout (used with --wait) (default 5m0s)
-      --version string         operator release tag to install (default: the latest published release)
-      --wait                   wait for the applied Deployments to become Available (ignored with --dry-run)
-      --with-deps              also install pinned upstream dependencies
+      --catalog-image string            OLM catalog image override (method=olm)
+      --channel string                  OLM subscription channel (method=olm) (default "stable")
+      --create-namespace[=true|false]   create the operator namespace if absent
+      --dry-run string                  dry-run mode: client|server (omit to apply)
+      --force-conflicts[=true|false]    force server-side apply on field-ownership conflict
+      --from-source string              local operator checkout path (development only)
+  -h, --help[=true|false]               help for init
+      --manifest string                 explicit manifest file or URL
+      --method string                   install method: manifest|olm (default "manifest")
+  -n, --namespace string                operator namespace (default "ilm-operator-system")
+      --ref string                      git commit, tag, or branch to read committed manifests from
+      --timeout duration                wait timeout (used with --wait) (default 5m0s)
+      --version string                  operator release tag to install (default: the latest published release)
+      --wait[=true|false]               wait for the applied Deployments to become Available (ignored with --dry-run)
+      --with-deps[=true|false]          also install pinned upstream dependencies
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -941,38 +958,39 @@ Inspect ILM Platform instances
 ### Options
 
 ```
-  -h, --help   help for platform
+  -h, --help[=true|false]   help for platform
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1007,41 +1025,42 @@ ilmctl platform apply [flags]
 ### Options
 
 ```
-      --dry-run string    Dry-run mode: none|client|server (default "none")
-  -f, --filename string   Path to the CR manifest or - for stdin (required)
-      --force-conflicts   Force-apply on field-manager conflicts
-  -h, --help              help for apply
+      --dry-run string                 Dry-run mode: none|client|server (default "none")
+  -f, --filename string                Path to the CR manifest or - for stdin (required)
+      --force-conflicts[=true|false]   Force-apply on field-manager conflicts
+  -h, --help[=true|false]              help for apply
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1063,39 +1082,40 @@ ilmctl platform credentials NAME [flags]
 ### Options
 
 ```
-  -h, --help               help for credentials
-  -n, --namespace string   Namespace of the Platform (default from context)
-  -y, --yes                Reveal secret values instead of redacting
+  -h, --help[=true|false]   help for credentials
+  -n, --namespace string    Namespace of the Platform (default from context)
+  -y, --yes[=true|false]    Reveal secret values instead of redacting
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1117,40 +1137,41 @@ ilmctl platform delete NAME [flags]
 ### Options
 
 ```
-  -h, --help               help for delete
-  -n, --namespace string   Namespace of the Platform (default from context)
-      --wait               Wait until the Platform is fully removed
-  -y, --yes                Skip the confirmation prompt
+  -h, --help[=true|false]   help for delete
+  -n, --namespace string    Namespace of the Platform (default from context)
+      --wait[=true|false]   Wait until the Platform is fully removed
+  -y, --yes[=true|false]    Skip the confirmation prompt
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1168,38 +1189,39 @@ ilmctl platform describe NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for describe
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for describe
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1221,40 +1243,41 @@ ilmctl platform edit NAME [flags]
 ### Options
 
 ```
-      --dry-run string     Dry-run mode: none|client|server (default "none")
-      --force-conflicts    Force-apply on field-manager conflicts
-  -h, --help               help for edit
-  -n, --namespace string   Namespace of the Platform (default from context)
+      --dry-run string                 Dry-run mode: none|client|server (default "none")
+      --force-conflicts[=true|false]   Force-apply on field-manager conflicts
+  -h, --help[=true|false]              help for edit
+  -n, --namespace string               Namespace of the Platform (default from context)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1272,38 +1295,39 @@ ilmctl platform events NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for events
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for events
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1325,56 +1349,57 @@ ilmctl platform generate [flags]
 ### Options
 
 ```
-      --apply                      Server-side apply the generated CR (field manager ilmctl)
-      --broker-type string         Broker type: rabbitmq|servicebus
-      --db-mode string             Database mode: external|managed
-      --deletion-policy string     Deletion policy: Retain|Delete
-      --dry-run string             Dry-run mode for --apply: none|client|server (server runs CEL validation) (default "none")
-      --edge string                Edge type: ingress|gatewayAPI
-      --force-conflicts            Force-apply on field-manager conflicts
-      --ha                         Enable the high-availability profile
-  -h, --help                       help for generate
-      --host string                Public FQDN for the platform edge (sets common.hostName)
-      --interactive                Run an interactive TTY wizard
-      --keycloak-mode string       Keycloak mode: none|external|managed (none omits spec.keycloak)
-      --messaging-mode string      Messaging mode: external|managed
-      --name string                Platform resource name (required)
-  -n, --namespace string           Target namespace
-      --network-policy             Render default-deny NetworkPolicies (default true)
-      --profile string             Profile: minimal|external|managed-ha (default "external")
-      --provisioning-mode string   Provisioning mode: external|deploy
-      --tls-source string          TLS source: internal|letsEncrypt|issuerRef|secret
-      --version string             Platform version bundle (default: the operator's default version)
+      --apply[=true|false]             Server-side apply the generated CR (field manager ilmctl)
+      --broker-type string             Broker type: rabbitmq|servicebus
+      --db-mode string                 Database mode: external|managed
+      --deletion-policy string         Deletion policy: Retain|Delete
+      --dry-run string                 Dry-run mode for --apply: none|client|server (server runs CEL validation) (default "none")
+      --edge string                    Edge type: ingress|gatewayAPI
+      --force-conflicts[=true|false]   Force-apply on field-manager conflicts
+      --ha[=true|false]                Enable the high-availability profile
+  -h, --help[=true|false]              help for generate
+      --host string                    Public FQDN for the platform edge (sets common.hostName)
+      --interactive[=true|false]       Run an interactive TTY wizard
+      --keycloak-mode string           Keycloak mode: none|external|managed (none omits spec.keycloak)
+      --messaging-mode string          Messaging mode: external|managed
+      --name string                    Platform resource name (required)
+  -n, --namespace string               Target namespace
+      --network-policy[=true|false]    Render default-deny NetworkPolicies (default true)
+      --profile string                 Profile: minimal|external|managed-ha (default "external")
+      --provisioning-mode string       Provisioning mode: external|deploy
+      --tls-source string              TLS source: internal|letsEncrypt|issuerRef|secret
+      --version string                 Platform version bundle (default: the operator's default version)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1392,38 +1417,39 @@ ilmctl platform get [NAME] [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for get
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for get
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1441,42 +1467,43 @@ ilmctl platform logs NAME --component <component> [flags]
 ### Options
 
 ```
-      --component string   component to tail: core, auth, auth-opa-policies, scheduler, fe-administrator, utils, api-gateway, provisioning-rabbitmq (default "core")
-  -f, --follow             stream logs
-  -h, --help               help for logs
-      --since duration     only return logs newer than this duration
-      --tail int           lines of recent log to show (-1 = all) (default 100)
+      --component string      component to tail: core, auth, auth-opa-policies, scheduler, fe-administrator, utils, api-gateway, provisioning-rabbitmq (default "core")
+  -f, --follow[=true|false]   stream logs
+  -h, --help[=true|false]     help for logs
+      --since duration        only return logs newer than this duration
+      --tail int              lines of recent log to show (-1 = all) (default 100)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1498,40 +1525,41 @@ ilmctl platform migrate [flags]
 ### Options
 
 ```
-  -h, --help               help for migrate
-      --name string        Platform resource name (required)
-  -n, --namespace string   Target namespace
-      --values string      Path to the Helm values.yaml (required)
+  -h, --help[=true|false]   help for migrate
+      --name string         Platform resource name (required)
+  -n, --namespace string    Target namespace
+      --values string       Path to the Helm values.yaml (required)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1549,38 +1577,39 @@ ilmctl platform status NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for status
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for status
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1602,44 +1631,45 @@ ilmctl platform upgrade NAME [flags]
 ### Options
 
 ```
-      --ack-database       Acknowledge a major managed-database upgrade
-      --ack-keycloak       Acknowledge a major managed-Keycloak upgrade
-      --ack-messaging      Acknowledge a major managed-messaging upgrade
-      --dry-run            Report the planned change without patching
-      --force              Bypass the supported-version compatibility check (does not override the no-downgrade rule)
-  -h, --help               help for upgrade
-  -n, --namespace string   Namespace of the Platform (default from context)
-      --to string          Target version (required)
+      --ack-database[=true|false]    Acknowledge a major managed-database upgrade
+      --ack-keycloak[=true|false]    Acknowledge a major managed-Keycloak upgrade
+      --ack-messaging[=true|false]   Acknowledge a major managed-messaging upgrade
+      --dry-run[=true|false]         Report the planned change without patching
+      --force[=true|false]           Allow a preview or unknown target with a warning (forward upgrades only)
+  -h, --help[=true|false]            help for upgrade
+  -n, --namespace string             Namespace of the Platform (default from context)
+      --to string                    Target version (required)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1657,40 +1687,41 @@ ilmctl platform wait NAME --for=condition=<Type>|phase=<Phase> [flags]
 ### Options
 
 ```
-      --for string         condition=<Type> or phase=<Phase>
-  -h, --help               help for wait
-      --timeout duration   maximum time to wait (default 5m0s)
+      --for string          condition=<Type> or phase=<Phase>
+  -h, --help[=true|false]   help for wait
+      --timeout duration    maximum time to wait (default 5m0s)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1704,38 +1735,39 @@ Inspect ILM Proxy instances
 ### Options
 
 ```
-  -h, --help   help for proxy
+  -h, --help[=true|false]   help for proxy
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1760,38 +1792,39 @@ ilmctl proxy describe NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for describe
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for describe
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1809,38 +1842,39 @@ ilmctl proxy events NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for events
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for events
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1862,45 +1896,46 @@ ilmctl proxy generate [flags]
 ### Options
 
 ```
-      --apply                        Server-side apply the generated CR (field manager ilmctl)
-      --config-token-secret string   Secret holding the proxy config token (required)
-      --dry-run string               Dry-run mode for --apply: none|client|server (default "none")
-      --force-conflicts              Force-apply on field-manager conflicts
-  -h, --help                         help for generate
-      --image string                 Override the BOM-resolved proxy image (repository/name:tag)
-      --name string                  Proxy resource name (required)
-  -n, --namespace string             Target namespace
-      --replicas int32               Number of replicas (default 1)
+      --apply[=true|false]             Server-side apply the generated CR (field manager ilmctl)
+      --config-token-secret string     Secret holding the proxy config token (required)
+      --dry-run string                 Dry-run mode for --apply: none|client|server (default "none")
+      --force-conflicts[=true|false]   Force-apply on field-manager conflicts
+  -h, --help[=true|false]              help for generate
+      --image string                   Override the BOM-resolved proxy image (repository/name:tag)
+      --name string                    Proxy resource name (required)
+  -n, --namespace string               Target namespace
+      --replicas int32                 Number of replicas (default 1)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1918,38 +1953,39 @@ ilmctl proxy get [NAME] [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for get
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for get
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -1967,41 +2003,42 @@ ilmctl proxy logs NAME [flags]
 ### Options
 
 ```
-  -f, --follow           stream logs
-  -h, --help             help for logs
-      --since duration   only return logs newer than this duration
-      --tail int         lines of recent log to show (-1 = all) (default 100)
+  -f, --follow[=true|false]   stream logs
+  -h, --help[=true|false]     help for logs
+      --since duration        only return logs newer than this duration
+      --tail int              lines of recent log to show (-1 = all) (default 100)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2019,38 +2056,39 @@ ilmctl proxy status NAME [flags]
 ### Options
 
 ```
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for status
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for status
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2068,40 +2106,41 @@ ilmctl proxy wait NAME --for=condition=<Type>|phase=<Phase> [flags]
 ### Options
 
 ```
-      --for string         condition=<Type> or phase=<Phase>
-  -h, --help               help for wait
-      --timeout duration   maximum time to wait (default 5m0s)
+      --for string          condition=<Type> or phase=<Phase>
+  -h, --help[=true|false]   help for wait
+      --timeout duration    maximum time to wait (default 5m0s)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2119,41 +2158,42 @@ ilmctl status [flags]
 ### Options
 
 ```
-  -A, --all-namespaces                report across all namespaces
-      --allow-missing-template-keys   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --color                         Force colored output even when not a TTY.
-  -h, --help                          help for status
-      --no-color                      Disable colored output.
-  -o, --output string                 Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --show-managed-fields           If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string               Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-  -v, --verbose count                 increase detail (connectors/proxies, then managed-infra)
-      --watch                         refresh the status table on an interval
+  -A, --all-namespaces[=true|false]                report across all namespaces
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --color[=true|false]                         Force colored output even when not a TTY.
+  -h, --help[=true|false]                          help for status
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+  -v, --verbose count                              increase detail (connectors/proxies, then managed-infra)
+      --watch[=true|false]                         refresh the status table on an interval
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --as string                               Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                    Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                           UID to impersonate for the operation.
+      --as-user-extra stringArray               User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                        Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string            Path to a cert file for the certificate authority
+      --client-certificate string               Path to a client certificate file for TLS
+      --client-key string                       Path to a client key file for TLS
+      --cluster string                          The name of the kubeconfig cluster to use
+      --context string                          The name of the kubeconfig context to use
+      --disable-compression[=true|false]        If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                        Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]   If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                       Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                        If present, the namespace scope for this CLI request
+      --proxy-url string                        Proxy URL to use for requests to the API server
+      --request-timeout string                  The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                           The address and port of the Kubernetes API server
+      --tls-server-name string                  Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                            Bearer token for authentication to the API server
+      --user string                             The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2175,40 +2215,41 @@ ilmctl uninstall [flags]
 ### Options
 
 ```
-  -h, --help               help for uninstall
-      --keep-crds          keep CRDs (deleting them cascades all custom resources) (default true)
-  -n, --namespace string   operator namespace (default "ilm-operator-system")
-  -y, --yes                skip the confirmation prompt
+  -h, --help[=true|false]        help for uninstall
+      --keep-crds[=true|false]   keep CRDs (deleting them cascades all custom resources) (default true)
+  -n, --namespace string         operator namespace (default "ilm-operator-system")
+  -y, --yes[=true|false]         skip the confirmation prompt
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2230,46 +2271,47 @@ ilmctl upgrade [flags]
 ### Options
 
 ```
-      --dry-run string       dry-run mode: client|server
-      --force-conflicts      force server-side apply on field-ownership conflict
-      --from-source string   local operator checkout path (development only)
-  -h, --help                 help for upgrade
-      --manifest string      explicit manifest file or URL
-  -n, --namespace string     operator namespace (default "ilm-operator-system")
-      --ref string           git commit, tag, or branch
-      --timeout duration     wait timeout (used with --wait) (default 5m0s)
-      --version string       operator release tag to upgrade to (default: the latest published release)
-      --wait                 wait for the applied Deployments to become Available (ignored with --dry-run)
+      --dry-run string                 dry-run mode: client|server
+      --force-conflicts[=true|false]   force server-side apply on field-ownership conflict
+      --from-source string             local operator checkout path (development only)
+  -h, --help[=true|false]              help for upgrade
+      --manifest string                explicit manifest file or URL
+  -n, --namespace string               operator namespace (default "ilm-operator-system")
+      --ref string                     git commit, tag, or branch
+      --timeout duration               wait timeout (used with --wait) (default 5m0s)
+      --version string                 operator release tag to upgrade to (default: the latest published release)
+      --wait[=true|false]              wait for the applied Deployments to become Available (ignored with --dry-run)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-      --no-color                       Disable colored output.
-  -o, --output string                  Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+      --no-color[=true|false]                      Disable colored output.
+  -o, --output string                              Output format. One of: (json, yaml, kyaml, name, go-template, go-template-file, template, templatefile, jsonpath, jsonpath-as-json, jsonpath-file).
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
@@ -2287,39 +2329,40 @@ ilmctl version [flags]
 ### Options
 
 ```
-  -h, --help            help for version
-  -o, --output string   Output format: json|yaml.
-      --short           Print just the client version string.
+  -h, --help[=true|false]    help for version
+  -o, --output string        Output format: json|yaml.
+      --short[=true|false]   Print just the client version string.
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-missing-template-keys    If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
-      --as string                      Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
-      --as-group stringArray           Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
-      --as-uid string                  UID to impersonate for the operation.
-      --as-user-extra stringArray      User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
-      --cache-dir string               Default cache directory (default "$HOME/.kube/cache")
-      --certificate-authority string   Path to a cert file for the certificate authority
-      --client-certificate string      Path to a client certificate file for TLS
-      --client-key string              Path to a client key file for TLS
-      --cluster string                 The name of the kubeconfig cluster to use
-      --color                          Force colored output even when not a TTY.
-      --context string                 The name of the kubeconfig context to use
-      --disable-compression            If true, opt-out of response compression for all requests to the server
-      --ilmconfig string               Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
-      --insecure-skip-tls-verify       If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
-      --kubeconfig string              Path to the kubeconfig file to use for CLI requests.
-  -n, --namespace string               If present, the namespace scope for this CLI request
-      --no-color                       Disable colored output.
-      --request-timeout string         The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
-  -s, --server string                  The address and port of the Kubernetes API server
-      --show-managed-fields            If true, keep the managedFields when printing objects in JSON or YAML format.
-      --template string                Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
-      --tls-server-name string         Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
-      --token string                   Bearer token for authentication to the API server
-      --user string                    The name of the kubeconfig user to use
+      --allow-missing-template-keys[=true|false]   If true, ignore any errors in templates when a field or map key is missing in the template. Only applies to golang and jsonpath output formats. (default true)
+      --as string                                  Username to impersonate for the operation. User could be a regular user or a service account in a namespace.
+      --as-group stringArray                       Group to impersonate for the operation, this flag can be repeated to specify multiple groups.
+      --as-uid string                              UID to impersonate for the operation.
+      --as-user-extra stringArray                  User extras to impersonate for the operation, this flag can be repeated to specify multiple values for the same key.
+      --cache-dir string                           Default cache directory (default "$HOME/.kube/cache")
+      --certificate-authority string               Path to a cert file for the certificate authority
+      --client-certificate string                  Path to a client certificate file for TLS
+      --client-key string                          Path to a client key file for TLS
+      --cluster string                             The name of the kubeconfig cluster to use
+      --color[=true|false]                         Force colored output even when not a TTY.
+      --context string                             The name of the kubeconfig context to use
+      --disable-compression[=true|false]           If true, opt-out of response compression for all requests to the server
+      --ilmconfig string                           Path to the ilmctl context file (reserved for the ILM Core layer; overrides $ILMCONFIG).
+      --insecure-skip-tls-verify[=true|false]      If true, the server's certificate will not be checked for validity. This will make your HTTPS connections insecure
+      --kubeconfig string                          Path to the kubeconfig file to use for CLI requests.
+  -n, --namespace string                           If present, the namespace scope for this CLI request
+      --no-color[=true|false]                      Disable colored output.
+      --proxy-url string                           Proxy URL to use for requests to the API server
+      --request-timeout string                     The length of time to wait before giving up on a single server request. Non-zero values should contain a corresponding time unit (e.g. 1s, 2m, 3h). A value of zero means don't timeout requests. (default "0")
+  -s, --server string                              The address and port of the Kubernetes API server
+      --show-managed-fields[=true|false]           If true, keep the managedFields when printing objects in JSON or YAML format.
+      --template string                            Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview].
+      --tls-server-name string                     Server name to use for server certificate validation. If it is not provided, the hostname used to contact the server is used
+      --token string                               Bearer token for authentication to the API server
+      --user string                                The name of the kubeconfig user to use
 ```
 
 ### SEE ALSO
