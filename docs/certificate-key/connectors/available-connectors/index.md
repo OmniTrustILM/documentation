@@ -42,10 +42,18 @@ The following `Connectors` are officially available:
 
 | Connector Name                                                                                 | Interface                                                                               |
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [OTPKI Connector](../../integration-guides/otpki-connector/overview.md)                           | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md)                 |
+| ACME Connector | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md) |
+| DigiCert CertCentral Connector | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md) |
+| | [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md) |
+| EJBCA NG Connector 2.0 | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md) |
+| | [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md) |
+| [OTPKI Connector 1.1](../../integration-guides/otpki-connector/overview.md)                           | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md)                 |
+| OTPKI Connector 2.0 | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md) |
+| | [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md) |
 | [MS ADCS NG Connector](../../integration-guides/ms-adcs-ng-connector/overview.md)                 | [Authority Provider v3](../provider-interfaces/authority-provider-v3.md)                 |
 | [PKCS#11 Cryptography Provider](../../integration-guides/pkcs11-cryptography-provider/integration-guide.md) | [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md)           |
 | Software Cryptography Provider                                                                 | [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md)           |
 | [Timestamp Formatting Connector](../../../signing/timestamping/timestamp-formatting-connector.md) | [Signature Formatting Provider](../provider-interfaces/signature-formatting-provider.md) |
 | PAdES Formatting Connector | [Signature Formatting Provider v2](../provider-interfaces/signature-formatting-provider.md#content-signing-v2) |
+| MRTD SOD Formatting Connector | [Signature Formatting Provider v2](../provider-interfaces/signature-formatting-provider.md#content-signing-v2) |
 | Network Discovery Provider                                                                     | [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md)                 |
