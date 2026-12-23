@@ -23,9 +23,9 @@ kubectl get platform -n ilm
 
 ```text
 NAME   PHASE        VERSION   READY   AGE
-ilm    Progressing  2.21.0    False   20s
+ilm    Progressing  2.20.0    False   20s
 # …shortly after the required workloads report ready…
-ilm    Running      2.21.0    True    2m
+ilm    Running      2.20.0    True    2m
 ```
 
 The list view shows **Phase**, **Version** (`.status.observedVersion`), **Ready** (the `Available` condition), and **Age**. Adding `-o wide` shows one more column, **Edge** (the `EdgeReady` condition):
@@ -77,7 +77,6 @@ A condition is **absent entirely** when the feature it reports is not part of th
 | **`AdminCertReady`** | The `registerAdmin.certificate` `source: generated` administrator certificate reconciled through cert-manager. Non-fatal `False` with `CertManagerNotInstalled` while waiting; absent for `source: provided` (you supply the Secret, so nothing is issued) or a disabled certificate method. The certificate administrator is then registered **in-pod** by `Core`'s `postStart` hook, because `Core`'s local-admin API is localhost-only — so there is no separate registration condition to look for. |
 | **`AdminUserReady`** | The `registerAdmin.password` Keycloak realm user, carrying the superadmin attribute, was ensured through the Keycloak admin API. `False` with `WaitingForKeycloak` (managed Keycloak or its generated admin credentials not ready yet) or `WaitingForPassword` (the referenced password Secret or key is not present yet), both self-healing; `AdminUserFailed` on an admin-API failure, which requeues. `True` with reason `Ready`. Absent when the password method is disabled. |
 | **`OIDCConfigured`** | The outcome of the `Core`-to-Keycloak OIDC wiring — managed Keycloak only. Three reasons: **`WaitingForKeycloak`**, deferred until the managed Keycloak and its generated admin credentials are ready (non-fatal, self-healing); **`Configured`**, the Keycloak-generated client secret was fetched and relayed into the operator-owned Secret `Core` reads in-pod to self-register its OIDC provider; and **`OIDCConfigFailed`**, a fetch or relay failure, which requeues. Never drives the phase to `Degraded`. Absent for an external or unmanaged Keycloak. |
-| **`MCPConfigured`** | The outcome of the [MCP server](./custom-resources/platform.md#mcp-server)'s identity setup. With the managed identity, the default, which needs a managed Keycloak, it covers MCP's objects in the platform realm and the `ilm-mcp` client secret relayed into the operator-owned Secret `<platform>-mcp-client`. With an external identity it covers only the Secret that `mcp.identity.clientSecretRef` names, because the operator writes nothing to the provider. The `mcp-server` pod needs the Secret it reads its client secret from to start and waits in `CreateContainerConfigError` until it exists. Reasons with the managed identity: **`Configured`**, the objects are in place and the secret is relayed (`True`; nothing to do — the pass re-runs when `spec` changes or the Secret is deleted or empty, not on a timer, so an edit you make to those objects in Keycloak waits for the next `spec` change); **`WaitingForKeycloak`**, deferred until `KeycloakReady` is `True` and the Keycloak Operator's generated admin credentials exist (non-fatal and self-healing — look at `KeycloakReady`, and expect a short wait when MCP is switched on or off, because that restarts Keycloak); **`MCPConfigFailed`**, which requeues. The message is `MCP client secret relay failed` and the reason in parentheses when the Secret could not be written (the API server's reason, such as `Forbidden`, or `owned by another controller` when another controller already owns `<platform>-mcp-client`), and otherwise `MCP configuration failed:` followed by the failing Keycloak admin step and, when Keycloak answered, its HTTP status code. Most clear on their own: a transport error or a 5xx while Keycloak restarts, and `client ilm is not in the realm yet` or `client admin-permissions is not in the realm yet` while the realm import or Keycloak creates the client. Three need you. `Keycloak admin authentication failed` means Keycloak refused the credentials in `<platform>-keycloak-initial-admin`. `client ilm has no Username mapper…` (or `Groups`) means a realm you import yourself dropped a mapper MCP copies from its `ilm` client; such a realm must define the `ilm` client and keep both mappers. `client ilm-mcp carries secret-rotation state, so these fields were left uncorrected` means a rotation policy applies to `ilm-mcp`: the operator will not update it, because the update would clear that state and revoke the previous secret, but it still relays the secret and keeps every other object. Set the fields the message names by hand, to the values the operator sets on `ilm-mcp`: `protocol` is `openid-connect`; `enabled` and `serviceAccountsEnabled` are `true`; `publicClient`, `bearerOnly`, `standardFlowEnabled`, `implicitFlowEnabled`, `directAccessGrantsEnabled`, `fullScopeAllowed` and `consentRequired` are `false`; `clientAuthenticatorType` is `client-secret`; and the attributes `standard.token.exchange.enabled` and `standard.token.exchange.enableRefreshRequestedTokenType` are `true` and `NO` (the message writes an attribute as `attributes.<name>`). The [MCP server](./custom-resources/platform.md#what-the-operator-adds) table describes the client. The next pass clears the condition. Reasons with an external identity: **`External`**, MCP signs in through an external identity provider and the Secret holds a value under its key (`True`; nothing to do); **`MissingSecret`**, that Secret does not exist or has no value under its key (`False`). The message names the Secret and the key. Create the Secret or add the key: the operator watches it, so the condition clears on its own. This is **not** the `Degraded` reason of the same name: the platform keeps serving and only MCP waits. With either identity, the **`UnsupportedVersion`** reason means MCP is enabled on a platform version whose bundle has no MCP server (`MCP needs platform version 2.21.0 or later`). It is **not** the `Degraded` reason of the same name: the platform keeps serving and nothing is rendered for MCP. Only a `spec.version` change clears it — set 2.21.0 or later — or turn MCP off. Never drives the phase to `Degraded`. Absent when `mcp.enabled` is not `true`. |
 | **`DatabaseReady`** | Managed PostgreSQL (CloudNativePG) provisioning. `False` with `CloudNativePGNotInstalled` (the CRD is not served) or `WaitingForDatabase` (the `Cluster`, its generated app Secret, or the `Database` holding a managed Keycloak's schema is not ready yet); `True` once all of them are. Adjunct — never blocks `Available`. Absent for an external database. |
 | **`MessagingReady`** | Managed RabbitMQ provisioning. `False` with `RabbitMQNotInstalled` or `TopologyOperatorNotInstalled` (a CRD is not served) or `WaitingForMessaging`; `True` once the cluster and the `core`-user Secret exist. Adjunct. Absent for an external broker. |
 | **`KeycloakReady`** | Managed Keycloak provisioning. `False` with `KeycloakOperatorNotInstalled` (the CRD is not served), `WaitingForDatabase` (a managed Keycloak shares the platform database, so its provisioning is deliberately deferred until that database is ready — otherwise its pods crash-loop against a Postgres not yet accepting connections), `WaitingForKeycloak` (the `Keycloak` CR is applied but not yet Ready), or `RealmImportConfigMapMissing` (a configured `keycloak.managed.realmImport` ConfigMap **does not exist** — the Keycloak still provisions, only the realm import is deferred); `True` once the `Keycloak` CR reports Ready. Adjunct, and every one of those four is self-healing. A realm-import ConfigMap that *does* exist but lacks the configured key, or holds malformed realm JSON, is **not** this condition — that is a deterministic mistake and degrades the platform with `ManagedKeycloakError`. Absent for an external or unmanaged Keycloak. |
@@ -134,8 +133,6 @@ kubectl describe platform ilm -n ilm
 
 Create the Secret in the **same namespace** as the platform. Nothing else is needed: the operator watches every Secret the platform references, so it re-reconciles the moment the Secret appears, and it also re-checks periodically as a backstop. This `Degraded` clears itself.
 
-The client secret of an [external MCP identity](./custom-resources/platform.md#external-identity-provider) is not checked this way: a missing one holds MCP back and never degrades the platform, and `MCPConfigured` reports it with reason `MissingSecret`.
-
 The `ilm-db` above is the **external** database credentials Secret you create by hand. Do not confuse it with the managed CloudNativePG `Cluster`, which for a platform named `ilm` is *also* called `ilm-db` — that one the operator creates, and it appears under [Managed infrastructure is not ready](#managed-infrastructure-is-not-ready) below. A platform is one or the other, never both.
 
 ```bash
@@ -169,7 +166,7 @@ Once the upstream operator is installed and the managed resource is applied, the
 |---|---|---|---|
 | `WaitingForDatabase` | `DatabaseReady`, `KeycloakReady` | The CloudNativePG `Cluster` to report Ready, its generated app Secret to exist, and, with a managed Keycloak, the `<platform>-db-app` `Database` to report Keycloak's schema applied, which needs CloudNativePG 1.26 or newer. It appears on `KeycloakReady` too, because a managed Keycloak shares the platform database and is deliberately not provisioned until that database accepts connections and holds its schema | `kubectl get cluster,database -n ilm` |
 | `WaitingForMessaging` | `MessagingReady` | The `RabbitmqCluster` and the `core`-user Secret the Messaging Topology Operator mints | `kubectl get rabbitmqcluster -n ilm` |
-| `WaitingForKeycloak` | `KeycloakReady`, `OIDCConfigured`, `AdminUserReady`, `MCPConfigured` | The `Keycloak` CR to report Ready, and its generated admin credentials | `kubectl get keycloak -n ilm` |
+| `WaitingForKeycloak` | `KeycloakReady`, `OIDCConfigured`, `AdminUserReady` | The `Keycloak` CR to report Ready, and its generated admin credentials | `kubectl get keycloak -n ilm` |
 | `RealmImportConfigMapMissing` | `KeycloakReady` | The configured `keycloak.managed.realmImport` ConfigMap to be **created**. The Keycloak itself provisions regardless; only the realm import waits | the ConfigMap named in `keycloak.managed.realmImport` |
 
 The operator reports what it can see; the upstream operator owns the detail of *why* its resource is not ready yet. So the next step is always to describe the upstream resource:
@@ -182,7 +179,7 @@ kubectl describe keycloak ilm-keycloak -n ilm           # Keycloak
 kubectl get pvc -n ilm                                  # a Pending PVC is the usual cause
 ```
 
-On a first install these waits are expected and take a few minutes — each managed dependency is provisioned and becomes ready in turn. A wait that does not clear is nearly always storage: no default `StorageClass`, no volume provisioner, or an unschedulable node. `WaitingForKeycloak` on `OIDCConfigured`, `AdminUserReady`, and `MCPConfigured` with the managed identity is normal until the managed Keycloak is up, because each of those steps needs its admin API.
+On a first install these waits are expected and take a few minutes — each managed dependency is provisioned and becomes ready in turn. A wait that does not clear is nearly always storage: no default `StorageClass`, no volume provisioner, or an unschedulable node. `WaitingForKeycloak` on `OIDCConfigured` and `AdminUserReady` is normal until the managed Keycloak is up, because both of those steps need its admin API.
 
 ### An upgrade or migration is blocked
 
@@ -195,13 +192,9 @@ Version moves have their own vocabulary, and it splits cleanly into the two cate
 
 **Refused — `Degraded`, and terminal until you edit the spec:**
 
-- **`UnsupportedVersion`** — `spec.version` names a version this operator build does not carry. The message lists the versions it does support, so a live cluster tells you the answer. Upgrade the operator, or correct the value. A released operator reports `develop` this way too: only development builds accept it. The adjunct `MCPConfigured` condition carries a reason of the same name with a different meaning — MCP is enabled on a platform version that has no MCP server — and it does not degrade the platform; see [Conditions](#conditions).
+- **`UnsupportedVersion`** — `spec.version` names a version this operator build does not carry. The message lists the versions it does support, so a live cluster tells you the answer. Upgrade the operator, or correct the value. A released operator reports `develop` this way too: only development builds accept it.
 - **`DowngradeForbidden`** — `spec.version` is older than the running `status.observedVersion`. Nothing is applied and the running version keeps serving. Upgrades are forward-only; returning to an older version means restoring from a backup.
 - **The messaging-migration refusals** — `ExternalMessagingMigrationRequired`, `SteppingStoneRequired`, `MigrationTimeQualityMonitorEnabled`, `WorkloadKindSwitchPending`, `MigrationVirtualHostPinned`, `MigrationRunningVersionUnrecorded`, `MigrationSourceVersionUnknown`, `MigrationInputsChanged`, and `MigrationWorkloadKindChanged`. Each comes from a spec the operator cannot act on, each carries an actionable message naming its own remedy, and each is accompanied by a `Warning` event with the same text. What each one means and how to clear it is in [Upgrading](./upgrading.md#preconditions-the-engine-enforces).
-
-**`MigrationCRDOutdated`** — `Degraded`, but not a spec problem: the migration converts queues in place, and the cluster's `Platform` CRD is older than the operator, so it would not store `status.upgrade.queueConversion`. Nothing is recorded or fenced. Update the CRD to the operator's version; the operator checks again every two minutes and starts the migration on its own, with no spec edit. See [Upgrading](./upgrading.md#preconditions-the-engine-enforces).
-
-**An in-place queue conversion that is waiting** (2.20.0 to 2.21.0, or a `develop` platform meeting quorum queues) stays `True` on `MessagingMigration` with reason `CuttingOver`. Its message says `converting the queues in place`, followed by `waiting:` and the cause while a step cannot complete. Typical causes are a broker that does not answer (it restarts once to apply the quorum membership settings), a queue that still holds a message, or a Queue object still behind the Topology Operator's finalizer. The step is retried on its own. `status.upgrade.queueConversion` shows how far it got: `bindingsCaptured`, `queuesDeleted` and `restored`. The steps are in [Upgrading](./upgrading.md#what-the-conversion-does).
 
 A version change requested while a migration is already running is refused too — `MigrationForwardOnly` for a revert after the cutover has started, `MigrationInProgress` for any third version. Only the two versions the migration is moving between are accepted.
 
@@ -218,7 +211,7 @@ Start with the platform's own status, then widen out to the objects it renders a
 kubectl describe platform ilm -n ilm
 
 # what was rendered, and whether it came up
-kubectl get deploy,sts -n ilm             # core, auth, fe-administrator, api-gateway, (utils), (mcp-server)
+kubectl get deploy,sts -n ilm             # core, auth, fe-administrator, api-gateway, (utils)
 kubectl get pods -n ilm
 kubectl get events -n ilm --sort-by=.lastTimestamp | tail
 
@@ -233,12 +226,6 @@ kubectl get platform ilm -n ilm -o jsonpath='{.status.upgrade}{"\n"}'
 ```
 
 Every `Warning` event the operator records carries the same actionable message as the condition it accompanies, so the event stream is a useful chronology of what changed and when — particularly across a version move, where `MessagingMigrationPhase` events mark each phase transition.
-
-When MCP clients cannot sign in and `MCPConfigured` is `True`, read the MCP server's own log. It logs a WARN naming the cause when it cannot use the identity provider's key set or its token endpoint:
-
-```bash
-kubectl logs deploy/mcp-server -n ilm | grep WARN
-```
 
 When the platform's status does not explain the behavior, read the operator's own logs. It runs in the namespace you installed it into:
 

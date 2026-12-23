@@ -38,11 +38,10 @@ An everything-managed platform delegates its stateful infrastructure to four ups
 
 None of these is a hard failure. Each is a non-fatal waiting state that self-heals once the upstream operator appears.
 
-**Recommended — one script, pinned to the validated versions, idempotent.** Have Bash, curl, Git and `kubectl` installed; Git is required to load the remote Keycloak Kustomize manifests. The script installs all four (cert-manager first, because the Messaging Topology Operator's webhook and the internal-CA edge both depend on it), waits for each to become Available, and prints a readiness summary:
+**Recommended — one script, pinned to the validated versions, idempotent.** It installs all four (cert-manager first, because the Messaging Topology Operator's webhook and the internal-CA edge both depend on it), waits for each to become Available, and prints a readiness summary:
 
 ```bash
-OPERATOR_VERSION="vX.Y.Z"  # replace with the ILM Operator release you are installing
-curl -fsSLO "https://raw.githubusercontent.com/OmniTrustILM/operator/${OPERATOR_VERSION}/hack/install-upstream-operators.sh"
+curl -fsSLO https://raw.githubusercontent.com/OmniTrustILM/operator/v1.0.0/hack/install-upstream-operators.sh
 
 bash install-upstream-operators.sh          # install everything, then verify (safe to re-run)
 bash install-upstream-operators.sh verify   # report what is present and ready, change nothing
@@ -69,24 +68,21 @@ kubectl apply -f \
 kubectl apply -f \
   https://github.com/rabbitmq/messaging-topology-operator/releases/download/v1.19.2/messaging-topology-operator-with-certmanager.yaml
 
-# Keycloak Operator 26.8.4 — watch all namespaces from the existing 'keycloak' namespace.
+# Keycloak Operator — installed as published in 'keycloak'.
+KC=https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/26.6.3/kubernetes
 kubectl create namespace keycloak --dry-run=client -o yaml | kubectl apply -f -
-mkdir -p keycloak-operator
-cat >keycloak-operator/kustomization.yaml <<'EOF'
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namespace: keycloak
-resources:
-  - https://github.com/keycloak/keycloak-k8s-resources/kubernetes/cluster-wide?ref=26.8.4
-EOF
-kubectl apply --server-side -k keycloak-operator
-kubectl rollout status deployment/keycloak-operator -n keycloak --timeout=5m
+for f in keycloaks.k8s.keycloak.org-v1.yml keycloakrealmimports.k8s.keycloak.org-v1.yml kubernetes.yml; do
+  kubectl apply -n keycloak -f "$KC/$f"
+done
+# Then widen it to watch ALL namespaces so a Platform in 'ilm' is reconciled. This needs the
+# operator's full RBAC (controller + operational) bound cluster-wide plus JOSDK_ALL_NAMESPACES —
+# several objects, so just use the installer script above, which does exactly this.
 ```
 
 </details>
 
 :::warning[Managed Keycloak needs a watching Keycloak Operator]
-The installer uses Keycloak Operator **26.8.4** and its upstream cluster-wide manifests, keeping the operator in the `keycloak` namespace so it can serve a platform in any namespace. All four upstream CRDs are installed: `Keycloak`, `KeycloakRealmImport`, `KeycloakOIDCClient`, and `KeycloakSAMLClient`. ILM uses the first two; the client CRDs are required by the upstream operator's additional controllers. Keycloak describes cluster-wide operation as preview and supports a matching Keycloak server version per operator. See the [Keycloak Operator installation guide](https://www.keycloak.org/operator/installation).
+The Keycloak Operator ships namespace-scoped, unlike the cluster-scoped CloudNativePG and RabbitMQ operators. It is therefore installed as published in the `keycloak` namespace and then configured to **watch all namespaces**, so a single operator serves a platform in any namespace — the same cluster-scoped model as the others. Widening it requires the operator's controller **and** operational RBAC bound cluster-wide (the published manifest grants the latter only through a namespaced Role), which is why the installer script is the recommended path. See the [Keycloak Operator installation guide](https://www.keycloak.org/operator/installation).
 :::
 
 :::tip[A first run without cert-manager]
@@ -103,16 +99,16 @@ The configurable path: pick your own namespace, replica count, image, ServiceMon
 
 ```bash
 helm install ilm-operator oci://hub.omnitrustregistry.com/ilm-helm/ilm-operator \
-  --version 1.2.0 \
+  --version 1.0.0 \
   --namespace ilm-system --create-namespace
 ```
 
 To review or change the defaults first:
 
 ```bash
-helm show values oci://hub.omnitrustregistry.com/ilm-helm/ilm-operator --version 1.2.0 > values.yaml
+helm show values oci://hub.omnitrustregistry.com/ilm-helm/ilm-operator --version 1.0.0 > values.yaml
 helm install ilm-operator oci://hub.omnitrustregistry.com/ilm-helm/ilm-operator \
-  --version 1.2.0 -f values.yaml \
+  --version 1.0.0 -f values.yaml \
   --namespace ilm-system --create-namespace
 ```
 
@@ -124,7 +120,7 @@ The simplest path — one self-contained manifest carrying the `ilm-operator-sys
 
 ```bash
 kubectl apply --server-side -f \
-  https://github.com/OmniTrustILM/operator/releases/download/v1.2.0/ilm-operator.yaml
+  https://github.com/OmniTrustILM/operator/releases/download/v1.0.0/ilm-operator.yaml
 ```
 
 Use `--server-side`: the `Platform` CRD is large, and a client-side apply hits the last-applied-annotation size limit. For CRD-first or GitOps installs, apply `ilm-operator.crds.yaml` (the three CRDs only) from the same release first. Other versions are listed on the [releases page](https://github.com/OmniTrustILM/operator/releases), and each release also publishes `checksums.txt` and cosign signatures so you can verify what you downloaded.
@@ -178,18 +174,6 @@ An idle manager after a fresh install is healthy — the operator acts only once
 Upgrade the operator through the channel you installed it with — `helm upgrade` with the newer chart version, a server-side apply of the newer release manifest (which carries the CRD updates with it), or `make install` and `make deploy` again from the newer source checkout. Upgrading the operator never moves a running platform: a platform stays pinned to its resolved version until you change `spec.version` yourself. How the two layers — the operator binary and the platform version — upgrade together is covered in [Upgrading](./upgrading.md).
 
 An operator upgrade can also render new objects for the custom resources you already run. Each `Connector` and `Proxy` gets a NetworkPolicy on the first reconcile after the upgrade, unless a NetworkPolicy of yours already carries its name, and that policy drops traffic from other namespaces except the operator's own. If something in another namespace calls a connector or a proxy, Prometheus for example, read [Network isolation](./custom-resources/connector.md#network-isolation) before you upgrade.
-
-A platform first reconciled by an earlier operator release stores `pullPolicy: IfNotPresent` in every component's `image`. The earlier CRDs defaulted the field in each `image` a write carried, including the empty one the operator itself wrote for every component you left unconfigured, and a component's stored value wins over `spec.common.image.pullPolicy`. The current CRDs no longer default it, but an upgrade does not remove a value that is already stored. If you set `spec.common.image.pullPolicy`, now or later, remove the stored component values once the upgraded CRDs are installed, then apply your `Platform` manifest again to restore any pull policy you set on a component yourself; a GitOps controller restores those on its next sync:
-
-```bash
-for c in core auth scheduler authOpaPolicies feAdministrator utils gateway \
-    core/timeQualityMonitor provisioning/deploy; do
-  kubectl patch platform ilm -n ilm --type=json \
-    -p "[{\"op\": \"remove\", \"path\": \"/spec/$c/image/pullPolicy\"}]"
-done
-```
-
-A component that stores no value rejects its patch with an error, which is harmless.
 
 ## Remove the operator
 
