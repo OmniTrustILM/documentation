@@ -4,7 +4,7 @@
 export const apiVersion = '2.21.0';
 
 /** Helm chart, used by docusaurus-plugin-remote-content. */
-export const chartVersion = '2.20.0';
+export const chartVersion = '2.21.0';
 
 /** CSC component OpenAPI document, versioned independently of the platform. */
 export const cscVersion = '1.8.0';
