@@ -15,7 +15,7 @@ The comment panel is shown on the detail page of the following objects:
 | Group    | Objects                                                                                                                                                      |
 |----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Inventory | Certificates, cryptographic keys, tokens, discoveries, secrets, vaults, authorities, entities, locations, connectors, approvals                              |
-| Profiles | RA profiles, vault profiles, compliance profiles, approval profiles, notification profiles, signing profiles, token profiles, ACME, SCEP, CMP and TSP profiles |
+| Profiles | RA profiles, vault profiles, compliance profiles, approval profiles, notification profiles, signing profiles, token profiles, ACME, SCEP, CMP, EST and TSP profiles |
 
 The panel, its controls and its behavior are the same on every one of them. Certificate requests and the objects owned by a connector are not commentable.
 
@@ -32,7 +32,7 @@ Comments are organized in threads that are one level deep:
 - A comment written directly on an object opens a **thread**. This first comment is the **thread root**.
 - A **reply** is a comment written under a thread root. A reply to a reply is not possible.
 
-Both threads and replies are listed in pages. The administrator interface shows the newest comments first, for threads and for replies alike, and remembers the direction you choose in your browser. The Comments API lists oldest first unless a sort direction is requested.
+Both threads and replies are listed in pages. The administrator interface shows the newest comments first, for threads and for replies alike, and remembers the direction you choose in your browser. The [Comments API](/api/core-comment) lists oldest first unless a sort direction is requested.
 
 A comment records its author and the time it was written. Comments cannot be edited. To correct a comment, delete it and write a new one.
 
@@ -124,6 +124,8 @@ The user who performed the action is never notified of it. A participant who can
 Operators can also have comment events delivered through a [notification profile](./notification-profile.md), by sending the profile from a trigger on the **Comment created** or **Comment resolved** event; see [Send notifications on events](./notification-profile.md#send-notifications-on-events). Nothing is delivered through a profile otherwise.
 
 The trigger can be associated with the event globally in [Settings → Events](../../settings/events.md), or for a specific [group](./group.md). A group-scoped association applies to comments on objects that belong to that group, which lets a team subscribe to the comment activity on its own objects.
+
+See [Default recipients](../architecture/notifications.md#default-recipients) for who receives comment notifications when the profile uses **Default**.
 
 :::warning
 A profile that delivers through an external notification provider sends the comment text as written by the user to every recipient of the profile. Comments are free text and may quote information from the object. Size the recipient list of a profile bound to comment events accordingly, and prefer group-scoped associations over a broad global one. Internal notifications carry a summary and the identifiers of the comment, not its text.

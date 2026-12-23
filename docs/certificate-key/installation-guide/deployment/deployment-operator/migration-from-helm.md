@@ -64,7 +64,7 @@ Not user-visible but worth knowing: on the managed path the broker is recreated 
 
 ### Common and shared (spec.common)
 
-Everything that applies to **every** component now lives under one consolidated `spec.common` (the former root `image`/`proxy`/`logging`/`trustedCertificates` scalars and the old `spec.global` passthrough), plus the new canonical `spec.common.hostName`.
+Everything shared across components now lives under one consolidated `spec.common` (the former root `image`/`proxy`/`logging`/`trustedCertificates` scalars and the old `spec.global` passthrough), plus the new canonical `spec.common.hostName`.
 
 | Helm value | Platform CR field | Status |
 |---|---|---|
@@ -72,7 +72,7 @@ Everything that applies to **every** component now lives under one consolidated 
 | `global.image.pullSecrets` | `spec.common.image.pullSecrets` | COVERED |
 | `image.probes.*` | per-component `spec.<component>.probes` | PARTIAL (move per component) |
 | `global.hostName` / `hostName` | `spec.common.hostName` (canonical public FQDN) | COVERED |
-| `additionalEnv.variables` | `spec.additionalEnv` | COVERED |
+| `additionalEnv.variables` | `spec.additionalEnv`, plain values only | PARTIAL (a variable with `valueFrom`, a templated name, or a name ending in `PASSWORD`, `SECRET` or `TOKEN` is reported instead: secret values are never copied) |
 | `logging.level` | `spec.common.logging.level` | COVERED |
 | `logging.format` | `spec.common.logging.format` | COVERED |
 | `logging.audit` | — | UNMAPPED (platform-config, not operator-modeled) |
@@ -82,9 +82,9 @@ Everything that applies to **every** component now lives under one consolidated 
 | `global.additionalEnv.secrets` / `configMaps` | `spec.common.additionalEnvFrom.{secrets,configMaps}` (NAMES only) | PARTIAL (`# TODO`) |
 
 :::danger[The converter does not emit `spec.version` — you must add it]
-`spec.version` selects a *tested bundle*: the env-variable names the operator wires, the managed-RabbitMQ topology it declares, and the **default** component image tags. **The converter never emits it**, because nothing in a `values.yaml` states which platform release it belongs to — and a CR with no `spec.version` resolves to the operator's **default** bundle (2.20.0), not to the release your chart is running.
+`spec.version` selects a *tested bundle*: the env-variable names the operator wires, the managed-RabbitMQ topology it declares, and the **default** component image tags. **The converter never emits it**, because nothing in a `values.yaml` states which platform release it belongs to — and a CR with no `spec.version` resolves to the operator's **default** bundle (2.21.0), not to the release your chart is running.
 
-So a migration off a 2.18.0 chart that omits it runs **2.18.0 images under 2.20.0 wiring and topology**, and off a 2.17.0 chart it does not work at all — 2.19.0 renamed the platform log-level variable and added two more, and 2.17.0's messaging topology is a different layout entirely.
+So a migration off a 2.18.0 chart that omits it runs **2.18.0 images under 2.21.0 wiring and topology**, and off a 2.17.0 chart it does not work at all — 2.19.0 renamed the platform log-level variable and added two more, and 2.17.0's messaging topology is a different layout entirely.
 
 **Add `spec.version` to the generated CR by hand, set to the platform release your chart is running**, before you apply anything:
 
@@ -109,6 +109,7 @@ Take that string from your chart's `appVersion`, or from the image tags in your 
 | `global.database.name` | `spec.database.name` | COVERED |
 | `global.database.username` / `password` | `spec.database.credentials.secretRef` → **`ilm-db`** | SECRET → REF |
 | `global.database.pgBouncer.enabled` | `spec.database.pgBouncer.managed` | COVERED (managed-DB Pooler is a managed-mode decision) |
+| `global.database.socketTimeoutSeconds`, `database.socketTimeoutSeconds`, `schedulerService.database.socketTimeoutSeconds` | `spec.database.socketTimeoutSeconds` | COVERED (one value for Core and the scheduler: the global value, else Core's, else the scheduler's; a differing lower one is flagged) |
 | `pgBouncer.section.*` (raw `pgbouncer.ini`) | — | PARTIAL (`# TODO(customization)` — not a CR field; see the pooling note) |
 
 :::warning[External database and connection pooling]
@@ -167,13 +168,23 @@ The chart's per-service blocks map to each component's shared override surface. 
 | `schedulerService.*` | `spec.scheduler.*` | COVERED |
 | `feAdministrator.*` | `spec.feAdministrator.*` | COVERED |
 | `utilsService.*` / `global.utils.enabled` | `spec.utils.*` (+ `enabled`) | COVERED |
+| `global.mcp.{enabled,cimd.enabled,delegation.group}` / `mcpServer.access` | `spec.mcp.{enabled,cimd.enabled,delegation.group,access}` | COVERED (`cimd.enabled` is copied only when you set it: an unset value counts as on, which is also the chart's default, and it has no effect with an external identity. `delegation.group` is copied only with the managed identity, the default: the operator creates the group in the platform's Keycloak, so an external identity rejects it and the converter reports it instead; limit who MCP acts for at the identity provider) |
+| `mcpServer.image.{registry,repository,name,tag,pullPolicy,resources}`, `mcpServer.{replicaCount,replicas}`, `mcpServer.additionalEnv.variables` | `spec.mcp.{image,replicas,resources,env}` | COVERED |
+| `mcpServer.networkPolicy` | — | UNMAPPED (the operator renders no NetworkPolicy for MCP alone: after migration MCP is isolated only by the platform-wide NetworkPolicies, `spec.networkPolicy`, which admit ingress from the platform's namespace and the operator and allow all egress. A policy you had enabled to limit MCP to listed peers is not recreated, so the isolation is looser) |
+| `global.mcp.identity.mode` | `spec.mcp.identity.mode: external`, or no `spec.mcp.identity` for the managed identity | COVERED (it says which identity the `mcpServer.security` values describe. `external` maps them as in the next rows, whether or not they name an `issuer`. When the Platform does not get that external identity, the mode is reported, once, with the reason: the `issuer` is the platform's own Keycloak, which keeps the managed identity whether MCP is on or off, or, with any other `issuer`, MCP is off, so nothing is mapped until you turn MCP on and convert again. `managed`, the chart's default, leaves MCP on the managed identity, the Platform's default with no `spec.mcp.identity`, whatever the `issuer` says. With no mode (no `mode` key, or a null), as in values written for a chart that has none, a set `issuer` that is not the platform's own Keycloak makes the identity external and no `issuer` leaves it managed. Any other value, an empty one included, is reported with the allowed values, `managed` and `external`, and the `issuer` decides then too) |
+| `mcpServer.security.{issuer,jwkSetUri,tokenUri,clientId,exchangeMode,exchangeScope,requiredScope,authorizationScopes,apiAudience}`, `mcpServer.security.clientSecretRef.{name,key}` | `spec.mcp.identity.{issuer,jwkSetUri,tokenUri,clientId,exchangeMode,exchangeScope,requiredScope,authorizationScopes,apiAudience}`, `spec.mcp.identity.{clientSecretRef,clientSecretKey}` and `spec.mcp.identity.mode: external` | COVERED (when MCP is on, `global.mcp.enabled: true`, `global.mcp.identity.mode` is `external` (or is left out or invalid, and `issuer` is set), and `issuer` is not the platform's own Keycloak: MCP then signs in through that identity provider and the operator provisions nothing there. With MCP off the converter emits no `spec.mcp.identity` and reports these values: turn MCP on and convert again. `clientSecretRef` names a Secret you already have in the Platform's namespace; only its name is copied, never the Secret or its value. The Platform admits `issuer` only as an https URL, and `jwkSetUri` and `tokenUri` as https URLs or as plain http URLs only for a `<service>.<namespace>.svc` host, optionally followed by the cluster domain. The converter copies the URLs as they are, so any other http URL is rejected when you apply the Platform) |
+| the same values, when they lack one that the Platform requires with an external identity | `spec.mcp.identity.{exchangeMode,issuer,jwkSetUri,tokenUri,clientId,clientSecretRef}` | PARTIAL (an unset `exchangeMode` is filled with `standard`, the MCP server's own default, and a `# TODO(customization)` says so: set `delegation` if your chart ran MCP in delegation mode. The others stay empty, and a `# TODO(customization)` names each field to set, because the converter never invents an issuer, an endpoint, a client or a Secret name; the Platform is rejected until you set them. The `issuer` can be missing only with `global.mcp.identity.mode: external`: with any other mode, no `issuer` leaves MCP on the managed identity. Set `jwkSetUri` and `tokenUri` as https URLs, or as plain http URLs only for a `<service>.<namespace>.svc` host) |
+| `mcpServer.security.{issuer,jwkSetUri,tokenUri}`, when the `issuer` is under `https://<host>/kc/` (`<host>` is `global.hostName` or `hostName`) with `global.keycloak.enabled: true`, the chart's bundled Keycloak, or when `global.mcp.identity.mode` is `managed`, or when there is no `issuer` and the mode is not `external` | — (MCP stays on the managed identity, the default: no `spec.mcp.identity`) | UNMAPPED (an issuer under that path is the platform's own Keycloak, which the operator prepares for MCP and the Platform rejects as an external provider, whichever realm the issuer names and whatever the mode: even `external` leaves MCP on the managed identity. The operator derives its issuer and endpoints, so these values are reported, not converted. With `managed` they are reported whatever the `issuer` says, with MCP on or off. Unless the mode is `external`, endpoints without an `issuer` name no provider, so they are reported the same way) |
+| `mcpServer.security.{resource,allowedOrigins,jwsAlgorithms,allowHttpBackchannel}` | — | UNMAPPED (with an external identity: the operator derives `resource` from the platform's public host, `https://<host>/mcp`, and the Platform has no field for the other three. Set `ILM_MCP_SECURITY_ALLOWED_ORIGINS`, `ILM_MCP_SECURITY_JWS_ALGORITHMS` or `ILM_MCP_SECURITY_ALLOW_HTTP_BACKCHANNEL` in `spec.mcp.env` to change them; the operator always renders the last one as `true`) |
+| `global.mcp.clientSecret` / `clientSecretRef` | — | UNMAPPED (never copied. With the managed identity the operator generates MCP's client secret, so there is no Secret to create or reference. With an external identity MCP reads it from the Secret that `spec.mcp.identity.clientSecretRef` names, which the converter takes from `mcpServer.security.clientSecretRef` only: an inline `global.mcp.clientSecret` becomes a `# TODO: create` entry for that Secret. It uses the name and the key the values give it when each is valid, and otherwise a placeholder name, which you then set in `clientSecretRef`, or the key `client-secret`) |
+| any other `mcpServer.security.*` value, and any other `mcpServer` key (for example `toolsets`) | — | UNMAPPED (with the managed identity the operator derives the security settings, and with an external identity the Platform has no field for a security value the rows above do not map; with MCP off and an external identity every security value is left out until you turn MCP on. `mcpServer` keys such as `toolsets` have no Platform field either. The converter reports each value by its path) |
 | `<service>.image.{registry,repository,name,tag,pullPolicy}` | `spec.<component>.image.*` | COVERED |
 | `<service>.replicaCount` / `replicas` | `spec.<component>.replicas` | COVERED |
 | `<service>.resources` | `spec.<component>.resources` | COVERED |
-| `<service>.additionalEnv.variables` | `spec.<component>.env` | COVERED |
+| `<service>.additionalEnv.variables` | `spec.<component>.env`, and keyed `secretRefs` / `configMapRefs` for `secretKeyRef` / `configMapKeyRef` variables | PARTIAL (a literal whose name ends in `PASSWORD`, `SECRET` or `TOKEN`, a templated name, an optional reference and any other `valueFrom` are reported instead) |
 | `<service>.logging.level` | `spec.<component>.env` (`LOGGING_LEVEL_*`) or `spec.common.logging.level` | PARTIAL (`# TODO`) |
 
-Three more top-level values are Core-specific and converter-mapped directly, not through a per-service block above: `workloadType` → `spec.core.workloadType`; `platformInstanceId` → `spec.core.instanceId`; and `timeQualityMonitor.*` → `spec.core.timeQualityMonitor.*`, whose broker credentials — when `messaging.mode: external` — are referenced through a scaffolded `time-quality-monitor-credentials` Secret (see [2. Prerequisite secrets](#2-prerequisite-secrets-the-manual-part)).
+Three more top-level values are Core-specific and converter-mapped directly, not through a per-service block above: `workloadType` → `spec.core.workloadType`; `platformInstanceId` → `spec.core.instanceId`; and `timeQualityMonitor.*` → `spec.core.timeQualityMonitor.*`, with its `additionalEnv` going to the sidecar's `env`, `secretRefs` and `configMapRefs`, and whose broker credentials — when `messaging.mode: external` — are referenced through a scaffolded `time-quality-monitor-credentials` Secret (see [2. Prerequisite secrets](#2-prerequisite-secrets-the-manual-part)).
 
 ### First-admin bootstrap and provisioning
 
@@ -195,7 +206,7 @@ The connector subcharts are **not** part of the `Platform` CR — they are manag
 
 ## 2. Prerequisite secrets (the manual part)
 
-The converter never copies a plaintext secret. For every inline secret in your values it emits a Secret **reference** in the CR and a `# TODO: create the following Secrets` block at the top of its output, with a ready-to-edit `kubectl create secret` line. The default Secret names and the keys the operator reads (its *wiring profile*):
+The converter never copies a plaintext secret. For every inline secret in your values it emits a Secret **reference** in the CR and a `# TODO: create the following Secrets` block at the top of its output, with a ready-to-edit `kubectl create secret` line. Two secrets get no reference: the Keycloak client secret, which no field of the CR references (see the note below), and MCP's client secret with an external identity when the values name no valid Secret for it, for which the block lists a placeholder name that you choose and set in `spec.mcp.identity.clientSecretRef`. The default Secret names and the keys the operator reads (its *wiring profile*):
 
 | Secret (default name) | Keys the operator reads | Replaces (values path) | Create with |
 |---|---|---|---|
@@ -206,6 +217,7 @@ The converter never copies a plaintext secret. For every inline secret in your v
 | `ilm-provisioning` | `provisioningApiKey` | `global.provisioning.apiKey` | `kubectl create secret generic ilm-provisioning -n <ns> --from-literal=provisioningApiKey='<PROVISIONING_API_KEY>'` |
 | `ilm-keycloak-client` | `clientSecret` | `global.keycloak.clientSecret` | **Nothing in the CR references this Secret** — no `KeycloakSpec` field names it. The converter emits the note whenever your values carry a `clientSecret`, but creating it changes nothing. See the note below. |
 | `time-quality-monitor-credentials` | `username`, `password` | `global.messaging.timeQualityMonitorUsername` / `timeQualityMonitorPassword` (only if `timeQualityMonitor.enabled` and the broker is external) | `kubectl create secret generic time-quality-monitor-credentials -n <ns> --from-literal=username='<MONITOR_USER>' --from-literal=password='<MONITOR_PASSWORD>'` |
+| the name in `mcpServer.security.clientSecretRef.name` when it is a valid Secret name, else the placeholder `<MCP_CLIENT_SECRET_NAME>` that you choose | `client-secret`, or `mcpServer.security.clientSecretRef.key` when it is a valid key | `global.mcp.clientSecret` (only with an external identity) | `kubectl create secret generic <name> -n <ns> --from-literal=client-secret='<MCP_CLIENT_SECRET>'`; skip it if the Secret named in `spec.mcp.identity.clientSecretRef` already exists |
 
 :::note[The OIDC client secret is not one of your Secrets]
 `spec.keycloak` carries exactly three fields — `mode`, `realm`, and the `managed` block — and none of them references a client-secret `Secret`. There is no bring-your-own path for it, so the `ilm-keycloak-client` row above is the one scaffolded Secret you can normally skip.
@@ -286,7 +298,7 @@ spec:
   # (editorial note, NOT converter output) — nothing here sets spec.version, and the
   # converter never emits it. Add `version: "2.18.0"` yourself, matching the release
   # your chart runs, or this CR resolves to the operator's DEFAULT bundle.
-  common:                          # everything applied to EVERY component lives here
+  common:                          # everything shared across components lives here
     hostName: ilm.example.com      # <-- canonical public FQDN (from global.hostName)
     image: { registry: harbor.example.com, repository: ilm, tag: "2.18.0" }
     trustedCertificates:

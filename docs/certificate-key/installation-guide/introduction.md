@@ -40,10 +40,11 @@ Every option needs somewhere to run. The Kubernetes Operator and the Helm chart 
 
 ## Shared infrastructure
 
-The Helm chart expects an existing database and a trusted CA bundle. The virtual appliance includes PostgreSQL, while the Kubernetes Operator can manage PostgreSQL or connect to an external database. Configure trusted CA certificates for the certificate sign-in and TLS connections your deployment uses.
+The Helm chart expects an existing database and a trusted CA bundle. The virtual appliance includes PostgreSQL, while the Kubernetes Operator can manage PostgreSQL or connect to an external database. Configure trusted CA certificates for the certificate sign-in and TLS connections your deployment uses. ILM uses an AMQP 1.0 broker for messaging. The Helm chart and Kubernetes Operator can provide RabbitMQ or connect to an external RabbitMQ broker or Azure Service Bus namespace.
 
 - [Database setup](database-setup.md)
 - [Create Trusted Certificates](create-trusted-certificates.md)
+- [Messaging](deployment/messaging/overview.md)
 
 ## After installation
 

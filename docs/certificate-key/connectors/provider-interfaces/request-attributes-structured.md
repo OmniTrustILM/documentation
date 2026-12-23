@@ -65,7 +65,7 @@ Both Key Usage and Extended Key Usage are requests to the certification authorit
 
 The structured content is an optional part of three v3 operations. Plain issuance from a submitted CSR does not carry it: the connector reads the identity, including Key Usage and Extended Key Usage, from the CSR.
 
-- **Issue** — when present, it is the authoritative source of subject identity and extensions for the issuance. It is present when a registered certificate is completed. Otherwise the identity comes from the submitted CSR.
+- **Issue** — the connector can receive the registered subject as structured content when completing a connector-backed registration. See [Identity override](#identity-override).
 - **Renew** — when present, it is authoritative for the renewal. It is sent only to a connector that advertises `certificateRequestStructured`. Otherwise the identity derives from the existing certificate (serial number and issuer DN). See [Renew and rekey](#renew-and-rekey).
 - **Register** — no CSR exists at registration time. The flat fields are still populated for non-structured connectors and remain the validation anchor. For a non-structured connector, Key Usage and Extended Key Usage are rendered into the flat `extensions` as Base64 DER entries, with Key Usage marked critical.
 
@@ -83,7 +83,7 @@ Some CA technologies can apply a platform-supplied identity when issuing from a 
 
 The platform never strips or re-signs a client CSR. The connector receives the CSR intact, plus the authoritative identity, and applies the identity per its CA technology — for example an EJBCA end-entity override.
 
-This matters when completing a pre-registration. When the connector advertises both `certificateRequestStructured` and `certificateIdentityOverride`, the platform passes the registered identity alongside the operator's CSR — so the CA issues with the identity fixed at registration time, whatever the CSR says.
+When completing a connector-backed registration, the platform passes the registered subject alongside the CSR if the connector advertises both `certificateRequestStructured` and `certificateIdentityOverride`. The structured content carries the subject only. The connector may recover the registered SANs and extensions from the CA using the registration handle.
 
 ## Registration wire
 

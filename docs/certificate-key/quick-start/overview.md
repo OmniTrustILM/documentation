@@ -38,7 +38,7 @@ To create a certificate management service and start managing certificates, foll
 | **7.** | [Renew Certificate](certificate-management/renew-certificate.mdx)     | Renew already issued and registred `Certificate` using the `RA Profile` with the same `Attributes`.                                                                                                                                                                                                         |
 | **8.** | [Revoke Certificate](certificate-management/revoke-certificate.mdx)   | Revoke issued`Certificate` using the `RA Profile` and provided revocation reason.                                                                                                                                                                                                                           |
 | **9.** | [Import Certificates and Keys](certificate-management/import-certificates-and-keys.mdx) | Import the certificates and keys a file holds: certificates into the inventory, keys into a `Token Profile`. |
-| **10.** | [Download Certificate](certificate-management/download-certificate.mdx) | Download a `Certificate` on its own, with its chain, or as PKCS#12 with its private key. |
+| **10.** | [Download Certificate](certificate-management/download-certificate.mdx) | Download a certificate in a format its type supports. X.509 can also be downloaded with its chain or as PKCS#12 with its private key. |
 
 ## Key Management Quick Start
 

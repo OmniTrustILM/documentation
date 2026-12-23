@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "id": "acme-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog-private",
+    "version": "1.0.0",
+    "commit": "335b24dac83cf8bcdefe2680474a179db7847886"
+  },
+  {
+    "id": "common-credential-provider",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog",
+    "version": "1.5.0",
+    "commit": "adac4ed778012e4d57e1b88ab3f24d926dc8c0ec"
+  },
+  {
+    "id": "digicert-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog-private",
+    "version": "1.0.0",
+    "commit": "7b5eaf27b9fbe277af00fae850d60807b6677e54"
+  },
+  {
+    "id": "dlm-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog-private",
+    "version": "1.1.1",
+    "commit": "5f3346c17f0151a9a49ffaa4e26b9fb9be09a88e"
+  },
+  {
+    "id": "ejbca-ng-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog",
+    "version": "2.0.0",
+    "commit": "87ffe8d5a41bf5db780d55233840e45715c4632b"
+  },
+  {
+    "id": "mrtd-sod-formatting-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog-private",
+    "version": "1.0.0",
+    "commit": "05515d5438ba60428b3bb6643071d022e5e94366"
+  },
+  {
+    "id": "network-discovery-provider",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog",
+    "version": "1.8.0",
+    "commit": "031386d24b33736abf9b269c670385ff6c109127"
+  },
+  {
+    "id": "otpki-connector",
+    "publisher": "omnitrust",
+    "catalog": "connector-catalog-private",
+    "version": "2.0.0",
+    "commit": "7e64298bc3c35b79ee39f49faa09995135766730"
+  }
+]

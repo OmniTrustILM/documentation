@@ -56,12 +56,13 @@ for (const [name, page] of [
     });
 }
 
-test('the pages of the site stay as they are without a connector', () => {
+test('the pages of the site keep everything outside the connector region', () => {
     const docs = new URL('../../docs/certificate-key/', import.meta.url);
     const list = read(new URL('connectors/available-connectors/index.md', docs));
     const versions = read(new URL('current-versions.md', docs));
     const {connectors: none} = readCatalogs([]);
-    assert.equal(listPage({published: none}, list), list);
+    const outside = list.replace(/(?<=\{\/\* ilm:connectors \*\/\}\n)[\s\S]*(?=\{\/\* \/ilm:connectors \*\/\})/, '');
+    assert.equal(listPage({published: none}, list), outside);
     assert.equal(versionsPage({published: none}, versions), versions);
 });
 

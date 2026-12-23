@@ -134,8 +134,11 @@ These problem types belong to connector operations. A type specific to one inter
 | [`OPERATION_NOT_TRACKED`](/problems/connector/OPERATION_NOT_TRACKED) | `/connector/OPERATION_NOT_TRACKED` | 404 | no | The connector does not track the operation the request refers to |
 | [`ATTRIBUTE_DEFINITION_NOT_FOUND`](/problems/connector/ATTRIBUTE_DEFINITION_NOT_FOUND) | `/connector/ATTRIBUTE_DEFINITION_NOT_FOUND` | 404 | no | The connector has no attribute definition with the requested UUID |
 | [`DOCUMENT_MALFORMED`](/problems/connector/DOCUMENT_MALFORMED) | `/connector/DOCUMENT_MALFORMED` | 422 | no | The document cannot be parsed as the declared format |
-| [`DOCUMENT_TOO_LARGE`](/problems/connector/DOCUMENT_TOO_LARGE) | `/connector/DOCUMENT_TOO_LARGE` | 413 | no | The document exceeds the size the connector accepts |
 | [`SIGNATURE_NOT_FOUND`](/problems/connector/SIGNATURE_NOT_FOUND) | `/connector/SIGNATURE_NOT_FOUND` | 422 | no | The document has no signature the operation can act on |
+| [`SIGNATURE_PLACEMENT_REJECTED`](/problems/connector/SIGNATURE_PLACEMENT_REJECTED) | `/connector/SIGNATURE_PLACEMENT_REJECTED` | 422 | no | The document cannot hold the visible signature at the requested place |
+| [`SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED`](/problems/connector/SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED) | `/connector/SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED` | 422 | no | The signature cannot hold its timestamp at the requested placement |
+| [`DOCUMENT_SIGNING_FORBIDDEN`](/problems/connector/DOCUMENT_SIGNING_FORBIDDEN) | `/connector/DOCUMENT_SIGNING_FORBIDDEN` | 422 | no | The document forbids the requested signature |
+| [`ATTRIBUTES_REJECTED`](/problems/connector/ATTRIBUTES_REJECTED) | `/connector/ATTRIBUTES_REJECTED` | 422 | no | A signing request attribute is undeclared or invalid, or the merged values are incomplete or contradictory |
 | [`PARAMETER_UNSUPPORTED`](/problems/connector/PARAMETER_UNSUPPORTED) | `/connector/PARAMETER_UNSUPPORTED` | 422 | no | A requested parameter, such as an algorithm, is not supported |
 | [`CONTEXT_MISMATCH`](/problems/connector/CONTEXT_MISMATCH) | `/connector/CONTEXT_MISMATCH` | 422 | no | The request contradicts the context it replays |
 | [`CSR_MALFORMED`](/problems/connector/authority/CSR_MALFORMED) | `/connector/authority/CSR_MALFORMED` | 422 | no | The CSR cannot be parsed |
@@ -147,6 +150,7 @@ These problem types belong to connector operations. A type specific to one inter
 | [`CHECKPOINT_LOST`](/problems/connector/discovery/CHECKPOINT_LOST) | `/connector/discovery/CHECKPOINT_LOST` | 410 | no | A stopped discovery run cannot be resumed from its checkpoint |
 | [`KEY_TYPE_NOT_IMPORTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_IMPORTABLE) | `/connector/cryptography/KEY_TYPE_NOT_IMPORTABLE` | 422 | no | The token cannot hold a key of that type or algorithm |
 | [`KEY_TYPE_NOT_EXPORTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_EXPORTABLE) | `/connector/cryptography/KEY_TYPE_NOT_EXPORTABLE` | 422 | no | The token does not release a key of that type or algorithm |
+| [`KEY_TYPE_NOT_LISTABLE`](/problems/connector/cryptography/KEY_TYPE_NOT_LISTABLE) | `/connector/cryptography/KEY_TYPE_NOT_LISTABLE` | 422 | no | The connector cannot list keys of that type on the token |
 | [`KEY_MATERIAL_MISMATCH`](/problems/connector/cryptography/KEY_MATERIAL_MISMATCH) | `/connector/cryptography/KEY_MATERIAL_MISMATCH` | 422 | no | The key is not the declared key type or algorithm |
 | [`KEY_DECRYPTION_FAILED`](/problems/connector/cryptography/KEY_DECRYPTION_FAILED) | `/connector/cryptography/KEY_DECRYPTION_FAILED` | 422 | no | The key material does not decrypt with the supplied passphrase |
 | [`EXPORTABLE_NOT_SUPPORTED`](/problems/connector/cryptography/EXPORTABLE_NOT_SUPPORTED) | `/connector/cryptography/EXPORTABLE_NOT_SUPPORTED` | 422 | no | The token cannot hold a key that stays exportable |

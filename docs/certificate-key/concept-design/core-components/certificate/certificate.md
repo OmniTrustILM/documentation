@@ -20,10 +20,33 @@ In addition to the above details, the following are mapped to the `Certificate` 
 - `Entity`
 - `Group` it belongs to
 
+## Certificate type
 
-## Hybrid Certificate
+The certificate type determines the request format, the details shown in the inventory, and which operations the platform supports. An existing certificate keeps its type when it is renewed or rekeyed.
 
-In addition to classic X.509 certificates with public key, the platform also supports hybrid certificates with alternative extensions. Hybrid certificates are important for migration to post-quantum technology. They contain two public keys - the one with classical public key like RSA or ECDSA and an alternative public key with quantum-safe algorithm. When the hybrid CA signs certificate, the signed certificate will also have corresponding alternative signature extension that is created using corresponding alternative private key. The alternative extensions are specified in [ITU-T X509 (10/2019)](https://www.itu.int/rec/T-REC-X.509-201910-I/en).
+| Type | Typical uses | Request format | Guide |
+|------|--------------|----------------|-------|
+| X.509 | TLS, email, document signing | PKCS#10 (default) or CRMF | [X.509](./x509.md) |
+| CVC | ePassports and electronic identity cards | CV request | [CVC](./cvc.md) |
+
+Use the **Type** filter in the [Certificate Inventory](../../modules/certificate-inventory.md) to find certificates of a given type.
+
+### Requesting a certificate of a type
+
+Choose an [RA Profile](../ra-profile.md) when you request a certificate. In the web interface, **Certificate Type** shows the types the authority can issue through that profile. The platform selects the type for you when the profile offers only one. If the type you need is missing, choose a profile that offers it.
+
+For API requests, see the [Core Certificate API](/api/core-certificate) and [Core RA Profile API](/api/core-ra-profile).
+
+- Use **List supported Certificate types** to check what the profile can issue before submitting a request.
+- On issue, set `certificateType` to choose a type. Omitting it requests X.509 and fails if the profile cannot issue X.509. Renew and rekey use the existing certificate's type.
+- Set `format` when you supply a request in a format other than the default for its type. For example, an X.509 CRMF request uses `"format": "crmf"`. The platform rejects an unsupported type or format before forwarding the request to the authority.
+- The certificate detail response identifies its type in `certificateType`. It includes details for that type and lists the operations it supports in `supportedOperations`. The certificate's state and your permissions still determine whether you can perform an operation.
+
+When you [import a certificate from a file](../../../quick-start/certificate-management/import-certificates-and-keys.mdx), the platform reads the content to determine its type and rejects an invalid or unsupported certificate.
+
+### Authority connectors
+
+An [Authority Provider v3](../../../connectors/provider-interfaces/authority-provider-v3.md) connector can [report certificate types](../../../connectors/provider-interfaces/authority-provider-v3.md#certificate-types) for the authority or for a specific RA Profile. The platform treats legacy and v2 authority connectors, and v3 connectors that omit the optional lookup, as X.509 only.
 
 ## Certificate state
 
@@ -35,7 +58,7 @@ Certificate can be in the following states:
 |------------------------|----------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Requested`            | The `Certificate` is created (requested) and ready to be issued or registered.                                       | Initial state when a user requests a certificate, or when a pre-registration placeholder is created.                                                                                                                                                                              |
 | `Pending Registration` | The `Certificate` pre-registration has been accepted but is not yet confirmed, and is waiting to be finalized.       | While a pre-registration is carried out — an authority that supports certificate registration accepted it asynchronously, or the platform is setting up the placeholder (see [Registration lifecycle](#registration-lifecycle)).                                                   |
-| `Registered`           | A pre-registration placeholder exists and is awaiting a CSR-driven issuance.                                         | When a pre-registration completes successfully. Also restored here when the approval of a placeholder's issuance is rejected.                                                                                                                                                     |
+| `Registered`           | A pre-registration placeholder exists and is awaiting a request-driven issuance.                                         | When a pre-registration completes successfully. Also restored here when the approval of a placeholder's issuance is rejected.                                                                                                                                                     |
 | `Pending Approval`     | The `Certificate` action is waiting to be approved.                                                                  | When a certificate action — issue, revoke, or the issuance of a registered placeholder — needs to be approved.                                                                                                                                                                    |
 | `Pending Issue`        | The `Certificate` issuance has been accepted but cannot be completed synchronously and is waiting to be finalized.   | When the certification authority accepts an issue or renew request but cannot complete it synchronously (see [Asynchronous operations](#asynchronous-operations)).                                                                                                                |
 | `Pending Revoke`       | The `Certificate` revocation has been accepted but cannot be completed synchronously and is waiting to be confirmed. | When the certification authority accepts a revoke request but cannot complete it synchronously.                                                                                                                                                                                   |
@@ -91,7 +114,7 @@ Revoked --> [*]
 
 ### Registration lifecycle
 
-Some authorities support **certificate registration** (pre-registration): a certificate placeholder is created before any CSR exists, so an end entity's identity can be registered with the certification authority ahead of issuance. Completing the certificate — attaching a CSR and issuing it — happens later through the normal issue path.
+Pre-registration creates an X.509 placeholder from an identity before you submit a certificate request. Complete the registration later by submitting an X.509 certificate request through the normal issue path. Choose an RA Profile that can issue X.509.
 
 A pre-registration always moves the placeholder through `Requested → Pending Registration → Registered`:
 
@@ -117,10 +140,10 @@ For a connector-backed registration, the platform replays the registration's tra
 A registration can be protected with an **authorization secret** (a challenge), so that only a caller who presents the same secret can complete the issuance of the registered placeholder.
 
 - The operator supplies the secret — and, optionally, an expiry window — when registering. It is opt-in; the platform never generates one.
-- The secret is stored **encrypted**; the same secret must be presented with the issue request to complete a `Registered` certificate. Verification is constant-time, and repeated failures lock the registration. The number of failed attempts allowed is a [platform setting](../../settings/platform.md#registration) (five by default).
+- The secret is stored **encrypted**; the same secret must be presented with the issue request to complete a `Registered` certificate. Verification is constant-time, and repeated failures lock the registration. The number of failed attempts allowed is a [platform setting](../../../settings/platform.md#registration) (five by default).
 - The challenge is a control between the operator and the platform — the authority connector is not involved and never sees the secret.
 - While a registration is `Active`, renewing or rekeying the certificate through the platform's renew and rekey operations requires the same secret. See [Renew and rekey with a challenge](#renew-and-rekey-with-a-challenge).
-- A [pre-registered successor](../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) of the certificate has a challenge of its own.
+- A [pre-registered successor](../../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) of the certificate has a challenge of its own.
 
 #### Renew and rekey with a challenge
 
@@ -133,9 +156,9 @@ A certificate that has a registration in the `Active` state can be renewed or re
 | No challenge is presented                                      | The request is refused and **no attempt is counted**                                                                |
 | The registration is `Locked` or `Expired`                      | The request is refused                                                                                              |
 
-A `Locked` registration cannot be reset. If the certificate is still `Registered`, it can no longer be completed; if it is issued, it can no longer be renewed or rekeyed this way. Issue a new certificate or [register a successor](../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) instead. The issuance window applies to the first issuance only: once the registered certificate is issued, there is no deadline for renewing or rekeying it.
+A `Locked` registration cannot be reset. If the certificate is still `Registered`, it can no longer be completed; if it is issued, it can no longer be renewed or rekeyed this way. Issue a new certificate or [register a successor](../../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) instead. The issuance window applies to the first issuance only: once the registered certificate is issued, there is no deadline for renewing or rekeying it.
 
-Renewing a certificate in a location cannot carry the challenge, and neither can a CMP key update through a profile whose challenge source is `Protocol Default`. On a certificate with an `Active` registration, both are refused without counting an attempt. A CMP profile whose challenge source is `Certificate Registration` authenticates key updates with the challenge; see [CMP Profile](../../protocols/cmp/cmp-profile.md#challenge-source). A SCEP renewal is signed with the key of the certificate it renews and needs no challenge; see [SCEP Profile](../../protocols/scep/scep-profile.md#challenge-source).
+Renewing a certificate in a location cannot carry the challenge, and neither can a CMP key update through a profile whose challenge source is `Protocol Default`. On a certificate with an `Active` registration, both are refused without counting an attempt. A CMP profile whose challenge source is `Certificate Registration` authenticates key updates with the challenge; see [CMP Profile](../../../protocols/cmp/cmp-profile.md#challenge-source). A SCEP renewal is signed with the key of the certificate it renews and needs no challenge; see [SCEP Profile](../../../protocols/scep/scep-profile.md#challenge-source). An EST reenrollment carries the challenge as its Basic password only under the Certificate Registration policy; see [EST Profile](../../../protocols/est/est-profile.md#reenrollment).
 
 #### Registration and issuance flow
 
@@ -156,7 +179,7 @@ opt authorization secret supplied
 end
 Core -> Core : Create placeholder\n(Requested → Pending Registration)
 alt Connector supports registration
-  Core -> Conn : POST /register (identity, no CSR)
+  Core -> Conn : POST /register (identity, no request)
   Conn -> CA : Register identity
   alt Synchronous (200)
     CA --> Conn : Registered
@@ -187,11 +210,11 @@ participant "Connector" as Conn
 participant "CA" as CA
 
 == Issuance completion ==
-Operator -> Core : Issue (CSR + authorization secret)
+Operator -> Core : Issue (request + authorization secret)
 opt registration has a challenge
   Core -> Core : Verify challenge (constant-time;\nlock on repeated failure)
 end
-Core -> Conn : POST /issue\n(CSR, replayed registration meta)
+Core -> Conn : POST /issue\n(request, replayed registration meta)
 Conn -> CA : Issue against\nthe registered identity
 alt Synchronous (200)
   CA --> Conn : Certificate
@@ -247,22 +270,24 @@ Archived certificate can be unarchived to again allow all operations for the cer
 
 ## Certificate validation status
 
-Certificate validation status represents the result of the certificate validation process in time. It is periodically checked by system scheduled job to keep up-to-date certificate validation status. The validation status is calculated based on the validation result of the certificate and its chain.
+The platform stores the latest validation result for each certificate in the chain. Scheduled validation refreshes the result, and you can also run validation on demand.
 
-The following validation statuses are supported:
+See [X.509 validation](./x509.md#validation) or [CVC chain validation](./cvc.md#chain-validation) for the checks that apply to each type.
 
 | Status       | Description                                                                          |
 |--------------|--------------------------------------------------------------------------------------|
-| `NotChecked` | The `Certificate` validation was not run yet.                                        |
-| `Failed`     | The `Certificate` validation process failed.                                         |
+| `NotChecked` | Validation has not run yet. [CVC validation](./cvc.md#chain-validation) can also return this status when a missing certificate prevents the platform from checking the chain. |
+| `Failed`     | The platform could not complete validation. For example, a revocation check failed and no other source gave a conclusive answer. See [effects on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing). |
 | `Inactive`   | The `Certificate` is not yet active (before its validation period starts).           |
-| `Valid`      | The `Certificate` is valid according to validation described [below](#validation).   |
-| `Invalid`    | The `Certificate` is invalid according to validation described [below](#validation). |
+| `Valid`      | The certificate passed the validation checks for its type.   |
+| `Invalid`    | A validation check determined that the certificate is invalid. |
 | `Revoked`    | The `Certificate` is revoked.                                                        |
-| `Expiring`   | The `Certificate` is marked as expiring when its expiry is in less than 30 days.     |
+| `Expiring`   | The certificate is valid and within the configured expiry warning period. |
 | `Expired`    | The `Certificate` is expired.                                                        |
 
-The `Certificate` status transition diagram is as follows:
+A validation status of `Failed` leaves an issued certificate in the `Issued` state. A certificate in the `Revoked` state stays in that state, even when a later validation cannot confirm the revocation and changes its validation status to `Failed`.
+
+The diagram shows how the validation status can change on subsequent checks.
 
 ```plantuml
 @startuml
@@ -286,18 +311,22 @@ Failed --> Expired
 Failed --> Revoked
 Inactive --> Valid
 Inactive --> Revoked
+Inactive --> Failed
 Valid --> Invalid
 Valid --> Revoked
 Valid --> Expiring
+Valid --> Failed
 Invalid --> Valid
 Invalid --> Revoked
 Invalid --> Expired
+Invalid --> Failed
 Revoked --> Invalid
 Revoked --> Expired
+Revoked --> Failed
 Expiring --> Invalid
 Expiring --> Revoked
 Expiring --> Expired
-Failed --> [*]
+Expiring --> Failed
 Expired --> [*]
 Invalid --> [*]
 Revoked --> [*]
@@ -305,142 +334,16 @@ Revoked --> [*]
 @enduml
 ```
 
-## Validation
+### X.509 topics
 
-Certificate validation is a complex process that ensures the security and trustworthiness of digital certificates in various applications, including secure web browsing, email encryption, and digital signatures.
-It plays a crucial role in establishing secure and authenticated communication over the internet.
-
-In the platform, certificate validation is periodically checked by system scheduled job to keep up-to-date certificate status.
-To achieve that, crucial part of validation algorithm is to update and construct certificate chain (path). Currently, only `X.509` certificates are supported.
-Therefore, following description of certificate validation is valid for `X.509` certificate type.
-
-### Certificate chain
-
-Certificate chain is constructed by following algorithm:
-1. Add certificates to chain by recursively following the issuer certificate reference stored in DB.
-2. If last certificate is self-signed certificate (presumed root CA), return certificate chain with indication that chain is complete.
-3. Search for issuer certificate in inventory by issuer subject DN. If more candidates are present, take first where verification of certificate signature with its public key is successful.
-4. If no candidate in inventory found, check if Authority Information Access (AIA) extension is available and try to download certificate from URL from AIA extension
-5. Construct certificate chain further by repeating step 3 and 4 until no more certificates are available from both sources
-6. Return available certificate chain with indication that chain is complete when last certificate is self-signed
-
-```plantuml
-@startuml
-
-start
-
-:construct chain from DB;
-while (last cert is not self-signed?)
- :search issuer in inventory;
- if (found?) then (no)
-  :download from AIA extension;
-  if (downloaded?) then (no)
-   :isComplete = false;
-   break
-  endif
- endif
-endwhile (isComplete = true)
-
-:return chain with isComplete flag;
-
-stop
-
-@enduml
-```
-
-### Validation algorithm
-
-Construct the certificate chain and validate certificates from root CA to subject certificate as following based on [RFC5280](https://datatracker.ietf.org/doc/html/rfc5280#section-6):
-
-1. **Check the completeness of chain**
-2. **Verify signature of certificate** using issuer public key - [Section 6.1.3 (a)(1)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3). If certificate has alternative signature, it is validated as well - according to tge [ITU-T X509 (10/2019) Clause 7.2.2](https://www.itu.int/rec/T-REC-X.509-201910-I/en). 
-3. **Check certificate validity** by comparing `notBefore` and `notAfter` dates with current date - [Section 6.1.3 (a)(2)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
-4. **Consult Revocation Authorities** - [Section 6.1.3 (a)(3)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
-   - if OCSP is available, then do the OCSP check
-   - if CRL information is available, then do the CRL check
-   - if no revocation information source is available, show warning that the revocation was not checked, was not available, or related reason.
-5. **Check if certificate issuer DN equals to issuer subject DN** - [Section 6.1.3 (a)(4)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.3)
-6. **Check basic constraints**
-   - if certificate is version 3 and not end certificate, check if basic constraint extension is present and CA flag is set to true - [Section 6.1.4 (k)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.4)
-   - if certificate is CA, check path length greater than zero and less than its issuer - [Section 6.1.4 (l)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.4)
-7. **Check key usage** of CA certificate [Section 6.1.4 (n)](https://datatracker.ietf.org/doc/html/rfc5280#section-6.1.4)
-
-### Validation check types
-
-Certificate validation algorithm consists of different validation check types. `Certificate` is validated by different criteria to provide partial validation result.
-
-The following validation checks are performed for `Certificate`:
-
-| # | Validation check       | Description                                                                                                               | Result                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|---|------------------------|---------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1 | Certificate chain      | Check the completeness of chain (certificate validation path) and validity of issuer certificate                          | <span class="badge badge--success">VALID</span> if chain is complete.<br/><span class="badge badge--danger">INVALID</span> if certificate in validation path is missing or issuer certificate is invalid or revoked.                                                                                                                                                                                                                       |
-| 2 | Signature verification | Check the signature of `Certificate` using public key of the issuer certificate.                                          | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing.<br/><span class="badge badge--success">VALID</span> if signature verified and if applicable, alternative signature is verified.<br/><span class="badge badge--danger">FAILED</span> if signature verification fails or, if applicable, alternative signature validation fails.                                                                               |
-| 3 | Certificate validity   | Check certificate validity based on `notBefore` and `notAfter` dates of the certificate.                                  | <span class="badge badge--secondary">INACTIVE</span> in case `notBefore` >= current date.<br/><span class="badge badge--danger">EXPIRED</span> in case `notAfter` \<= current date.<br/><span class="badge badge--warning">EXPIRING</span> in case the `notAfter` is less than 30 days from current date.<br/><span class="badge badge--success">VALID</span> if `notBefore` < current date.                                               |
-| 4 | OCSP check             | Check status using OCSP URL available in the certificate extension `AuthorityInformationAccess`.                          | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing or certificate does not contain AIA extension or OCSP URL is not present.<br/><span class="badge badge--danger">FAILED</span> if not possible to retrieve OCSP URL or valid content from URL.<br /><span class="badge badge--success">VALID</span> if OCSP returns `good`.<br/><span class="badge badge--danger">REVOKED</span> if the OCSP return `revoked`. |
-| 5 | CRL check              | Check status using CRL URL available in the certificate attribute `CRLDistributionPoints` or from CRL stored in database. | <span class="badge badge--secondary">NOT CHECKED</span> if issuer is missing or certificate does not contain its extension.<br/><span class="badge badge--success">VALID</span> in case CRL is available, valid, and the certificate is not on the list.<br/><span class="badge badge--danger">REVOKED</span> in case CRL is available, valid, and the certificate is on the list.                                                         |
-| 6 | Basic Constraints      | Check the basic constraints if extension is present.                                                                      | <span class="badge badge--danger">INVALID</span> if certificate is version 3, not end certificate and does not have CA flag set or path length is greater than its issuer.<br/><span class="badge badge--danger">FAILED</span> if cannot check if certificate is CA (not version 3)<br/><span class="badge badge--success">VALID</span> otherwise.                                                                                         |
-| 7 | Certificate Key Usage  | Check if certificate key can be used to verify signatures. Applicable for CA certificates.                                | <span class="badge badge--secondary">NOT CHECKED</span> if certificate is not CA.<br/><span class="badge badge--success">VALID</span> if certificate has `keyCertSign` bit set in key usage extension.<br/><span class="badge badge--danger">INVALID</span> otherwise.                                                                                                                                                                     |
-
-The above is true for a single `Certificate`, but all certificates in the certificate chain are validated the same way.
-
-### Validation result evaluation
-
-After certificate is checked with individual validation check types, check results are then used as input for calculating result certificate validation status.
-Certificate validation checks results and result validation status are then stored and saved.
-
-Calculation of result status is as follows:
-
-```plantuml
-@startuml
-
-start
-
-if (chain check VALID?) then (yes)
-  if (signature check VALID?) then (yes)
-    if (validity check INACTIVE or EXPIRED?) then (yes)
-      if (OCSP or CRL check REVOKED?) then (yes)
-        if (validity check EXPIRING?) then (yes)
-          :**Expiring**;
-        else (no)
-          :**Valid**;
-        endif
-      else (no)
-        :**Revoked**;
-      endif
-    else (no)
-      :**Inactive** or **Expired**;
-    endif
-  else (no)
-    :**Invalid**;
-  endif
-else (no)
- :**Invalid**;
-endif
-
-stop
-
-@enduml
-```
-
-### Certificate revocation lists handling
-
-When validating certificate and checking for revocation by existence of certificate in authority CRL, whole CRL needs to be downloaded and processed.
-To prevent downloading CRL each time when doing revocation validation check (even multiple times when certificates are issued by same authority), CRL and its entries are stored in database.
-
-When certificate is checked for revocation:
-- check if `cRLDistributionPoints` extension is set, if not we do not check CRL revocation and check result is <span class="badge badge--secondary">NOT CHECKED</span>
-- check if exists CRL in database by certificate issuer DN and issuer serial number, if does not exist or current UTC time is past its `Next Update` timestamp, download it from CRL URL, process it and store its all entries in DB.
-- update CRL information - CRL number, next update timestamp and last revocation date from last processed entry
-- check if certificate has `freshestCRL` extension present and using delta CRL ([more info in RFC](https://datatracker.ietf.org/doc/html/rfc5280#section-5.2.4)). If yes, process as follows:
-   - check in CRL if last processed delta is still valid by its `Next update` timestamp
-   - if not valid or not set, download delta CRL and check its validity (compare CRL issuer with issuer stored in CRL entity). If they are not same, revocation check is <span class="badge badge--danger">FAILED</span>.
-   - if DeltaCRLIndicator base CRL number is not equal to one from CRL entity, redownload full CRL (new one was probably published), if received again old one, revocation check is <span class="badge badge--danger">FAILED</span>.
-   - if delta CRL number is greater than one in DB entity, process its entries which revocation date is >= revocation date of last processed entry. Update entries in following manner:
-      - when entry by serial number is not present, add new one
-      - when entry by serial number is present, probably reason changed so update its revocation reason and date
-      - when entry by serial number is present and revocation reason is `REMOVE_FROM_CRL`, remove this entry
-   - update delta CRL information - CRL number, next update timestamp and last revocation date from last processed entry
-- CRL is updated with newest entries and certificate can be searched in its entries by serial number
+- <span id="hybrid-certificate"></span>[Hybrid certificates](./x509.md#hybrid-certificate)
+- <span id="validation"></span>[Validation overview](./x509.md#validation)
+- <span id="certificate-chain"></span>[Certificate chain](./x509.md#certificate-chain)
+- <span id="validation-algorithm"></span>[Validation algorithm](./x509.md#validation-algorithm)
+- <span id="validation-check-types"></span>[Validation check types](./x509.md#validation-check-types)
+- <span id="validation-result-evaluation"></span>[Validation result evaluation](./x509.md#validation-result-evaluation)
+- <span id="effects-of-failed-validation-on-enrollment-and-signing"></span>[Effects of failed validation on enrollment and signing](./x509.md#effects-of-failed-validation-on-enrollment-and-signing)
+- <span id="certificate-revocation-lists-handling"></span>[Certificate revocation lists](./x509.md#certificate-revocation-lists-handling)
 
 ## Attributes
 
@@ -457,7 +360,7 @@ Certificates can be linked to each other through **successor** and **predecessor
 
 This relationship is established in one of the following ways:
 - **Automatically** — when a successor certificate is created as a result of a **rekey** or **renewal** operation.
-- **By pre-registration** — when the successor of a certificate is [registered](../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) before it is issued.
+- **By pre-registration** — when the successor of a certificate is [registered](../../../quick-start/certificate-management/register-certificate.mdx#register-a-successor) before it is issued.
 - **Manually** — by explicitly associating existing certificates.
 
 When setting up a **manual relationship**, the following conditions must be met:

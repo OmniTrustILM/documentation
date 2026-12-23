@@ -78,37 +78,15 @@ The `version` is the letter `v` followed by the version number, such as `"v2"` o
 
 ### Interface codes
 
-The `code` field must be one of the following values defined by the `ConnectorInterface` enum:
-
-| Code            | Label           | Description                                              |
-|-----------------|-----------------|----------------------------------------------------------|
-| `info`          | Info            | Connector identity and interface listing                 |
-| `health`        | Health          | Health status with Kubernetes liveness/readiness probes  |
-| `metrics`       | Metrics         | Prometheus/OpenMetrics metrics endpoint                  |
-| `authority`     | Authority       | Certification authority operations                       |
-| `discovery`     | Discovery       | Discovery of certificates and keys                       |
-| `entity`        | Entity          | End-entity and location management                       |
-| `compliance`    | Compliance      | Compliance rules                                         |
-| `cryptography`  | Cryptography    | Cryptographic key management and operations              |
-| `notification`  | Notification    | Notification delivery                                    |
-| `secret`        | Secret          | Secret/credential management                             |
+The `code` field is a value of the `ConnectorInterface` enum, such as `cryptography` or `signatureFormatting`. The [Core Connector API](/api/core-connector#tag/connector-management-v2) lists every code with its description.
 
 ### Feature flags
 
-Feature flags are optional capability indicators that signal connector behaviour beyond what the API reference defines. The `features` field contains values from the `FeatureFlag` enum:
+Feature flags are optional capability indicators that signal connector behavior beyond what the API reference defines. The `features` field holds values of the `FeatureFlag` enum. The [Core Connector API](/api/core-connector#tag/connector-management-v2) lists every flag with its description and the interfaces it applies to.
 
-| Code               | Applicable interfaces | Description                                                                  |
-|--------------------|-----------------------|------------------------------------------------------------------------------|
-| `stateless`        | any                   | The connector does not require a persistence layer (e.g., no database)       |
-| `openMetrics`      | `metrics`             | Metrics are exposed in OpenMetrics format (in addition to Prometheus text)   |
-| `asynchronous`     | `cryptography`        | Accepts asynchronous execution, with status and cancel endpoints             |
-| `keyImport`        | `cryptography`        | Imports protected key material into a token                                  |
-| `keyExport`        | `cryptography`        | Exports keys created or imported as exportable, as protected key material    |
-| `secretVersioning` | `secret`              | Supports versioning of secrets, keeping a history of previous values         |
-| `secretRotation`   | `secret`              | Supports triggering rotation of secrets                                      |
-| `discoveryStopResume` | `discovery`        | Supports stopping a running discovery with a resumable checkpoint and resuming it later — see [Discovery Provider v2](../provider-interfaces/discovery-provider-v2.md#stop-resume-and-cancel) |
+A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag changes what `Core` does only when the connector lists it on that interface. Most enforced flags enable a capability, and `Core` never invokes the capability otherwise; `unlistableToken` withdraws key listing instead, as [Cryptography Provider v2](../provider-interfaces/cryptography-provider-v2.md#key-listing) describes.
 
-A flag is either informational or enforced. `Core` handles an informational flag's behavior whether or not the connector lists it; `stateless` and `openMetrics` are informational. An enforced flag is opt-in: the capability counts as supported only when the connector lists the flag on that interface, and `Core` never invokes it otherwise. The other flags in this table are enforced.
+The `discoveryIncremental` flag is enforced on the `discovery` interface. It enables [incremental discovery](../provider-interfaces/discovery-provider-v2.md#incremental-discovery).
 
 ### Processes
 
