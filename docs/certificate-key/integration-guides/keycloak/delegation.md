@@ -6,7 +6,7 @@ sidebar_position: 10
 
 An integrated client can call the platform on behalf of a user with a delegated access token. Keycloak issues and exchanges the tokens; Core validates the result and applies the user's existing permissions. See [Identification](../../concept-design/architecture/access-control/identification.md#delegation-tokens) for the platform's rules.
 
-These steps use **Keycloak 26.8.1**. Check the version and enabled features on your Keycloak server before configuring clients.
+These steps use **Keycloak 26.8.4**. Check the version and enabled features on your Keycloak server before configuring clients.
 
 ## Enable the Keycloak features
 
@@ -20,7 +20,7 @@ bin/kc.sh start --features=token-exchange-delegation,parameterized-scopes
 
 Check whether your bundled Keycloak image already includes both features. If it does, continue to [client configuration](#configure-client-delegation). If you need a custom image, build it with the features enabled before deploying it. The Helm chart starts Keycloak with `--optimized`, which uses the features selected at image build time.
 
-For a custom Keycloak 26.8.1 image, use these build options:
+For a custom Keycloak 26.8.4 image, use these build options:
 
 ```bash
 /opt/keycloak/bin/kc.sh build \
@@ -39,7 +39,7 @@ keycloakInternal:
     registry: registry.example.com
     repository: security
     name: keycloak-delegation
-    tag: "26.8.1"
+    tag: "26.8.4"
     args: [start, --optimized, --import-realm]
 ```
 
@@ -47,14 +47,14 @@ The example image name is a placeholder for your built image. Adding build-time 
 
 ### Kubernetes Operator
 
-For managed Keycloak, use the [managed overrides](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#managed-keycloak-keycloak-operator) if your deployment needs these features enabled. For example, this configuration selects a stock Keycloak 26.8.1 image and sets its features:
+For managed Keycloak, use the [managed overrides](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#managed-keycloak-keycloak-operator) if your deployment needs these features enabled. For example, this configuration selects a stock Keycloak 26.8.4 image and sets its features:
 
 ```yaml
 spec:
   keycloak:
     mode: managed
     managed:
-      version: "26.8.1"
+      version: "26.8.4"
       overrides:
         spec:
           features:
@@ -67,7 +67,7 @@ This override replaces the upstream Keycloak Operator's [enabled feature list](h
 
 ## Configure client delegation
 
-Use the [Keycloak 26.8.1 delegation guide](https://github.com/keycloak/keycloak/blob/26.8.1/docs/guides/securing-apps/token-exchange.adoc#client-delegation) for the complete issuer setup. In the platform's realm:
+Use the [Keycloak 26.8.4 delegation guide](https://github.com/keycloak/keycloak/blob/26.8.4/docs/guides/securing-apps/token-exchange.adoc#client-delegation) for the complete issuer setup. In the platform's realm:
 
 1. Create a confidential actor client, such as `automation-client`, with a service account and **Standard Token Exchange** enabled.
 2. Enable realm **Admin Permissions** (FGAP V2). Grant the actor a Users `delegate` permission for the intended users, or a Groups `delegate-members` permission for the intended groups. Restrict the permission's policy to the actor client.
@@ -84,10 +84,10 @@ actor_token=<actor service-account access token>
 actor_token_type=urn:ietf:params:oauth:token-type:access_token
 ```
 
-Keep credentials and token values out of logs. The returned access token carries the user's top-level claims and an outer `act` containing the actor's `client_id` and service-account `sub`. This actor-token exchange selects delegation; an ordinary audience exchange alone does not establish this attribution. See the [exchange parameters](https://www.keycloak.org/securing-apps/token-exchange#_performing-the-delegated-exchange).
+Keep credentials and token values out of logs. The returned access token carries the user's top-level claims and an outer `act` containing the actor's `client_id` and service-account `sub`. The token expires no later than the user's access token. This actor-token exchange selects delegation; an ordinary audience exchange alone does not establish this attribution. See the [exchange parameters](https://www.keycloak.org/securing-apps/token-exchange#_performing-the-delegated-exchange).
 
 :::note[Version-specific permissions]
-Keycloak 26.8 uses FGAP V2 delegation permissions and the `delegation:client` / `delegation:user` scopes. Older examples using the `impersonation` role or `delegation:<username>` require migration; see the [26.8.1 upgrade guide](https://www.keycloak.org/docs/26.8.1/upgrading/).
+Keycloak 26.8 uses FGAP V2 delegation permissions and the `delegation:client` / `delegation:user` scopes. Older examples using the `impersonation` role or `delegation:<username>` require migration; see the [26.8.4 upgrade guide](https://www.keycloak.org/docs/26.8.4/upgrading/).
 :::
 
 ## Allow the actor in the platform
