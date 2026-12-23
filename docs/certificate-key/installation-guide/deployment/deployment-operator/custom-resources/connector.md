@@ -312,7 +312,7 @@ The policy matches the operator by its namespace and by the `app.kubernetes.io/n
 
 ## The shipped samples
 
-Five ready-to-edit `Connector` samples ship with the operator:
+Six ready-to-edit `Connector` samples ship with the operator:
 
 | Sample | Shows |
 |---|---|
@@ -321,6 +321,7 @@ Five ready-to-edit `Connector` samples ship with the operator:
 | [`connector_with_registration.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/connector_with_registration.yaml) | Self-registration with the platform. |
 | [`connector_otpki.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/connector_otpki.yaml) | **OT PKI** connector — private-registry image, pull secret, and its secret-backed login password key. |
 | [`connector_timestamp_formatting.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/connector_timestamp_formatting.yaml) | **Timestamp formatting** connector — private-registry image and pull secret. |
+| [`connector_network_discovery.yaml`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/connector_network_discovery.yaml) | **Network discovery** provider on several replicas — old-pods-first rollout, a 30 s grace period, a PodDisruptionBudget, a writable `/tmp`, and the database URL and credentials from a Secret. |
 
 The full index, including every `Platform` and `Proxy` sample, is in [`config/samples/README.md`](https://github.com/OmniTrustILM/operator/blob/main/config/samples/README.md).
 
@@ -404,5 +405,5 @@ Secrets and ConfigMaps the connector referenced are yours, not the operator's �
 - [The Platform CR](./platform.md) — the platform the connector registers with, and how its edge and API are exposed.
 - [Installation](../installation.md) — installing the operator and its upstream prerequisites; a first platform is stood up in [Run your first platform](./platform.md#run-your-first-platform).
 - [Troubleshooting](../troubleshooting.md) — reading a resource that is not converging.
-- [Connector samples](https://github.com/OmniTrustILM/operator/tree/main/config/samples) — the five variants above, ready to edit.
+- [Connector samples](https://github.com/OmniTrustILM/operator/tree/main/config/samples) — the variants above, ready to edit.
 - [Deployment using the Kubernetes Operator](../overview.md) — the rest of the operator's documentation.
