@@ -63,9 +63,9 @@ no second matrix.
 
 | Connector                      | Version                       | Docker Image                                                           |
 |--------------------------------|-------------------------------|------------------------------------------------------------------------|
-| Common Credential Provider     | `1.5.0`                       | `hub.omnitrustregistry.com/ilm/common-credential-provider`             |
-| EJBCA NG Connector             | `1.13.1`, `2.0.0`             | `hub.omnitrustregistry.com/ilm/ejbca-ng-connector`                     |
-| Network Discovery Provider     | `1.8.0`                       | `hub.omnitrustregistry.com/ilm/ip-discovery-provider`                  |
+| [Common Credential Provider](connectors/available-connectors/common-credential-provider/overview.md) | `1.5.0`                       | `hub.omnitrustregistry.com/ilm/common-credential-provider`             |
+| [EJBCA Connector](connectors/available-connectors/ejbca-ng-connector/overview.md) | `2.0.0`                       | `hub.omnitrustregistry.com/ilm/ejbca-ng-connector`                     |
+| [Network Discovery Provider](connectors/available-connectors/network-discovery-provider/overview.md) | `1.8.0`                       | `hub.omnitrustregistry.com/ilm/ip-discovery-provider`                  |
 | Cryptosense Discovery Provider | `1.4.1`                       | `hub.omnitrustregistry.com/ilm-private/cryptosense-discovery-provider` |
 | PyADCS Connector               | `1.2.1`                       | `hub.omnitrustregistry.com/ilm/pyadcs-connector`                       |
 | HashiCorp Vault Connector      | `1.2.1`                       | `hub.omnitrustregistry.com/ilm/hashicorp-vault-connector`              |
@@ -77,17 +77,18 @@ no second matrix.
 | Email Notification Provider    | `1.3.0`                       | `hub.omnitrustregistry.com/ilm/email-notification-provider`            |
 | CT Logs Discovery Provider     | `1.0.3`                       | `hub.omnitrustregistry.com/ilm/ct-logs-discovery-provider`             |
 | Webhook Notification Provider  | `1.1.0`                       | `hub.omnitrustregistry.com/ilm/webhook-notification-provider`          |
-| OTPKI Connector                | `1.1.0`, `2.0.0`              | `hub.omnitrustregistry.com/ilm-private/otpki-connector`                |
+| [OTPKI Connector](connectors/available-connectors/otpki-connector/overview.md) | `2.0.0`                       | `hub.omnitrustregistry.com/ilm-private/otpki-connector`                |
 | MS ADCS NG Connector           | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/ms-adcs-ng-connector`           |
-| ACME Connector                 | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/acme-connector`                 |
-| DigiCert CertCentral Connector | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/digicert-connector`             |
+| [ACME Connector](connectors/available-connectors/acme-connector/overview.md) | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/acme-connector`                 |
+| [DigiCert CertCentral Connector](connectors/available-connectors/digicert-connector/overview.md) | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/digicert-connector`             |
 | Timestamp Formatting Connector | `1.2.0`                       | `hub.omnitrustregistry.com/ilm-private/timestamp-formatting-connector` |
 | PAdES Formatting Connector     | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/pades-formatting-connector`     |
-| MRTD SOD Formatting Connector  | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/mrtd-sod-formatting-connector`  |
+| [MRTD SOD Formatting Connector](connectors/available-connectors/mrtd-sod-formatting-connector/overview.md) | `1.0.0`                       | `hub.omnitrustregistry.com/ilm-private/mrtd-sod-formatting-connector`  |
 | PKCS#11 Cryptography Provider  | `1.1.0`                       | `hub.omnitrustregistry.com/ilm-private/pkcs11-cryptography-provider`   |
 | PKCS#11 Sidecar Base           | `1.1.0-rocky`, `1.1.0-alpine` | `hub.omnitrustregistry.com/ilm-private/pkcs11-sidecar-base`            |
 | PKCS#11 SoftHSM Sidecar        | `1.1.0`                       | `hub.omnitrustregistry.com/ilm-private/pkcs11-sidecar-softhsm`         |
 | PKCS#11 YubiHSM Sidecar        | `1.1.0`                       | `hub.omnitrustregistry.com/ilm-private/pkcs11-sidecar-yubihsm`         |
+| [DLM Connector](connectors/available-connectors/dlm-connector/overview.md) | `1.1.1`                       | `hub.omnitrustregistry.com/ilm-private/dlm-connector`                  |
 
 ## Other
 

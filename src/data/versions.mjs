@@ -28,4 +28,13 @@ export const devenvDocsRef = 'a0c329790f17e625d1544e5dd859dd9cbea88f07';
  * version in the connector catalogs. A connector that is not listed is not shown. Run
  * `yarn sync-connector-docs` after a change.
  */
-export const connectorVersions = {};
+export const connectorVersions = {
+    'acme-connector': '1.0.0',
+    'common-credential-provider': '1.5.0',
+    'digicert-connector': '1.0.0',
+    'dlm-connector': '1.1.1',
+    'ejbca-ng-connector': '2.0.0',
+    'mrtd-sod-formatting-connector': '1.0.0',
+    'network-discovery-provider': '1.8.0',
+    'otpki-connector': '2.0.0',
+};

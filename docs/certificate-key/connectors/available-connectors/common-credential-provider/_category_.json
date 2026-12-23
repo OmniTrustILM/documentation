@@ -1,0 +1,8 @@
+{
+  "label": "Common Credential Provider",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "overview"
+  }
+}

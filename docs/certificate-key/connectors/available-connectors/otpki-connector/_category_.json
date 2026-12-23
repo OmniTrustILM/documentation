@@ -1,0 +1,8 @@
+{
+  "label": "OTPKI Connector",
+  "position": 8,
+  "link": {
+    "type": "doc",
+    "id": "overview"
+  }
+}
