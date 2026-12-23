@@ -48,7 +48,7 @@ The connector refuses a placement that mixes two ways or lacks an attribute its 
 - The connector serves the `pades` family only. The other AdES families ship as images of their own.
 - A certification signature permits form filling, template instantiation and further signatures, and no attribute selects a stricter level. Only the first signature of a document can certify it.
 - The connector checks a timestamp token's message imprint and its signature under the certificate the token carries.
-- Post-quantum algorithms and Ed448 are refused.
+- A signing key with a post-quantum algorithm or Ed448 is refused.
 - Run one image version on every replica the platform reaches. [Deployment](/docs/certificate-key/installation-guide/deployment/pades-formatting-connector/deployment#one-image-version-across-a-pool) explains why.
 
 ## Further reading
