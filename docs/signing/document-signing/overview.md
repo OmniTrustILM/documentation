@@ -2,11 +2,11 @@
 sidebar_position: 1
 ---
 
-# Content signing overview
+# Document signing overview
 
-Content signing signs a document and returns it signed in the format of a signature family. A PDF signed in the PAdES family, for example, carries its signature inside the PDF. The platform signs with a key it manages, and a formatting connector builds the signature structure around the signature value.
+Document signing signs a document and returns it signed in the format of a signature family. A PDF signed in the PAdES family, for example, carries its signature inside the PDF. The platform signs with a key it manages, and a formatting connector builds the signature structure around the signature value.
 
-If you are new to signing in the platform, read [Concepts](/docs/signing/concepts) first, then return here to understand what content signing adds on top.
+If you are new to signing in the platform, read [Concepts](/docs/signing/concepts) first, then return here to understand what document signing adds on top.
 
 ---
 
@@ -21,7 +21,7 @@ A **signature level** says what a signature contains. Each level contains the on
 | `SIGNED` | The signature over the document |
 | `TIMESTAMPED` | The signature and a timestamp proving that the signature existed at that time |
 
-A content-signing [Signing Profile](../signing-profile.md) fixes one family and one level. Every signature it produces reaches that level. A signing request carries no level. A caller that needs another level uses another Signing Profile.
+A document-signing [Signing Profile](../signing-profile.md) fixes one family and one level. Every signature it produces reaches that level. A signing request carries no level. A caller that needs another level uses another Signing Profile.
 
 ## Document transfer modes
 
@@ -59,7 +59,7 @@ Core -[#1573B5,dashed]-> TSA : Issue timestamp\n(TIMESTAMPED only)
 
 **Core** receives the documents through the [ILM Native API](./native-signing-api.md), checks the request against the Signing Profile and runs the signing.
 
-**The formatting connector** implements the [Signature Formatting Provider v2](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#content-signing-v2). It builds the signature structure, embeds the signature value and, at the `TIMESTAMPED` level, embeds the timestamp. The [PAdES Formatting Connector](./pades-formatting-connector/overview.md), for example, serves the PAdES family.
+**The formatting connector** implements the [Signature Formatting Provider v2](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#document-code-and-custom-signing-v2). It builds the signature structure, embeds the signature value and, at the `TIMESTAMPED` level, embeds the timestamp. The [PAdES Formatting Connector](./pades-formatting-connector/overview.md), for example, serves the PAdES family.
 
 **The Cryptography Provider** holds the key of the Signing Profile's certificate. Core signs every document of a request in one call to the Cryptography Provider.
 
@@ -101,8 +101,9 @@ A request succeeds or fails as a whole. Core writes the signing records only aft
 
 ## Where to go next
 
-- [Configuration](./configuration.md) — set up a content-signing Signing Profile
+- [Configuration](./configuration.md) — set up a document-signing Signing Profile
 - [Signing request attributes](./signing-request-attributes.md) — let a request vary the signature within limits the operator sets
 - [ILM Native API](./native-signing-api.md) — sign documents from a server-side integration
 - [AdES standards and compliance](./standards-and-compliance.md) — the standards the AdES families implement
+- [Custom signing](../custom-signing/overview.md) — sign the data of one application domain
 - [Raw signing](../raw-signing/overview.md) — sign digests and build the signature format in your own tool, such as a code-signing tool

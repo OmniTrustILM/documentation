@@ -56,9 +56,9 @@ The certificate's key and the [Signing Operation Attributes](../signing-profile.
 
 ## A key serves raw signing only
 
-A raw-signing profile signs any digest a caller supplies. With a shared key, a caller could obtain a timestamp token or a signed document that a timestamping or content-signing profile never produced, and it would verify. So a key that signs raw digests serves no other workflow: saving a raw-signing profile is refused when its key signs, or has signed, for a content-signing or timestamping profile, and the other way round.
+A raw-signing profile signs any digest a caller supplies. With a shared key, a caller could obtain a timestamp token or a signed document that a timestamping or document-signing profile never produced, and it would verify. So a key that signs raw digests serves no other workflow: saving a raw-signing profile is refused when its key signs, or has signed, for a profile of any other workflow, and the other way round.
 
-The rule follows the key, through any certificate that carries it. Every retained version of a profile counts, so a key stays bound while any profile that used it exists. A profile cannot switch between raw signing and another workflow on the same key. Content signing and timestamping may share a key with each other.
+The rule follows the key, through any certificate that carries it. Every retained version of a profile counts, so a key stays bound while any profile that used it exists. A profile cannot switch between raw signing and another workflow on the same key.
 
 The platform checks the rule when a profile is saved, when the ILM Native API is activated on a raw-signing profile, and at every raw signing.
 
@@ -72,7 +72,7 @@ Deleting a Signing Profile deletes its versions, and the key's binding with them
 
 The [Cryptographic Operations API](/api/core-cryptographic-operations) can also sign with the key independently of the Signing Profile. It requires `sign` on the key and `detail` on the token and token profile. Those calls appear in the key’s event history. The Signing Profile’s rules and Signing Records apply to ILM Native API requests.
 
-Grant a raw-signing integrator `sign` on `keys` for the keys of the raw-signing profiles it uses, and for no other key. A role that grants `sign` on every key also lets its holder sign with the keys of timestamping and content-signing profiles. [ILM Native API](./native-signing-api.md#before-you-start) lists every permission a request needs.
+Grant a raw-signing integrator `sign` on `keys` for the keys of the raw-signing profiles it uses, and for no other key. A role that grants `sign` on every key also lets its holder sign with the keys of timestamping, document-, code- and custom-signing profiles. [ILM Native API](./native-signing-api.md#before-you-start) lists every permission a request needs.
 
 ---
 
@@ -91,13 +91,13 @@ A new Signing Profile starts disabled, with no protocol activated, whatever its 
 1. Enables the profile. This needs `enable` on `signingProfiles`.
 2. Activates the ILM Native API on it as a protocol. This needs `update` on `signingProfiles`. Activation is refused while the key is bound to another workflow.
 
-Moving the profile to the Timestamping workflow deactivates the ILM Native API. Moving it between raw signing and content signing keeps the protocol activated.
+Moving the profile to the Timestamping workflow deactivates the ILM Native API. Moving a raw-signing profile directly to document, code or custom signing keeps the protocol activated.
 
 ---
 
 ## Items per request
 
-The platform setting **Max Items per Request** caps the digests of one request, as it caps the documents of a content-signing request. An administrator sets it on the **Signing** tab of the [platform settings](/docs/certificate-key/settings/platform#signing-settings).
+The platform setting **Max Items per Request** caps the digests of one request, as it caps the documents of a document-signing request. An administrator sets it on the **Signing** tab of the [platform settings](/docs/certificate-key/settings/platform#signing-settings).
 
 ---
 

@@ -6,6 +6,7 @@ import remarkSimplePlantumlPlugin from './src/plugins/remarkSimplePlantumlPlugin
 import rehypeResponsiveTables from './src/plugins/rehypeResponsiveTables.mjs';
 import plantumlRenderPlugin from './src/plugins/plantumlRenderPlugin.mjs';
 import scalarApiPlugin from './src/plugins/scalarApiPlugin.mjs';
+import {createRedirects} from './src/lib/createRedirects.mjs';
 import {
   apiVersion,
   chartVersion,
@@ -142,28 +143,7 @@ const config = {
           { to: '/docs/certificate-key/integration-guides/keycloak/theme', from: '/docs/certificate-key/integration-guides/keycloak/czertainly-theme' },
           { to: '/docs/certificate-key/concept-design/modules/discovery', from: '/docs/certificate-key/concept-design/modules/certificate-discovery' },
         ],
-        createRedirects: function (existingPath) {
-          // do not redirect root
-          if (existingPath === '/') {
-            return undefined;
-          }
-          // SignServer (legacy) docs moved from /docs/signing/* to /docs/signserver/*.
-          // For each new /docs/signserver/* route, register its old /docs/signing/* path
-          // as a redirect source — EXCEPT 'introduction', whose old path is now the live
-          // native signing landing page (a redirect there would collide and be wrong).
-          if (existingPath.startsWith('/docs/signserver/')) {
-            const oldPath = existingPath.replace('/docs/signserver/', '/docs/signing/');
-            if (oldPath === '/docs/signing/introduction') {
-              return undefined;
-            }
-            return oldPath;
-          }
-          if (existingPath.endsWith('/')) {
-            // remove the trailing slash and redirect
-            return existingPath.slice(0, -1);
-          }
-          return undefined; // Return a falsy value: no redirect created
-        },
+        createRedirects,
       },
     ]
   ],

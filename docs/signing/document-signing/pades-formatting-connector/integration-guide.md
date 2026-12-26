@@ -8,9 +8,11 @@ This guide takes a deployed connector to signed PDF documents. It covers creatin
 
 ## Create the Signing Profile
 
-Create a content-signing Signing Profile with:
+Create a Signing Profile with:
 
-- this connector as its **Content Signing Formatting Connector**, and **Signature Level** `SIGNED` or `TIMESTAMPED`. The connector declares one family, `pades`, so the platform selects it and hides **Signature Family**;
+- the **Signing Workflow Type** Document Signing;
+- this connector as its **Signature Formatting Connector**. The connector declares one family, `pades`, so the platform selects it and hides **Signature Family**;
+- the **Signature Level** `SIGNED` or `TIMESTAMPED`;
 - a certificate whose key signs with one of the algorithms in the [overview](./overview.md#supported-functions);
 - at the `TIMESTAMPED` level, a timestamp source that accepts SHA-512 message imprints;
 - the ILM Native API activated, and the profile enabled.

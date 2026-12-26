@@ -10,11 +10,11 @@ If you are new to signing in the platform, read [Concepts](/docs/signing/concept
 
 ---
 
-## Raw signing and content signing
+## Raw signing and document signing
 
 Both workflows sign with a key the platform manages, through the [ILM Native API](./native-signing-api.md). They differ in who builds the signature:
 
-| | Raw signing | [Content signing](../content-signing/overview.md) |
+| | Raw signing | [Document signing](../document-signing/overview.md) |
 |---|---|---|
 | **The caller sends** | A digest for each item | A document, or its digest, for each item |
 | **The caller receives** | The signature value | The signed document, in the format of a signature family |
@@ -25,7 +25,7 @@ Both workflows sign with a key the platform manages, through the [ILM Native API
 | **Key algorithms** | RSA and ECDSA | The ones the signature family accepts |
 | **ILM Native API operation** | `POST …/raw/sign` (`signRaw`) | `POST …/documents/sign` (`signDocument`) |
 
-Use raw signing when a tool builds the signature format itself and needs only a signature value over the digest it computed. Code-signing tools such as Microsoft SignTool work this way, and so do CMS and JWS libraries. Use content signing when the platform should build the signature and embed it in a document format that a formatting connector serves.
+Use raw signing when a tool builds the signature format itself and needs only a signature value over the digest it computed. Code-signing tools such as Microsoft SignTool work this way, and so do CMS and JWS libraries. Use document signing when the platform should build the signature and embed it in a document format that a formatting connector serves.
 
 ---
 

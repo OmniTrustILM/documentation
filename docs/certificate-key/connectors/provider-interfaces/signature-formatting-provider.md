@@ -15,7 +15,7 @@ Each interface version has its own feature flag, which the connector lists on th
 | Version | Workflow | Feature flag | Operations |
 |---|---|---|---|
 | v1 | [Timestamping](../../../signing/timestamping/overview.md) | `timestamping` | `formatDtbs` and `formatSigningResponse`, under `/v1/signatureProvider/formatting` |
-| v2 | [Content signing](../../../signing/content-signing/overview.md) | `contentSigning` | The declaration, the attribute listing and `validateFormattingProfile` under `/v2/signatureProvider/formatting`, and the signing operations under `/v2/signatureProvider/contentSigning` |
+| v2 | [Document](../../../signing/document-signing/overview.md), code and [custom](../../../signing/custom-signing/overview.md) signing | `contentSigning` | The declaration, the attribute listing and `validateFormattingProfile` under `/v2/signatureProvider/formatting`, and the signing operations under `/v2/signatureProvider/contentSigning` |
 
 ## Timestamping (v1)
 
@@ -28,11 +28,16 @@ Each call is independent — the connector receives everything it needs as reque
 
 An implementation may expose configurable attributes that control optional content in the formatted output. Attributes are set when configuring the connector on the `Signing Profile` and validated through the connector's [Attributes interface](../common-interfaces/attributes-interface.md); an unrecognized attribute name is rejected.
 
-## Content signing (v2)
+## Document, code and custom signing (v2)
 
 ### Declaration
 
-The connector declares the signature families it serves, such as `pades`. Each family names its signature levels, starting at `SIGNED` with no gap, the [document transfer modes](../../../signing/content-signing/overview.md#document-transfer-modes) it accepts and the signature algorithms it supports. `Core` reads the declaration when the connector is connected or reconnected. A Signing Profile can select only a family and level the connector declares.
+The connector declares the signature families it serves, such as `pades`. Each family names its signature levels, starting at `SIGNED` with no gap, the [document transfer modes](../../../signing/document-signing/overview.md#document-transfer-modes) it accepts and the signature algorithms it supports.
+
+A family also names the workflow type it belongs to: document, code or custom signing. When the family names none, `Core` derives the type from the family code: the code of an AdES format, such as `pades`, belongs to document signing, and any other code to custom signing. A code-signing family therefore has to name its type explicitly.
+
+`Core` reads the declaration when the connector is connected or reconnected. A Signing Profile can select only a family of its own workflow type, at a level the connector declares.
+Connector should not move a family to another workflow type, because the signing profiles that use the old family stop signing.
 
 ### Attributes
 
@@ -41,15 +46,15 @@ For each operation and family, the connector lists two kinds of attributes:
 - **Signing profile attributes**, which only the operator sets, on the Signing Profile.
 - **Signing request attributes**, which the operator sets on the Signing Profile and a signing request may override. Only `computeDtbs` lists them.
 
-A signing request attribute may name its permission group in the optional `properties.group`. A Signing Profile allows a group as a whole by the group's name, or any signing request attribute on its own by the attribute's name. [Signing request attributes](../../../signing/content-signing/signing-request-attributes.md) describes how the platform checks and merges them.
+A signing request attribute may name its permission group in the optional `properties.group`. A Signing Profile allows a group as a whole by the group's name, or any signing request attribute on its own by the attribute's name. [Signing request attributes](../../../signing/document-signing/signing-request-attributes.md) describes how the platform checks and merges them.
 
 ### Profile validation
 
-When an operator saves a content-signing Signing Profile, `Core` calls `validateFormattingProfile` with the profile's attribute values and its allowed signing request attributes. The connector judges whether the values fit together and whether an allowed request can complete them. It answers an unusable profile with errors, which `Core` shows to the operator. It answers a usable one with the document transfer modes it allows. `Core` stores those modes with the profile version.
+When an operator saves a document-, code- or custom-signing Signing Profile, `Core` calls `validateFormattingProfile` with the profile's attribute values and its allowed signing request attributes. The connector judges whether the values fit together and whether an allowed request can complete them. It answers an unusable profile with errors, which `Core` shows to the operator. It answers a usable one with the document transfer modes it allows. `Core` stores those modes with the profile version.
 
 ### Signing operations
 
-```plantuml Content-signing operations
+```plantuml Document-, code- and custom-signing operations
 @startuml
 skinparam defaultFontName sans-serif
 participant Core
@@ -85,11 +90,11 @@ The connector keeps no state between the calls. Every replica must produce bit-i
 | Connector | Workflow | Output |
 |---|---|---|
 | [Timestamp Formatting Connector](../../../signing/timestamping/timestamp-formatting-connector.md) | Timestamping | RFC 3161 timestamp tokens |
-| [PAdES Formatting Connector](../../../signing/content-signing/pades-formatting-connector/overview.md) | Content signing | PAdES signatures in PDF documents |
+| [PAdES Formatting Connector](../../../signing/document-signing/pades-formatting-connector/overview.md) | Document signing | PAdES signatures in PDF documents |
 
 ## Specification
 
 A Signature Formatting Provider implements the [Common Interfaces](../common-interfaces/overview.md) in addition to the formatting operations above.
 
 - [Signature Formatting Provider API](/api/connector-signature-formatting-provider) — v1, for timestamping
-- [Signature Formatting Provider v2 API](/api/connector-signature-formatting-provider-v2) — v2, for content signing
+- [Signature Formatting Provider v2 API](/api/connector-signature-formatting-provider-v2) — v2, for document, code and custom signing

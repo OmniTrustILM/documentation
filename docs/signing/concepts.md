@@ -6,7 +6,7 @@ sidebar_position: 2
 
 Native signing is the platform's built-in digital signing capability — it has no dependency on an external signing product such as SignServer. It builds on the same infrastructure and configuration you already have in place.
 
-The platform supports standard signing workflows and, for EU deployments, **qualified electronic signatures and timestamps** under eIDAS, the **ETSI AdES baseline profiles** and the **ETSI EN 319 42x** family. For a full breakdown of which standards apply and how each maps to a platform mechanism, see the standards and compliance page for the relevant workflow: [timestamping](./timestamping/standards-and-compliance.md) or [AdES content signing](./content-signing/standards-and-compliance.md).
+The platform supports standard signing workflows and, for EU deployments, **qualified electronic signatures and timestamps** under eIDAS, the **ETSI AdES baseline profiles** and the **ETSI EN 319 42x** family. For a full breakdown of which standards apply and how each maps to a platform mechanism, see the standards and compliance page for the relevant workflow: [timestamping](./timestamping/standards-and-compliance.md) or [AdES document signing](./document-signing/standards-and-compliance.md).
 
 :::tip
 If you are already using the SignServer-based implementation, it continues to be supported throughout the transition. See [Digital Signing — SignServer](/docs/signserver/introduction).
@@ -64,7 +64,11 @@ A **workflow** defines the type of signing operation the platform performs.
 
 **Timestamping** — Issues RFC 3161 timestamp tokens. The input is a message imprint (hash) from the client; the output is a signed token that cryptographically binds that hash to a trusted point in time. See the [Timestamping overview](./timestamping/overview.md).
 
-**Content signing** — Signs documents in the format of a signature family, such as PAdES for PDF documents. The input is the document; the output is the document signed at the level the Signing Profile fixes. See the [Content signing overview](./content-signing/overview.md).
+**Document signing** — Signs documents in the format of a signature family, such as PAdES for PDF documents. The input is the document; the output is the document signed at the level the Signing Profile fixes. See the [Document signing overview](./document-signing/overview.md).
+
+**Code signing** — Signs software. The workflow becomes available once a connector declares a code-signing family.
+
+**Custom signing** — Signs the data of one application domain, such as the security object of a passport chip. See the [Custom signing overview](./custom-signing/overview.md).
 
 **Raw signing** — Signs digests the client computes. The input is a digest; the output is the bare signature value, which the client puts into its own signature format. See the [Raw signing overview](./raw-signing/overview.md).
 
@@ -91,5 +95,7 @@ The platform currently supports the following workflow and scheme combinations:
 | Workflow | Scheme |
 |---|---|
 | **Timestamping** | **Managed · Static Key** |
-| **Content signing** | **Managed · Static Key** |
+| **Document signing** | **Managed · Static Key** |
+| **Code signing** | **Managed · Static Key** |
+| **Custom signing** | **Managed · Static Key** |
 | **Raw signing** | **Managed · Static Key** |
