@@ -37,7 +37,7 @@ The connector declares the signature families it serves, such as `pades`. Each f
 A family also names the workflow type it belongs to: document, code or custom signing. When the family names none, `Core` derives the type from the family code: the code of an AdES format, such as `pades`, belongs to document signing, and any other code to custom signing. A code-signing family therefore has to name its type explicitly.
 
 `Core` reads the declaration when the connector is connected or reconnected. A Signing Profile can select only a family of its own workflow type, at a level the connector declares.
-Connector should not move a family to another workflow type, because the signing profiles that use the old family stop signing.
+A connector should not move a family to another workflow type, because the signing profiles that use the old family stop signing.
 
 ### Attributes
 
