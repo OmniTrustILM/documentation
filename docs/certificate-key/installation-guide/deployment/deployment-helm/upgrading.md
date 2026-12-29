@@ -45,6 +45,25 @@ A realm that holds the `mcp-cimd` client profile or policy fails every sign-in w
 
 Kong's MCP route removes the client certificate header named in `auth.header.certificate`. Kong applies a changed name only at its next restart. Set the name as `global.auth.header.certificate`, which the gateway sees, and Kong restarts by itself. A name set only as `auth.header.certificate` is not visible to its pod: restart `api-gateway-deployment` after changing it.
 
+## To 2.22.0
+
+### Utils Service is removed
+
+ILM no longer needs Utils Service. The previews of uploaded files and the ASN.1 view are now part of Core.
+
+In the user form and in **Finalize issue**, you see the preview of an uploaded certificate only with the permission to create certificates or to import keys. Without it, the upload still works, but there is no preview.
+
+- The upgrade removes the Deployment and the Service of Utils Service, also when `global.utils.enabled` is `true`.
+- The values `global.utils` and `utilsService` have no effect. You can remove them from your values.
+- The `/utils` route of the gateway is gone.
+- The platform setting `utilsServiceUrl` is removed, and its stored value is deleted.
+
+If you have clients that call `/utils` directly, they must stop before the upgrade. These functions have no successor: random certificate, certificate identification, extended parse and OID lookup.
+
+For parsing and the ASN.1 structure, use Core instead. Use `POST /api/v1/inspections` for an uploaded file, and `GET /api/v1/certificates/{uuid}/asn1` for a certificate stored in ILM. Core returns the ASN.1 structure as JSON, not as text.
+
+ILM up to 2.21 still uses Utils Service 1.0.2. Its image and chart stay available.
+
 ## To 2.21.0
 
 :::warning[Before upgrading]

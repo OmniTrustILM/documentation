@@ -167,7 +167,7 @@ The chart's per-service blocks map to each component's shared override surface. 
 | `authOpaPolicies.*` | `spec.authOpaPolicies.*` | COVERED |
 | `schedulerService.*` | `spec.scheduler.*` | COVERED |
 | `feAdministrator.*` | `spec.feAdministrator.*` | COVERED |
-| `utilsService.*` / `global.utils.enabled` | `spec.utils.*` (+ `enabled`) | COVERED |
+| `utilsService.*` / `global.utils.enabled` | `spec.utils.*` (+ `enabled`) | COVERED (platform versions up to 2.21.0) |
 | `global.mcp.{enabled,cimd.enabled,delegation.group}` / `mcpServer.access` | `spec.mcp.{enabled,cimd.enabled,delegation.group,access}` | COVERED (`cimd.enabled` is copied only when you set it: an unset value counts as on, which is also the chart's default, and it has no effect with an external identity. `delegation.group` is copied only with the managed identity, the default: the operator creates the group in the platform's Keycloak, so an external identity rejects it and the converter reports it instead; limit who MCP acts for at the identity provider) |
 | `mcpServer.image.{registry,repository,name,tag,pullPolicy,resources}`, `mcpServer.{replicaCount,replicas}`, `mcpServer.additionalEnv.variables` | `spec.mcp.{image,replicas,resources,env}` | COVERED |
 | `mcpServer.networkPolicy` | — | UNMAPPED (the operator renders no NetworkPolicy for MCP alone: after migration MCP is isolated only by the platform-wide NetworkPolicies, `spec.networkPolicy`, which admit ingress from the platform's namespace and the operator and allow all egress. A policy you had enabled to limit MCP to listed peers is not recreated, so the isolation is looser) |

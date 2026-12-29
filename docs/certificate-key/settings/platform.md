@@ -18,7 +18,6 @@ Currently there are following platform settings categories:
 
 | Name                  | Description                            | Required                                             |
 |-----------------------|----------------------------------------|------------------------------------------------------|
-| **Utils Service URL** | URL of the Utils Service, if available | <span class="badge badge--danger" size="s">NO</span> |
 | **CBOM Repository URL** | Base URL of the CBOM Repository, without `/api`, for example `http://cbom-repository:8080`; required for the [CBOM synchronization](../concept-design/core-components/cbom.md#synchronization) | <span class="badge badge--danger" size="s">NO</span> |
 
 ### CBOM synchronization
@@ -37,7 +36,7 @@ Saving the **Utils** tab returns the values that can be set only through the API
 :::
 
 :::note
-The `utils` settings are stored as sent. An [Update platform settings](/api/core-other#tag/settings/PUT/v1/settings/platform) request that leaves a value out returns it to its default, and one that leaves out the **Utils Service URL** or the **CBOM Repository URL** clears that URL; without the CBOM Repository URL, the CBOM synchronization stops. Only `cbomSyncAssetIngestEnabled` keeps its stored value when it is left out. Send the whole `utils` section, as [Get platform settings](/api/core-other#tag/settings/GET/v1/settings/platform) returns it, together with your change.
+The `utils` settings are stored as sent. An [Update platform settings](/api/core-other#tag/settings/PUT/v1/settings/platform) request that leaves a value out returns it to its default, and one that leaves out the **CBOM Repository URL** clears it; without that URL, the CBOM synchronization stops. Only `cbomSyncAssetIngestEnabled` keeps its stored value when it is left out. Send the whole `utils` section, as [Get platform settings](/api/core-other#tag/settings/GET/v1/settings/platform) returns it, together with your change.
 
 The following values of the `utils` settings are set through the API:
 
