@@ -96,7 +96,6 @@ no second matrix.
 |-------------------|------------|----------------------------------------------------|
 | Keycloak Internal | `26.8.4-0` | `hub.omnitrustregistry.com/ilm/keycloak-optimized` |
 | Keycloak Theme    | `0.1.5`    | `hub.omnitrustregistry.com/ilm/keycloak-theme`     |
-| Utils Service     | `1.0.2`    | `hub.omnitrustregistry.com/ilm/utils-service`      |
 | CBOM Repository   | `1.3.0`    | `hub.omnitrustregistry.com/ilm/cbom-repository`    |
 | Curl              | `8.24.0`   | `hub.omnitrustregistry.com/ilm/curl`               |
 | Kubectl           | `1.38.0-1` | `hub.omnitrustregistry.com/ilm/kubectl`            |

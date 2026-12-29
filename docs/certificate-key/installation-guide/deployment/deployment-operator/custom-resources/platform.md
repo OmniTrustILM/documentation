@@ -756,7 +756,7 @@ The image fields are per-field: `digest` pins the image immutably and wins over 
 A user-supplied `securityContext` and user-supplied init or sidecar containers are still SCC-hardened on the fill-don't-replace model, so the `restricted-v2` guarantees can never be weakened from the custom resource.
 
 :::note[Component-specific extras]
-Beyond the shared surface, some components add fields of their own. `core` carries `clientCertHeader` (the client-certificate forwarding header, default `ssl-client-cert`), `instanceId`, and the `timeQualityMonitor` sidecar. `auth` adds `create` and `syncPolicy`. `feAdministrator` adds `url`. `gateway` adds `cors`, `logging`, and `trustedIps`; `utils` adds `enabled`; `mcp` adds `enabled`, `access`, `identity`, `cimd`, and `delegation` (see [MCP server](#mcp-server)). Provisioning is a platform-level concern at `spec.provisioning`, not on `core`. And `additionalPorts` is **not** a per-component field — it is the fleet-wide passthrough `spec.common.additionalPorts`.
+Beyond the shared surface, some components add fields of their own. `core` carries `clientCertHeader` (the client-certificate forwarding header, default `ssl-client-cert`), `instanceId`, and the `timeQualityMonitor` sidecar. `auth` adds `create` and `syncPolicy`. `feAdministrator` adds `url`. `gateway` adds `cors`, `logging`, and `trustedIps`; `utils` adds `enabled` (platform versions up to 2.21.0); `mcp` adds `enabled`, `access`, `identity`, `cimd`, and `delegation` (see [MCP server](#mcp-server)). Provisioning is a platform-level concern at `spec.provisioning`, not on `core`. And `additionalPorts` is **not** a per-component field — it is the fleet-wide passthrough `spec.common.additionalPorts`.
 :::
 
 ## High availability and scaling

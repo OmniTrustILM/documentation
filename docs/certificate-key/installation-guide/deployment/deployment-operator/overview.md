@@ -43,7 +43,7 @@ rectangle "Platform namespace" as Ns {
     component "scheduler" as Sched
     component "fe-administrator" as Fe
     component "api-gateway" as Gw
-    component "utils" as Utils
+    component "utils\n(up to 2.21.0)" as Utils
   }
 
   rectangle "Edge" as Edge #F7F7F7 {

@@ -425,6 +425,10 @@ The operator does not change an external broker. To give an external RabbitMQ th
 
 A remote proxy that publishes while its destination is unbound loses that message. To prevent that, bind a temporary queue with the same bindings before step 4, and move what it collects back afterwards.
 
+## Utils Service is removed in 2.22.0
+
+From platform 2.22.0, the operator no longer deploys Utils Service. The `spec.utils` field stays and has no effect. Moving a platform to 2.22.0 removes the Deployment, the Service and the `/utils` route of Utils Service, also when `spec.utils.enabled` is `true`. See [Utils Service is removed](https://docs.otilm.com/docs/certificate-key/installation-guide/deployment/deployment-helm/upgrading#utils-service-is-removed) in the Helm upgrade notes for what changes, and for the functions that have no successor.
+
 ## Managed-infrastructure major-version upgrades
 
 A **major** version bump of an already-running, operator-managed dependency is a different class of operation. It is one-way, data-affecting, and carries upstream prerequisites:

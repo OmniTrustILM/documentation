@@ -65,6 +65,10 @@ It is possible to upgrade reasonably old versions of ILM just by raising the ver
 
 We strongly recommend first performing [OS packages upgrades](#os-packages-upgrades) to upgrade OS components and to get the latest version of [ILM Appliance Tools](./operations.md#versioning). If you upgrade the Tools first you get support for all new ILM components directly in TUI.
 
+### To 2.22.0
+
+ILM 2.22.0 removes Utils Service. After an update of Appliance Tools, the switch for it is called **Utils Service, ILM up to 2.21**. Before the update, it is called **Utils Service**. The switch has no effect from 2.22.0. See [Utils Service is removed](../deployment-helm/upgrading.md#utils-service-is-removed) in the Helm upgrade notes for what changes, and for the functions that have no successor.
+
 ### To 2.19.0
 
 In version 2.18.0 of ILM we changed trusted root CA and renaming continued. Please check official [Helm upgrade notes](https://docs.otilm.com/docs/certificate-key/installation-guide/deployment/deployment-helm/upgrading) alongside [upgrading instruction](https://github.com/OmniTrustILM/appliance/blob/develop/upgrading2-2.19.0.md) for the Appliance.
