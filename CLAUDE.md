@@ -296,3 +296,4 @@ Two traps to know before editing. The retired `/docs/qa-strategy/*` URLs are int
 GitHub Actions workflow (`.github/workflows/documentation.yml`):
 - **On PR to `documentation`**: runs frozen installation, type checks, coverage, build and API verification
 - **On push to `documentation`**: builds and deploys to GitHub Pages
+- **After both** (`.github/workflows/sonar.yml`): SonarCloud analysis with the shared workflow of `OmniTrustILM/.github`, from the files both jobs hand over

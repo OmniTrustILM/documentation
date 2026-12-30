@@ -29,6 +29,18 @@ jobs:
           yarn coverage
           yarn build
           yarn verify-api-build
+      # Sonar's TypeScript rules need the libraries' types, and the analysis
+      # installs nothing, so the declarations are handed over, too.
+      - name: Hand over the analysis inputs
+        uses: OmniTrustILM/.github/.github/actions/sonar-inputs@main
+        with:
+          paths: |
+            coverage-node/lcov.info
+            coverage-ui/lcov.info
+            node_modules/**/*.ts
+            node_modules/**/*.mts
+            node_modules/**/*.cts
+            node_modules/**/package.json
   gh-release:
     if: github.event_name != 'pull_request'
     name: Deploy to GitHub Pages
@@ -62,6 +74,18 @@ jobs:
           yarn coverage
           yarn build
           yarn verify-api-build
+      # Sonar's TypeScript rules need the libraries' types, and the analysis
+      # installs nothing, so the declarations are handed over, too.
+      - name: Hand over the analysis inputs
+        uses: OmniTrustILM/.github/.github/actions/sonar-inputs@main
+        with:
+          paths: |
+            coverage-node/lcov.info
+            coverage-ui/lcov.info
+            node_modules/**/*.ts
+            node_modules/**/*.mts
+            node_modules/**/*.cts
+            node_modules/**/package.json
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
