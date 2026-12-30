@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # PAdES Formatting Connector
 
-The PAdES Formatting Connector signs PDF documents in the PAdES family, ETSI EN 319 142, through the platform's content signing. A client sends a PDF to a content-signing Signing Profile. The platform signs with the profile's key, and the connector builds the signature structure around the signature value and embeds the signature and its timestamp in the PDF.
+The PAdES Formatting Connector signs PDF documents in the PAdES family, ETSI EN 319 142, through the platform's document signing. A client sends a PDF to a document-signing Signing Profile. The platform signs with the profile's key, and the connector builds the signature structure around the signature value and embeds the signature and its timestamp in the PDF.
 
 ## What it connects to
 
@@ -39,7 +39,7 @@ The connector refuses a placement that mixes two ways or lacks an attribute its 
 
 ## Requirements
 
-- Platform 2.21.0 or later, for content signing.
+- Platform 2.21.0 or later.
 - A Cryptography Provider that holds the key of the Signing Profile's certificate and signs with one of the algorithms above.
 - At the `TIMESTAMPED` level, a timestamping Signing Profile that accepts SHA-512 message imprints. Its tokens must carry their signing certificate and be signed with RSA, ECDSA, Ed25519 or Ed448. The connector asks for every signature timestamp under SHA-512.
 

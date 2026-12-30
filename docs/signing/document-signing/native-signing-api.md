@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # ILM Native API
 
-The ILM Native API signs documents through a content-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign digests and build the signature format yourself, see the [raw-signing ILM Native API](../raw-signing/native-signing-api.md). The [API reference](/api/core-native-signing) describes every field.
+The ILM Native API signs documents through a document-, code- or custom-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign digests and build the signature format yourself, see the [raw-signing ILM Native API](../raw-signing/native-signing-api.md). The [API reference](/api/core-native-signing) describes every field.
 
 ---
 
@@ -12,7 +12,7 @@ The ILM Native API signs documents through a content-signing [Signing Profile](.
 
 **Use the ILM Native API** when your own server signs documents under the platform's authorization, such as an application that signs the invoices it issues. The caller needs permission to sign with the Signing Profile and with its key, and permission to view the key's token and token profile. At the `TIMESTAMPED` level, the caller needs the same permissions on the key of the profile's timestamp source, because the platform signs the timestamp as the caller.
 
-**Use the CSC API** when a signature is made on behalf of a person, who activates each signature with their own credentials. CSC carries that signature-activation evidence to the key. In this release, the [CSC component](/docs/signserver/csc-component/overview) of the SignServer-based implementation serves it. A content-signing Signing Profile accepts only the ILM Native API.
+**Use the CSC API** when a signature is made on behalf of a person, who activates each signature with their own credentials. CSC carries that signature-activation evidence to the key. In this release, the [CSC component](/docs/signserver/csc-component/overview) of the SignServer-based implementation serves it. A document-, code- or custom-signing profile accepts only the ILM Native API.
 
 ---
 

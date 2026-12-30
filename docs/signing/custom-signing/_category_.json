@@ -1,6 +1,6 @@
 {
-  "position": 20,
-  "label": "Content Signing",
+  "position": 25,
+  "label": "Custom Signing",
   "link": {
     "type": "doc",
     "id": "overview"

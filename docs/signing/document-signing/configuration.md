@@ -4,15 +4,15 @@ sidebar_position: 2
 
 # Configuration
 
-Content signing is configured through a [`Signing Profile`](/docs/signing/signing-profile) whose **Signing Workflow Type** is **Content Signing**. This page describes the settings that workflow adds, the checks the platform runs when the profile is saved, and how the profile is opened to the [ILM Native API](./native-signing-api.md).
+Document, code and custom signing are configured through a [`Signing Profile`](/docs/signing/signing-profile) in the same way. Select the **Signing Workflow Type** your signature family belongs to, such as **Document Signing** for PAdES. This page describes the settings these workflows add, the checks the platform runs when the profile is saved, and how the profile is opened to the [ILM Native API](./native-signing-api.md).
 
 ---
 
 ## Signing scheme and certificate
 
-Content signing uses the **Managed · Static Key** scheme: the platform signs every document with the key of the profile's certificate.
+All three workflows use the **Managed · Static Key** scheme: the platform signs every document with the key of the profile's certificate.
 
-The certificate must be eligible for content signing:
+The certificate must be eligible for these workflows:
 
 - Its subject is an end entity.
 - It carries a key-usage extension that includes `digitalSignature` or `nonRepudiation`.
@@ -38,8 +38,8 @@ Two optional settings narrow the eligible certificates further. Both are off by 
 
 | Field | Required | Description |
 |---|---|---|
-| **Content Signing Formatting Connector** | Yes | A connector that serves content signing, such as the [PAdES Formatting Connector](./pades-formatting-connector/overview.md). |
-| **Signature Family** | Yes | A signature family the connector declares, such as PAdES. The family must accept the signature algorithm of the certificate's key. When the connector declares one family, the platform selects it and hides the field. |
+| **Signature Formatting Connector** | Yes | A connector that serves the workflow type, such as the [PAdES Formatting Connector](./pades-formatting-connector/overview.md) for document signing. |
+| **Signature Family** | Yes | A signature family the connector declares for the workflow type, such as PAdES. The family must accept the signature algorithm of the certificate's key. When the connector declares one family, the platform selects it and hides the field. |
 | **Signature Level** | Yes | A level the connector declares for the family, such as PAdES-B-B (`SIGNED`) or PAdES-B-T (`TIMESTAMPED`). Every signature the profile produces reaches this level. When the family declares one level, the platform selects it and hides the field. |
 | **Timestamp Source** | Required at `TIMESTAMPED` | A Timestamping Signing Profile that issues the signature's timestamp. See [Timestamp source](#timestamp-source). |
 | **Connector attributes** | Depends on the connector | The values of the connector's attributes, which shape the signature. See [Connector attributes](#connector-attributes). |
@@ -68,17 +68,17 @@ The connector then checks the profile itself. The platform sends it the profile'
 
 A `TIMESTAMPED` profile names a Signing Profile of the Timestamping workflow as its timestamp source. The source must be enabled, use the Managed · Static Key scheme and have a default TSA policy OID, and it must issue timestamps the family can embed. A profile cannot name itself.
 
-Prefer a source dedicated to content signing over one that is often reconfigured. While profiles name a source, it is held in place:
+Prefer a source dedicated to these profiles over one that is often reconfigured. While profiles name a source, it is held in place:
 
-- **Disabling** the source is refused while the latest version of a content-signing profile names the source, whether that profile is enabled or not. Editing that profile releases the hold: name another source, or set the profile's level to `SIGNED` and drop the source.
-- **Deleting** the source is refused while any retained version of a content-signing profile names the source. An earlier version cannot be edited, so only deleting its profile releases the hold, and deleting the profile first requires deleting its [signing records](../signing-records.md).
+- **Disabling** the source is refused while the latest version of any profile names the source, whether that profile is enabled or not. Editing that profile releases the hold: name another source, or set the profile's level to `SIGNED` and drop the source.
+- **Deleting** the source is refused while any retained version of a profile names the source. An earlier version cannot be edited, so only deleting its profile releases the hold, and deleting the profile first requires deleting its [signing records](../signing-records.md).
 - **Updating** the source is refused when the profiles naming the source could no longer use it or embed its timestamps.
 
 ---
 
 ## The ILM Native API
 
-The [ILM Native API](./native-signing-api.md) signs with a content-signing profile only once an operator activates it on the profile as a protocol. Activating the protocol needs the permission to update the profile.
+The [ILM Native API](./native-signing-api.md) signs with a document-signing profile only once an operator activates it on the profile as a protocol. Activating the protocol needs the permission to update the profile.
 
 Moving the profile to a workflow that does not offer the ILM Native API deactivates the protocol. Moving it back leaves the protocol deactivated until an operator activates it again.
 
@@ -86,7 +86,7 @@ Moving the profile to a workflow that does not offer the ILM Native API deactiva
 
 ## Signing records
 
-A content-signing profile records its signatures under its [record policy](../signing-records.md#recording-policy-settings), and every captured-content toggle applies. A record of a `TIMESTAMPED` signature also holds the serial numbers of its timestamp tokens, which identify the timestamp source's own records.
+A document-signing profile records its signatures under its [record policy](../signing-records.md#recording-policy-settings), and every captured-content toggle applies. A record of a `TIMESTAMPED` signature also holds the serial numbers of its timestamp tokens, which identify the timestamp source's own records.
 
 ---
 

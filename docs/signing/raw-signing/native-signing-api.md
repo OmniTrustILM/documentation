@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # ILM Native API
 
-The ILM Native API signs digests through a raw-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign documents instead, see the [content-signing ILM Native API](../content-signing/native-signing-api.md).
+The ILM Native API signs digests through a raw-signing [Signing Profile](./configuration.md) in one synchronous call. It is the platform's own API for server-side integrations, authorized like any other platform API. To sign documents instead, see the [document-signing ILM Native API](../document-signing/native-signing-api.md).
 
 ---
 

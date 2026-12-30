@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # AdES standards and compliance
 
-This page covers the content-signing families that produce Advanced Electronic Signatures (AdES) as the European Union defines them, such as PAdES, which the [PAdES Formatting Connector](./pades-formatting-connector/overview.md) serves. A family of another kind follows its own standards, which its connector's documentation lists. [Available connectors](/docs/certificate-key/connectors/available-connectors) lists the formatting connectors.
+This page covers the signature families that produce Advanced Electronic Signatures (AdES) as the European Union defines them, such as PAdES, which the [PAdES Formatting Connector](./pades-formatting-connector/overview.md) serves. A family of another kind follows its own standards, which its connector's documentation lists. [Available connectors](/docs/certificate-key/connectors/available-connectors) lists the formatting connectors.
 
 The page lists the standards that the AdES families implement. It maps each requirement to the platform mechanism that meets it and to the page that documents the mechanism.
 
@@ -59,17 +59,17 @@ RFCs are available at `https://www.rfc-editor.org/`. ETSI deliverables are avail
 
 | Requirement | Standard | Platform mechanism | Documented on |
 |---|---|---|---|
-| The signature is linked to the signed data, so that any later change is detectable | eIDAS (advanced signature); the family's baseline profile | The formatting connector builds the signature structure over the document, and Core signs it with the key of the profile's certificate | [Content signing overview](./overview.md#components) |
+| The signature is linked to the signed data, so that any later change is detectable | eIDAS (advanced signature); the family's baseline profile | The formatting connector builds the signature structure over the document, and Core signs it with the key of the profile's certificate | [Document signing overview](./overview.md#components) |
 | The signing certificate is fit for signing | RFC 5280; ETSI EN 319 412 | The certificate eligibility check runs when the profile is saved and at each signing. A profile can also require `nonRepudiation` and extended key usage OIDs, such as the document-signing purpose of RFC 9336 | [Configuration](./configuration.md#signing-scheme-and-certificate) |
-| Digest and signature algorithms are suitable | ETSI TS 119 312 | Each family declares the signature algorithms it supports, and a profile accepts only a certificate whose key the family can sign with | [Configuration](./configuration.md#workflow-properties), [Signature Formatting Provider](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#content-signing-v2) |
-| The B-T level proves when the signature existed | ETSI EN 319 142-1 (B-T); RFC 3161 | The profile's timestamp source issues a token over the signature value, and the formatting connector embeds it in the signature | [Content signing overview](./overview.md#timestamp-source), [Configuration](./configuration.md#timestamp-source) |
+| Digest and signature algorithms are suitable | ETSI TS 119 312 | Each family declares the signature algorithms it supports, and a profile accepts only a certificate whose key the family can sign with | [Configuration](./configuration.md#workflow-properties), [Signature Formatting Provider](/docs/certificate-key/connectors/provider-interfaces/signature-formatting-provider#document-code-and-custom-signing-v2) |
+| The B-T level proves when the signature existed | ETSI EN 319 142-1 (B-T); RFC 3161 | The profile's timestamp source issues a token over the signature value, and the formatting connector embeds it in the signature | [Document signing overview](./overview.md#timestamp-source), [Configuration](./configuration.md#timestamp-source) |
 | Signatures can be evidenced later | ETSI EN 319 401 (records of operation) | Signing records with a configurable record policy. A record of a `TIMESTAMPED` signature also identifies its timestamp tokens | [Configuration](./configuration.md#signing-records), [Signing Records](../signing-records.md) |
 
 ---
 
 ## Related pages
 
-- [Content signing overview](./overview.md) — families, levels and the request flow
+- [Document signing overview](./overview.md) — families, levels and the request flow
 - [Configuration](./configuration.md) — the signing certificate, the workflow properties and the timestamp source
 - [ILM Native API](./native-signing-api.md) — signing documents from a server-side integration
 - [Timestamping standards and compliance](../timestamping/standards-and-compliance.md) — the standards behind the timestamp source

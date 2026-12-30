@@ -65,5 +65,5 @@ Review the attribute listing of a new connector version before rolling it out, a
 
 ## Related pages
 
-- [Configuration](./configuration.md) — the content-signing settings of a Signing Profile
+- [Configuration](./configuration.md) — the document-signing settings of a Signing Profile
 - [ILM Native API](./native-signing-api.md) — how a request carries its attributes
