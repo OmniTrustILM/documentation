@@ -44,7 +44,7 @@ The delivery mode determines what happens if a v2 discovery pauses or its connec
 
 ### Settings
 
-Set these Core environment variables in the [Helm chart](../../installation-guide/deployment/deployment-helm/configurable-parameters.md) under `additionalEnv.variables` or in the [Platform resource](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md) under `spec.core.env`.
+Set these Core environment variables in the [Helm chart](../../installation-guide/deployment/deployment-helm/configurable-parameters.md) under `core.additionalEnv.variables` or in the [Platform resource](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md) under `spec.core.env`.
 
 | Setting | Default | Description |
 |---------|---------|-------------|

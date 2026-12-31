@@ -31,7 +31,7 @@ If you use the [proxy](overview.md#proxy-messaging), create the proxy topic and 
 sys.Label LIKE 'proxymessage.%' AND sys.Label NOT LIKE 'proxymessage.%.%'
 ```
 
-Use the default proxy topic for Operator deployments. In a Helm deployment, you can choose a different name. Set `BROKER_PROXY_EXCHANGE` in Core's `additionalEnv` and set `global.provisioning.queue.exchange` to the same name. To choose a different platform topic, set `BROKER_EXCHANGE` on Core, the scheduler, and the time-quality monitor. Use the components' `additionalEnv` fields in Helm or their `env` fields in the Operator.
+Use the default proxy topic for Operator deployments. In a Helm deployment, you can choose a different name. Set `BROKER_PROXY_EXCHANGE` in `core.additionalEnv` and set `global.provisioning.queue.exchange` to the same name. To choose a different platform topic, set `BROKER_EXCHANGE` on Core, the scheduler, and the time-quality monitor. Use the components' `additionalEnv` fields in Helm or their `env` fields in the Operator.
 
 ## Authentication methods
 
@@ -115,7 +115,7 @@ Replace each value in angle brackets before running the Azure CLI commands.
 
    | Deployment | Core | Scheduler |
    |---|---|---|
-   | Helm chart | `serviceAccount.name`, `ilm-sa` by default | `schedulerService.serviceAccount.name`, `scheduler-service-sa` by default |
+   | Helm chart | `core.serviceAccount.name`, `ilm-sa` by default | `schedulerService.serviceAccount.name`, `scheduler-service-sa` by default |
    | Kubernetes Operator | `spec.core.serviceAccount.name`, `core` by default | `spec.scheduler.serviceAccount.name`, `scheduler` by default |
 
 4. Configure Core and the scheduler, as shown below for the [Helm chart](#configure-the-helm-chart) and the [Kubernetes Operator](#configure-the-kubernetes-operator):
@@ -128,7 +128,7 @@ The webhook injects the variables and the token file when a pod is created. Afte
 
 ## Configure the Helm chart
 
-`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password and passes none to Core, the scheduler or the time-quality monitor. Set the Entra ID variables on Core's `additionalEnv` and on `schedulerService.additionalEnv`, and those of the time-quality monitor on `timeQualityMonitor.additionalEnv`; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar). `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. See [Configurable parameters](../deployment-helm/configurable-parameters.md) for the chart reference. These values need Helm chart 2.21.0 or later.
+`global.messaging.external.brokerType: servicebus` points Core and the scheduler at the Service Bus namespace that `global.messaging.external.host` names, and `global.messaging.external.authentication` selects `credentials` (SAS, the default) or `entraId`. With `entraId`, the chart requires no messaging username or password and passes none to Core, the scheduler or the time-quality monitor. Set the Entra ID variables on `core.additionalEnv` and on `schedulerService.additionalEnv`, and those of the time-quality monitor on `core.timeQualityMonitor.additionalEnv`; see [Time-quality monitor sidecar](#time-quality-monitor-sidecar). `global.additionalEnv` reaches the pods of every component, so keep a client secret out of it. See [Configurable parameters](../deployment-helm/configurable-parameters.md) for the chart reference. These values need Helm chart 2.22.0 or later. With chart 2.21, Core's keys are at the top level, without `core`; see the [Helm upgrade notes](../deployment-helm/upgrading.md).
 
 With workload identity:
 
@@ -146,15 +146,16 @@ global:
 messagingService:
   enabled: false        # no bundled RabbitMQ
 
-serviceAccount:
-  annotations:
-    azure.workload.identity/client-id: <client-id>
-podLabels:
-  azure.workload.identity/use: "true"
-additionalEnv:
-  variables:
-    - name: BROKER_AZURE_CREDENTIAL_TYPE
-      value: workload-identity
+core:
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: <client-id>
+  podLabels:
+    azure.workload.identity/use: "true"
+  additionalEnv:
+    variables:
+      - name: BROKER_AZURE_CREDENTIAL_TYPE
+        value: workload-identity
 
 schedulerService:
   serviceAccount:
@@ -171,20 +172,21 @@ schedulerService:
 With a client secret, leave out the service account annotations and pod labels. Set the variables below on Core, and the same under `schedulerService.additionalEnv`, with the client secret taken from a Kubernetes Secret:
 
 ```yaml
-additionalEnv:
-  variables:
-    - name: BROKER_AZURE_TENANT_ID
-      value: <tenant-id>
-    - name: BROKER_AZURE_CLIENT_ID
-      value: <client-id>
-    - name: BROKER_AZURE_CLIENT_SECRET
-      valueFrom:
-        secretKeyRef:
-          name: ilm-servicebus-entra
-          key: clientSecret
+core:
+  additionalEnv:
+    variables:
+      - name: BROKER_AZURE_TENANT_ID
+        value: <tenant-id>
+      - name: BROKER_AZURE_CLIENT_ID
+        value: <client-id>
+      - name: BROKER_AZURE_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: ilm-servicebus-entra
+            key: clientSecret
 ```
 
-The bundled provisioning service, `provisioningRabbitMq.enabled`, works only with RabbitMQ.
+The bundled provisioning service, `global.provisioning.rabbitMq.enabled`, works only with RabbitMQ.
 
 ## Configure the Kubernetes Operator
 
@@ -248,7 +250,7 @@ The time-quality monitor sidecar in Core's pod also connects to the namespace. E
 - **Client secret:** the three client secret variables, with the client secret taken from a Kubernetes Secret.
 - **Managed identity:** `BROKER_AZURE_CREDENTIAL_TYPE` set to `managed-identity`, with `BROKER_AZURE_CLIENT_ID` for a user-assigned identity, in a pod without workload identity.
 
-Set them in `timeQualityMonitor.additionalEnv` with the Helm chart, or in `spec.core.timeQualityMonitor.env`, `secretRefs` and `configMapRefs` with the operator. Under `entraId`, both refuse an enabled sidecar that has none. An identity of its own needs the roles in [Grant access to the topics](#grant-access-to-the-topics). A sidecar that cannot authenticate when it starts keeps Core's pod from becoming ready. Workload and managed identity need monitor 1.0.3 or later, the default image from platform 2.21.0. A client secret also works with earlier 1.0.x images. To choose another image tag, set `timeQualityMonitor.image.tag` with Helm or `spec.core.timeQualityMonitor.image.tag` with the operator.
+Set them in `core.timeQualityMonitor.additionalEnv` with the Helm chart, or in `spec.core.timeQualityMonitor.env`, `secretRefs` and `configMapRefs` with the operator. Under `entraId`, both refuse an enabled sidecar that has none. An identity of its own needs the roles in [Grant access to the topics](#grant-access-to-the-topics). A sidecar that cannot authenticate when it starts keeps Core's pod from becoming ready. Workload and managed identity need monitor 1.0.3 or later, the default image from platform 2.21.0. A client secret also works with earlier 1.0.x images. To choose another image tag, set `core.timeQualityMonitor.image.tag` with Helm or `spec.core.timeQualityMonitor.image.tag` with the operator.
 
 ## Availability and recovery
 
@@ -266,7 +268,7 @@ For Entra client-secret authentication with Core earlier than 2.21.0 or schedule
 failover:(amqps://<servicebus-namespace>.servicebus.windows.net:5671)?failover.maxReconnectAttempts=20&failover.maxReconnectDelay=10000&failover.startupMaxReconnectAttempts=1&jms.sendTimeout=15000&jms.requestTimeout=15000
 ```
 
-Set `BROKER_URL` on Core or the scheduler in that component’s Helm `additionalEnv.variables` list or Operator `env`. The time-quality monitor uses the plain AMQPS endpoint and reconnects separately. `jms.sendTimeout` and `jms.requestTimeout` bound individual sends and other synchronous broker requests respectively. Outage recovery follows its own reconnect attempts. Keep credentials in their dedicated fields or Secrets because Core logs its effective broker URL at startup.
+Set `BROKER_URL` on Core or the scheduler in the Helm `core.additionalEnv.variables` or `schedulerService.additionalEnv.variables` list, or in that component’s Operator `env`. The time-quality monitor uses the plain AMQPS endpoint and reconnects separately. `jms.sendTimeout` and `jms.requestTimeout` bound individual sends and other synchronous broker requests respectively. Outage recovery follows its own reconnect attempts. Keep credentials in their dedicated fields or Secrets because Core logs its effective broker URL at startup.
 
 ## Startup checks
 

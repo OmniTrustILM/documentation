@@ -20,7 +20,7 @@ When an [event](../../concept-design/core-components/workflow/event.md) triggers
 
 Before you start, make sure that:
 
-- The Email Notification Provider is deployed with access to an SMTP server, and registered as a `Connector` in the platform. Deploying the connector is part of the installation: with the Helm chart, set `emailNotificationProvider.enabled` in the [chart values](../../installation-guide/deployment/deployment-helm/configurable-parameters.md#local-parameters); with the operator, deploy it with a [Connector resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md).
+- The Email Notification Provider is deployed with access to an SMTP server, and registered as a `Connector` in the platform. Deploying the connector is part of the installation: with the Helm chart, set `emailNotificationProvider.enabled` in the [chart values](../../installation-guide/deployment/deployment-helm/configurable-parameters.md); with the operator, deploy it with a [Connector resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md).
 - To include [event data](../../concept-design/core-components/notification-profile.md#event-data) in the e-mails, the connector is version 1.3.0 or later.
 - The recipients can be reached by e-mail. Groups and roles need an e-mail address of their own, a user needs one or a [custom attribute](../../settings/custom-attributes.md) that holds one, and an Object recipient needs that custom attribute on the object. See [mapping attributes](configure-instance.md#mapping-attributes).
 

@@ -139,7 +139,7 @@ There is **no runtime endpoint to flush a cache**: the management interface expo
 
 ## Configuration
 
-The authentication and the authorization cache are configured through these `Core` environment variables, which take effect when `Core` starts. Set them with Helm in the `ilm` chart's [`additionalEnv.variables`](../../installation-guide/deployment/deployment-helm/configurable-parameters.md#customization-parameters), or with the Operator in [`spec.core.env`](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#per-component-overrides).
+The authentication and the authorization cache are configured through these `Core` environment variables, which take effect when `Core` starts. Set them with Helm in the `ilm` chart's [`core.additionalEnv.variables`](../../installation-guide/deployment/deployment-helm/configurable-parameters.md#customization-parameters), or with the Operator in [`spec.core.env`](../../installation-guide/deployment/deployment-operator/custom-resources/platform.md#per-component-overrides).
 
 | Variable | Default | Meaning |
 |---|---|---|

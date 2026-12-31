@@ -28,7 +28,7 @@ On the platform host, the TLS terminator must:
 
 Protect the connection from the TLS terminator to the platform, restrict direct access to the API gateway and `Core`, and do not cache authenticated responses at a CDN or shared proxy.
 
-`Core` reads the certificate from one header, `ssl-client-cert` by default. To select another, set `auth.header.certificate` with Helm or `spec.core.clientCertHeader` with the Operator. The content of the header determines its format; see [Header formats](#header-formats).
+`Core` reads the certificate from one header, `ssl-client-cert` by default. To select another, set `global.auth.header.certificate` with Helm or `spec.core.clientCertHeader` with the Operator. The content of the header determines its format; see [Header formats](#header-formats).
 
 Each certificate header must fit in 8 KB at the platform's API gateway; a larger one is rejected with HTTP 400. Forward only the intermediates that are not in the trusted certificates.
 

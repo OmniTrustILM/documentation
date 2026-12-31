@@ -92,6 +92,8 @@ If you need to provide your own custom Helm chart values that are not available 
 
 The custom values overwrite the default values during the installation/upgrade process.
 
+The file uses the keys of the `ilm` chart. From ILM 2.22.0, the values of Core are under the key `core`, and the chart refuses a file with the old keys. Convert the file before you upgrade to 2.22.0, see [Helm upgrade notes](../deployment-helm/upgrading.md).
+
 ### Versioning
 
 There are three version numbers which are related to ILM Virtual Appliance.
