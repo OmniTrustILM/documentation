@@ -19,7 +19,7 @@ The Helm chart and Operator versions that support EST render this Kong route:
 | `preserve_host`    | `true`                                                   |
 | Buffering          | `request_buffering: false`, `response_buffering: false` |
 
-A custom Kong configuration replaces the whole generated configuration, so it must add an equivalent route.
+A custom Kong configuration replaces the whole generated configuration, so it must add an equivalent route. Without the API gateway, the edge needs this route itself; [Public Routes](../../installation-guide/deployment/routes.md) has examples.
 
 `Core` builds the EST URLs that the administrator interface and the API show from the scheme and host of the request that reads them. Behind an edge such as an ingress controller or load balancer, set `apiGateway.trustedIps` with Helm, or `spec.gateway.trustedIps` with the Operator, to the address range of the edge, so that Kong honors its `X-Forwarded-*` headers and the URLs carry the platform's public address.
 

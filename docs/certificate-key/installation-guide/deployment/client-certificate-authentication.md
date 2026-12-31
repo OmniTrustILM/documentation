@@ -20,7 +20,7 @@ Add the root CA of the client certificates to the [trusted certificates](../crea
 
 ## 3. Configure the TLS terminator
 
-On the platform host, the TLS terminator must:
+[Public Routes](routes.md) lists every path of the platform and what else the TLS terminator must do on it. On the platform host, the TLS terminator must:
 
 - request a client certificate without requiring one, so that users without a certificate can still sign in through OIDC
 - verify the certificate against the client CAs; in a passthrough mode, which forwards the certificate without verifying it, `Auth` is the only trust check
@@ -64,7 +64,7 @@ spec:
     pem: true
 ```
 
-Attach both middlewares, in that order, to every router of the platform host, and give the host a `TLSOption` with `clientAuth.clientAuthType: VerifyClientCertIfGiven` and `clientAuth.secretNames` selecting the client CAs.
+Attach both middlewares, in that order, to every router of the platform host (without the API gateway, attach `forward-client-certificate` to the routes to `Core` only), and give the host a `TLSOption` with `clientAuth.clientAuthType: VerifyClientCertIfGiven` and `clientAuth.secretNames` selecting the client CAs.
 
 As recommended hardening on Traefik v3.7.12 or later (v2.11.56 or later on 2.11), also set [`aliasHeadersStrategy`](https://doc.traefik.io/traefik/security/header-aliases/) to `delete` on the entry point, for example `--entryPoints.websecure.http.aliasHeadersStrategy=delete`. It removes every request header whose name contains a character other than a letter, a digit or a dash, for every host on that entry point.
 
