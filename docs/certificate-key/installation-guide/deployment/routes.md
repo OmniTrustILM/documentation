@@ -132,7 +132,11 @@ The `Gateway` is the one of the next example. To pass on client certificates, co
 
 ### Gateway API without the API gateway
 
-With Helm, the chart can create the `HTTPRoute` of this example for the components that are on:
+With Helm, the chart can create this `HTTPRoute` for the components that are on.
+
+**Your `Gateway` must then remove the client certificate header that a caller sends, on every request, also when you use no client certificates (requirement 3).** Otherwise a caller can sign in with the certificate of somebody else. Without the API gateway, the route of the chart removes the header only on the paths of the MCP server, while the example below removes it on every path.
+
+The values of the chart:
 
 ```yaml
 global:
@@ -146,8 +150,6 @@ gatewayApi:
 ```
 
 The `Gateway` stays yours. Like this example, the route needs an implementation that supports `URLRewrite` filters and matches on the method, which are optional features of the Gateway API. `gatewayApi.hostnames` replaces the host name of the platform, and `gatewayApi.timeouts.request` sets a limit for a whole request. With the API gateway on, the route of the chart sends everything to it, as in [the previous example](#api-gateway-behind-an-edge), but removes no header. With the Operator, use `spec.edge.gatewayAPI`.
-
-**Without the API gateway, the route of the chart removes the client certificate header only on the paths of the MCP server, and the example below removes it on every path.** So with the route of the chart, your `Gateway` must do requirement 3 itself, also when you use no client certificates. Otherwise a caller can send the certificate of somebody else in the header.
 
 To write the route yourself, use this example. The class and the port of the `Gateway` depend on the implementation. A cluster often has a shared `Gateway` already; then create only the `HTTPRoute`, with the name and namespace of that `Gateway` in `parentRefs` and the name of its HTTPS listener in `sectionName`. The listener must accept routes from the namespace of the platform (`allowedRoutes`). Without `sectionName` the route can also attach to a listener for plain HTTP.
 

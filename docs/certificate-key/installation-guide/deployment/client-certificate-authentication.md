@@ -91,7 +91,7 @@ spec:
 
 The ConfigMap holds the client CAs in the key `ca.crt`. Add the block to your `Gateway` and keep its class and listeners.
 
-- `AllowInsecureFallback` keeps the certificate optional. Traefik then also forwards a certificate that it could not verify, and ILM refuses it with HTTP 401.
+- `AllowInsecureFallback` keeps the certificate optional. Traefik then also forwards a certificate that it could not verify, and the platform refuses it with HTTP 401.
 - All `Gateway` objects on the same port must have the same validation.
 - Attach the two middlewares, in the same order, to the entry point of the HTTPS listener, for example `--entryPoints.websecure.http.middlewares=ilm-clear-client-certificate@kubernetescrd,ilm-forward-client-certificate@kubernetescrd` for middlewares in the namespace `ilm`. They then apply to every host on that entry point, and the provider `kubernetesCRD` of Traefik must be on. The rule for the MCP server removes the header again.
 
