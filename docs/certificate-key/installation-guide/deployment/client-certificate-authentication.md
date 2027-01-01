@@ -20,7 +20,7 @@ Add the root CA of the client certificates to the [trusted certificates](../crea
 
 ## 3. Configure the TLS terminator
 
-[Public Routes](routes.md) lists every path of the platform and what else the TLS terminator must do on it. On the platform host, the TLS terminator must:
+[Public Routes](routes/index.md) lists every path of the platform and what else the TLS terminator must do on it. On the platform host, the TLS terminator must:
 
 - request a client certificate without requiring one, so that users without a certificate can still sign in through OIDC
 - verify the certificate against the client CAs; in a passthrough mode, which forwards the certificate without verifying it, `Auth` is the only trust check
