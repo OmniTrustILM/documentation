@@ -6,7 +6,7 @@ sidebar_position: 7.5
 
 This page lists every public path of the platform in version 2.22.0, the component behind it, and what the edge in front of the platform must do. The edge is whatever ends TLS for the platform's host: an ingress controller, a Gateway API implementation, a reverse proxy or a load balancer. The routes and the requirements are the same for every deployment; only the names of the Services and settings differ between the [Helm chart](deployment-helm/overview.md) and the [Kubernetes Operator](deployment-operator/overview.md).
 
-By default the platform's API gateway, Kong, does the routing, and the edge sends everything to it. When you turn the API gateway off, the routes are yours, and this page is the contract. An Ingress resource has no standard way to rewrite paths, so the Ingress that the Helm chart or the Operator creates needs the API gateway.
+By default the platform's API gateway, Kong, does the routing, and the edge sends everything to it. When you turn the API gateway off, your edge does it, and this page is the contract. The Helm chart and the Operator can create the routes for a Gateway API implementation, see [Gateway API without the API gateway](#gateway-api-without-the-api-gateway). An Ingress resource has no standard way to rewrite paths, so the Ingress that they create needs the API gateway.
 
 ## Route table
 
@@ -132,7 +132,24 @@ The `Gateway` is the one of the next example. To pass on client certificates, co
 
 ### Gateway API without the API gateway
 
-The class and the port of the `Gateway` depend on the implementation. A cluster often has a shared `Gateway` already; then create only the `HTTPRoute`, with the name and namespace of that `Gateway` in `parentRefs` and the name of its HTTPS listener in `sectionName`. The listener must accept routes from the namespace of the platform (`allowedRoutes`). Without `sectionName` the route can also attach to a listener for plain HTTP.
+With Helm, the chart can create the `HTTPRoute` of this example for the components that are on:
+
+```yaml
+global:
+  apiGateway:
+    enabled: false
+gatewayApi:
+  enabled: true
+  parentRefs:
+    - name: ilm-edge
+      sectionName: https
+```
+
+The `Gateway` stays yours. Like this example, the route needs an implementation that supports `URLRewrite` filters and matches on the method, which are optional features of the Gateway API. `gatewayApi.hostnames` replaces the host name of the platform, and `gatewayApi.timeouts.request` sets a limit for a whole request. With the API gateway on, the route of the chart sends everything to it, as in [the previous example](#api-gateway-behind-an-edge), but removes no header. With the Operator, use `spec.edge.gatewayAPI`.
+
+**Without the API gateway, the route of the chart removes the client certificate header only on the paths of the MCP server, and the example below removes it on every path.** So with the route of the chart, your `Gateway` must do requirement 3 itself, also when you use no client certificates. Otherwise a caller can send the certificate of somebody else in the header.
+
+To write the route yourself, use this example. The class and the port of the `Gateway` depend on the implementation. A cluster often has a shared `Gateway` already; then create only the `HTTPRoute`, with the name and namespace of that `Gateway` in `parentRefs` and the name of its HTTPS listener in `sectionName`. The listener must accept routes from the namespace of the platform (`allowedRoutes`). Without `sectionName` the route can also attach to a listener for plain HTTP.
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -243,7 +260,7 @@ spec:
         - {name: messaging-service, port: 15672}
 ```
 
-Gateway API has no standard way to ask for an optional client certificate and pass it on in a header. It needs settings of your implementation, which must also remove the caller's header (requirement 3). When it does both, remove the `RequestHeaderModifier` filters from the rules to `Core`. Never remove the one of the MCP rule. With Traefik, the middlewares of the next example do it.
+Gateway API has no standard way to ask for an optional client certificate and pass it on in a header. It needs settings of your implementation, which must also remove the caller's header (requirement 3). When it does both, remove the `RequestHeaderModifier` filters from the rules to `Core`; the route of the chart has none there. Never remove the one of the MCP rule. For Traefik, see [Traefik with Gateway API](client-certificate-authentication.md#traefik-with-gateway-api).
 
 ### Traefik `IngressRoute` without the API gateway
 

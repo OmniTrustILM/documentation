@@ -68,6 +68,33 @@ Attach both middlewares, in that order, to every router of the platform host (wi
 
 As recommended hardening on Traefik v3.7.12 or later (v2.11.56 or later on 2.11), also set [`aliasHeadersStrategy`](https://doc.traefik.io/traefik/security/header-aliases/) to `delete` on the entry point, for example `--entryPoints.websecure.http.aliasHeadersStrategy=delete`. It removes every request header whose name contains a character other than a letter, a digit or a dash, for every host on that entry point.
 
+#### Traefik with Gateway API
+
+Traefik does not apply a `TLSOption` to the listeners of a `Gateway`. Ask for the client certificate in the `Gateway` itself:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: ilm-edge
+spec:
+  tls:
+    frontend:
+      default:
+        validation:
+          mode: AllowInsecureFallback
+          caCertificateRefs:
+            - group: ""
+              kind: ConfigMap
+              name: client-ca
+```
+
+The ConfigMap holds the client CAs in the key `ca.crt`. Add the block to your `Gateway` and keep its class and listeners.
+
+- `AllowInsecureFallback` keeps the certificate optional. Traefik then also forwards a certificate that it could not verify, and ILM refuses it with HTTP 401.
+- All `Gateway` objects on the same port must have the same validation.
+- Attach the two middlewares, in the same order, to the entry point of the HTTPS listener, for example `--entryPoints.websecure.http.middlewares=ilm-clear-client-certificate@kubernetescrd,ilm-forward-client-certificate@kubernetescrd` for middlewares in the namespace `ilm`. They then apply to every host on that entry point, and the provider `kubernetesCRD` of Traefik must be on. The rule for the MCP server removes the header again.
+
 ## 4. Verify authentication
 
 | Request | Expected result |
