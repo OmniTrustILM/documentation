@@ -34,7 +34,22 @@ Each certificate header must fit in 8 KB at the platform's API gateway; a larger
 
 ### Built-in ingress (ingress-nginx)
 
-With `ingress.enabled: true`, the Helm chart renders an ingress-nginx Ingress that requests an optional client certificate, verifies it against the trusted certificates and forwards it in the `ssl-client-cert` header. It needs no further configuration; with `ingress.class: traefik`, configure Traefik as described below. The Operator renders no client-certificate annotations; add them to `spec.edge.annotations` as in the [Platform resource example](deployment-operator/custom-resources/platform.md#read-back-the-generated-credentials).
+With `ingress.enabled: true`, the Helm chart renders an Ingress for the controller that `ingress.class` names. From 2.22.0 the chart has no default class and no default annotations, so the Ingress asks for a client certificate only when you configure it. For ingress-nginx, set:
+
+```yaml
+ingress:
+  enabled: true
+  class: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/trusted-certificates"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "3"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
+```
+
+ingress-nginx then requests an optional client certificate, verifies it against the trusted certificates and forwards it in the `ssl-client-cert` header. These six annotations were defaults of the chart up to 2.21; see [Ingress](deployment-helm/upgrading.md) in the Helm upgrade notes. With `ingress.class: traefik`, configure Traefik as described below. The Operator renders no client-certificate annotations; add them to `spec.edge.annotations` as in the [Platform resource example](deployment-operator/custom-resources/platform.md#read-back-the-generated-credentials).
 
 ### Traefik
 
