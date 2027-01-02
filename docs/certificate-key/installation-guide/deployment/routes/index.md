@@ -94,7 +94,7 @@ The component behind each route, and the setting that turns it on. The Helm name
 | Administrator Interface | `fe-administrator-service` | `8080` | `global.feAdministrator.enabled` |
 | Keycloak | `keycloak-internal-service` | `8080` | `global.keycloak.enabled` |
 | MCP server | `mcp-server-service` | `8080` | `global.mcp.enabled` |
-| RabbitMQ management | `messaging-service` | `15672` | `global.messaging.remoteAccess` |
+| RabbitMQ management | `messaging-service` | `15672` | `global.messaging.remoteAccess`, for the bundled RabbitMQ only (`messagingService.enabled`) |
 
 ### Operator
 

@@ -68,7 +68,7 @@ Do not buffer the requests and responses of EST (`/.well-known/est`) and the res
 
 ## CORS
 
-You need CORS only when the Administrator Interface is served from another origin than the API. Then allow that origin by name, with credentials, on `/api`. With Helm, also set `global.feAdministrator.postLogoutUrl` to the address after sign-out.
+You need CORS only when the Administrator Interface is served from another origin than the API. Then allow that origin by name, with credentials, on `/api`. Also set the [address after sign-out](#settings-of-the-platform). The Keycloak that the Helm chart or the Operator installs imports its realm only once, so on a running installation also add the address to the post-logout redirect URIs of its client `ilm`.
 
 The API gateway can send the headers instead of the edge. It then sends them on all routes. With Helm it allows every origin until you name one.
 
@@ -83,6 +83,7 @@ These settings must agree with your edge:
 | Addresses of the edge that the API gateway trusts | `apiGateway.trustedIps` | `spec.gateway.trustedIps` |
 | CORS at the API gateway | `apiGateway.cors.enabled`, `apiGateway.cors.origins` | `spec.gateway.cors.enabled`, `spec.gateway.cors.origins` |
 | Sign-out address of the Administrator Interface | `feAdministrator.url.logout`, by default `/logout` | `spec.feAdministrator.url.logout`, by default `/api/logout` |
+| Address after sign-out, for an Administrator Interface at another address | `global.feAdministrator.postLogoutUrl` | `spec.feAdministrator.postLogoutUrl` |
 | Who may connect to the pods | `mcpServer.networkPolicy`, off by default | `spec.networkPolicy.ingressNamespace`, the namespace of the edge |
 
 ### Network policy of the MCP server with Helm
