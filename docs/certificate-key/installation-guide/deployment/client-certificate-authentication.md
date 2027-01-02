@@ -34,9 +34,11 @@ Each certificate header must fit in 8 KB at the platform's API gateway; a larger
 
 ### Built-in ingress (ingress-nginx)
 
-With `ingress.enabled: true`, the Helm chart renders an Ingress for the controller that `ingress.class` names. From 2.22.0 the chart has no default class and no default annotations, so the Ingress asks for a client certificate only when you configure it. For ingress-nginx, set:
+With `ingress.enabled: true`, the Helm chart renders an Ingress for the controller that `ingress.class` names. From 2.22.0 the chart has no default class and no default annotations, so the Ingress asks for a client certificate only when you configure it. It also has no default host name, so `global.hostName` is required. For ingress-nginx, set:
 
 ```yaml
+global:
+  hostName: ilm.example.com
 ingress:
   enabled: true
   class: nginx

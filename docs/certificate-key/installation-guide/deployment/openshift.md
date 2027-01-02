@@ -26,7 +26,7 @@ This omits the fixed `fsGroup` from the RabbitMQ pod template, allowing `restric
 
 ## Configure the HTTPS endpoint
 
-The chart's Ingress has no default class and no default annotations from 2.22.0. Set `ingress.class` and the annotations of your controller. If you use an OpenShift passthrough Route, point it at a TLS-capable endpoint that terminates the connection. The chart's default API gateway backend serves HTTP. [Red Hat Route documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/networking-nw_ingress_creating_a_passthrough_route)
+The chart's Ingress has no default host name, class or annotations from 2.22.0. Set `global.hostName`, `ingress.class` and the annotations of your controller. If you use an OpenShift passthrough Route, point it at a TLS-capable endpoint that terminates the connection. The chart's default API gateway backend serves HTTP. [Red Hat Route documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/networking-nw_ingress_creating_a_passthrough_route)
 
 At the TLS terminator, clear any caller-supplied value for the configured client certificate header on every request. For client certificate sign-in, request an optional certificate and set the header only from the TLS handshake. [Client Certificate Authentication](client-certificate-authentication.md)
 
