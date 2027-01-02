@@ -45,6 +45,7 @@ The Helm chart expects an existing database and a trusted CA bundle. The virtual
 - [Database setup](database-setup.md)
 - [Create Trusted Certificates](create-trusted-certificates.md)
 - [Messaging](deployment/messaging/overview.md)
+- [Public Routes](deployment/routes/index.md)
 
 ## After installation
 
