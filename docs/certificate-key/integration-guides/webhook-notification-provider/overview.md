@@ -32,7 +32,7 @@ The webhook posts to its URL whatever the recipients of the notification are, so
 
 Before you start, make sure that:
 
-- The Webhook Notification Provider is deployed and registered as a `Connector` in the platform. Deploying the connector is part of the installation: with the Helm chart, set `webhookNotificationProvider.enabled` in the [chart values](../../installation-guide/deployment/deployment-helm/configurable-parameters.md#local-parameters); with the operator, deploy it with a [Connector resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md).
+- The Webhook Notification Provider is deployed and registered as a `Connector` in the platform. Deploying the connector is part of the installation: with the Helm chart, set `webhookNotificationProvider.enabled` in the [chart values](../../installation-guide/deployment/deployment-helm/configurable-parameters.md); with the operator, deploy it with a [Connector resource](../../installation-guide/deployment/deployment-operator/custom-resources/connector.md).
 - To include [event data](../../concept-design/core-components/notification-profile.md#event-data) in the requests, the connector is version 1.1.0 or later.
 - The receiving endpoint is reachable from the connector and accepts `POST` requests with the content type you choose.
 

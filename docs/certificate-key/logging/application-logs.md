@@ -28,7 +28,7 @@ The format is chosen when Core is deployed, with the `PLATFORM_LOG_FORMAT` envir
 
 Any other value stops Core at startup. The Graylog Extended Log Format (GELF) is not supported, because it cannot carry the audit and event records that the JSON formats include.
 
-With the Helm chart, set the `logging.format` value, see [Configurable parameters](../installation-guide/deployment/deployment-helm/configurable-parameters.md#local-parameters). With the operator, set `spec.common.logging.format` in the Platform resource, see [Platform options](../installation-guide/deployment/deployment-operator/custom-resources/platform-options.md#speccommon). Both refuse an unsupported value before Core is changed.
+With the Helm chart, set the `core.logging.format` value, see [Configurable parameters](../installation-guide/deployment/deployment-helm/configurable-parameters.md). With the operator, set `spec.common.logging.format` in the Platform resource, see [Platform options](../installation-guide/deployment/deployment-operator/custom-resources/platform-options.md#speccommon). Both refuse an unsupported value before Core is changed.
 
 :::tip[Change the log collector at the same time]
 A log collector that expects text lines cannot read JSON lines, and the other way round. When you change the format, change how your log collector parses Core's output in the same rollout.

@@ -59,7 +59,7 @@ Core's time-quality messaging and the optional monitor sidecar have separate set
 
 | Deployment | Core time-quality messaging | Monitor sidecar |
 |---|---|---|
-| Helm | `global.messaging.timeQuality.enabled` | `timeQualityMonitor.enabled` |
+| Helm | `global.messaging.timeQuality.enabled` | `core.timeQualityMonitor.enabled` |
 | Kubernetes Operator | `spec.messaging.timeQuality.enabled` | `spec.core.timeQualityMonitor.enabled` |
 
 ## Proxy messaging

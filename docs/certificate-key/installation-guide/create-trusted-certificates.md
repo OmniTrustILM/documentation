@@ -13,9 +13,9 @@ Publicly trusted CAs need not be included, except for `Auth`: it mounts the whol
 
 ## Helm
 
-Set the bundle in `global.trusted.certificates` to apply it to every chart, for example with `--set-file global.trusted.certificates=trusted-certificates.pem`; see [Deployment using Helm](deployment/deployment-helm/overview.md). To give a service its own set, set `trusted.certificates` of that chart instead. The global bundle takes precedence when both are set.
+Set the bundle in `global.trusted.certificates` to apply it to every chart, for example with `--set-file global.trusted.certificates=trusted-certificates.pem`; see [Deployment using Helm](deployment/deployment-helm/overview.md). To give a service its own set, set `trusted.certificates` of that chart instead. The global bundle takes precedence when both are set. From 2.22.0, while the global bundle is empty, the components without a set of their own use the bundle in `core.trusted.certificates`.
 
-The `ilm` chart requires a bundle with at least one certificate. Its default `trusted.certificates` holds only a dummy root CA meant for testing.
+The `ilm` chart requires a bundle with at least one certificate, and from 2.22.0 it has no default. For a demo, set `core.demo.enabled: true`. Where you set no certificate, the chart then uses a test CA and a test administrator. Their private keys are public, so never use the switch in production.
 
 ## Kubernetes Operator
 

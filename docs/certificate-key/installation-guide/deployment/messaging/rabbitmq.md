@@ -91,7 +91,7 @@ messagingService:
   enabled: false
 ```
 
-Create the Secret in the Helm release namespace. Supply `messaging.username` and `messaging.password` for the scheduler and `messaging.core.username` and `messaging.core.password` for Core. If you enable the time-quality monitor, supply `messaging.time-quality-monitor.username` and `messaging.time-quality-monitor.password`. If you deploy the bundled RabbitMQ provisioner, enable `provisioningRabbitMq.enabled` and include the provisioner and proxy credentials. See [Configurable parameters](../deployment-helm/configurable-parameters.md) for the Secret keys.
+Create the Secret in the Helm release namespace. Supply `messaging.username` and `messaging.password` for the scheduler and `messaging.core.username` and `messaging.core.password` for Core. If you enable the time-quality monitor, supply `messaging.time-quality-monitor.username` and `messaging.time-quality-monitor.password`. If you deploy the bundled RabbitMQ provisioner, enable `global.provisioning.rabbitMq.enabled` and include the provisioner and proxy credentials. See [Configurable parameters](../deployment-helm/configurable-parameters.md) for the Secret keys.
 
 ## Configure the Kubernetes Operator
 

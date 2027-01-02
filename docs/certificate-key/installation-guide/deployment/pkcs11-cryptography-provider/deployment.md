@@ -171,7 +171,7 @@ slowest operation  <  PKCS11_REQUEST_TIMEOUT  <  CONNECTOR_API_CLIENT_RESPONSE_T
 ```
 
 - Set `PKCS11_REQUEST_TIMEOUT` to the slowest operation plus a margin. The connector then answers with a timeout error before Core stops waiting.
-- Set `CONNECTOR_API_CLIENT_RESPONSE_TIMEOUT` a margin above it. Core applies it to every connector. Set it with `additionalEnv.variables` in the Helm chart of the platform, or with `spec.core.env` in the `Platform` resource.
+- Set `CONNECTOR_API_CLIENT_RESPONSE_TIMEOUT` a margin above it. Core applies it to every connector. Set it with `core.additionalEnv.variables` in the Helm chart of the platform, or with `spec.core.env` in the `Platform` resource.
 - Stay at or below 267 seconds for `CONNECTOR_API_CLIENT_RESPONSE_TIMEOUT`, or raise `KEYIMPORT_RETRYWINDOW` as well. Core refuses to start when this window, 15 minutes by default, is shorter than 60 seconds plus three times the sum of the response timeout, `CONNECTOR_API_CLIENT_CONNECT_TIMEOUT` (`3s`) and `CONNECTOR_API_CLIENT_PENDING_ACQUIRE_TIMEOUT` (`10s`).
 - A request through the API gateway ends after 60 seconds, whatever Core and the connector allow, and an ingress or load balancer in front of the platform can have a timeout of its own.
 
